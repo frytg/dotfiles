@@ -13,8 +13,9 @@ description: >-
 license: MIT
 metadata:
   author: frytg
-  agent: claude
+  created-by-agent: claude
   category: engineering
+updated: 2026-11-27
 ---
 
 # Repo standard

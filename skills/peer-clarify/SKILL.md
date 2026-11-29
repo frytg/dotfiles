@@ -4,9 +4,10 @@ description: Peer-level clarification of a plan, decision, or idea until shared 
 license: MIT
 metadata:
   author: frytg
-  agent: pi
+  created-by-agent: pi
   category: productivity
   inspiration: mattpocock/skills grilling
+updated: 2026-11-27
 ---
 
 # Peer clarify

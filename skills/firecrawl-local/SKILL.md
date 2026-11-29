@@ -9,10 +9,11 @@ description: >-
 license: MIT
 metadata:
   author: frytg
-  agent: claude
+  created-by-agent: claude
   category: engineering
   inspirations:
     - https://docs.firecrawl.dev/quickstarts/firecrawl-local
+updated: 2026-11-21
 ---
 
 # firecrawl-local

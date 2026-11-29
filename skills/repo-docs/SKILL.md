@@ -10,8 +10,9 @@ description: >-
 license: MIT
 metadata:
   author: frytg
-  agent: factory
+  created-by-agent: factory
   category: writing
+updated: 2026-11-21
 ---
 
 # Repository Documentation

@@ -10,8 +10,9 @@ description: >-
 license: MIT
 metadata:
   author: frytg
-  agent: pi
+  created-by-agent: pi
   category: engineering
+updated: 2026-11-11
 ---
 
 # Write a skill
@@ -33,9 +34,10 @@ description: >- # ≤1024 chars, see formula below
 license: MIT
 metadata:
   author: frytg
-  agent: pi # pi | fx — the harness the skill was created in
+  created-by-agent: pi # pi | fx — the harness the skill was created in
   category: engineering # engineering | productivity | writing | media | social | ard
   inspirations: [] # optional, list sources borrowed from
+updated: YYYY-MM-DD # date this file last changed
 ---
 ```
 
@@ -44,6 +46,8 @@ Rules:
 - `name` and `description` are required by the spec; everything else is optional.
 - Directory, `name`, and the skill's self-reference must all match: `skills/<name>/SKILL.md`.
 - Create a new `category` value only when none of the six fit.
+- Set `updated` to the date this file changed, as `YYYY-MM-DD`.
+- Set `created-by-agent` to the harness that created the skill.
 
 ## Description formula
 

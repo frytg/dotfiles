@@ -11,10 +11,11 @@ description: >-
 license: MIT
 metadata:
   author: frytg
-  agent: claude-code
+  created-by-agent: claude-code
   category: engineering
   inspirations:
     - caldoai/skills prune-tests
+updated: 2026-11-21
 ---
 
 # Test cleanup

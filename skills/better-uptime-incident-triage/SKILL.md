@@ -4,7 +4,7 @@ description: Triage a Better Stack (Better Uptime) incident webhook delivered by
 license: MIT
 metadata:
   author: frytg
-  agent: pi
+  created-by-agent: pi
   category: engineering
   tags:
     - observability
@@ -12,6 +12,7 @@ metadata:
     - https://betterstack.com/docs/uptime/webhooks
     - https://betterstack.com/docs/uptime/api/list-all-incidents/
     - https://betterstack.com/docs/uptime/api/list-all-comments/
+updated: 2026-11-27
 ---
 
 # Better Uptime incident triage

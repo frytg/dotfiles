@@ -4,8 +4,9 @@ description: Summarize a podcast episode as a BLUF brief by downloading the audi
 license: MIT
 metadata:
   author: frytg
-  agent: pi
+  created-by-agent: pi
   category: media
+updated: 2026-11-27
 ---
 
 # Podcast BLUF summary

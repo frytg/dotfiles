@@ -4,7 +4,7 @@ description: Turn raw transcripts, scattered notes, or a voice memo into a decis
 license: MIT
 metadata:
   author: frytg
-  agent: pi
+  created-by-agent: pi
   category: productivity
   inspirations:
     - anthropics/skills (BLUF — headline discipline)
@@ -12,6 +12,7 @@ metadata:
     - mohitagw15856/pm-claude-skills (scoring rubric)
     - andreaswasita/copilot-cowork-dojo (owner verification against attendee list)
     - iankiku/forwward-teams ("every line earns its place" principle)
+updated: 2026-10-23
 ---
 
 # Meeting notes

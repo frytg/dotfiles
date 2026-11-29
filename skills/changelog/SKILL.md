@@ -4,8 +4,9 @@ description: Bumps the project version based on conventional commits on the curr
 license: MIT
 metadata:
   author: frytg
-  agent: pi
+  created-by-agent: pi
   category: engineering
+updated: 2026-11-27
 ---
 
 # Changelog

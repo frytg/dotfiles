@@ -12,8 +12,9 @@ description: >-
 license: MIT
 metadata:
   author: frytg
-  agent: pi
+  created-by-agent: pi
   category: engineering
+updated: 2026-11-27
 ---
 
 # Droid Model Updates

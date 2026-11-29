@@ -4,6 +4,7 @@ description: Pull recent posts from the user's LinkedIn feed and write a one-pag
 metadata:
   category: social
   auth-required: true (LinkedIn session)
+updated: 2026-11-27
 ---
 
 # LinkedIn Feed Briefing

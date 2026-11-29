@@ -12,8 +12,9 @@ description: >-
 license: MIT
 metadata:
   author: frytg
-  agent: claude-code
+  created-by-agent: claude-code
   category: engineering
+updated: 2026-11-21
 ---
 
 # Compare AI models

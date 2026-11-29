@@ -4,9 +4,10 @@ description: Scan a codebase for module-deepening opportunities, write a visual 
 license: MIT
 metadata:
   author: frytg
-  agent: pi
+  created-by-agent: pi
   category: engineering
   inspiration: mattpocock/skills improve-codebase-architecture
+updated: 2026-10-23
 ---
 
 # Improve codebase architecture

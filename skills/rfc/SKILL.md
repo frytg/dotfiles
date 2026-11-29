@@ -10,6 +10,7 @@ metadata:
     - anthropics/skills/doc-coauthoring
     - anthropics/skills/technical-writing
     - ralpinhino-rfc-pipeline
+updated: 2026-10-23
 ---
 
 # RFC Document Authoring

@@ -5,6 +5,7 @@ metadata:
   category: social
   source: https://atproto.md/skill.md
   repository: https://tangled.org/socialde.pt/atproto.md/
+updated: 2026-11-27
 ---
 
 # atproto-md — AT Protocol Markdown API

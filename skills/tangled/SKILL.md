@@ -4,8 +4,9 @@ description: Retrieve content from tangled.org, a federated git platform built o
 license: MIT
 metadata:
   author: frytg
-  agent: pi
+  created-by-agent: pi
   category: engineering
+updated: 2026-10-23
 ---
 
 # Tangled

@@ -4,8 +4,9 @@ description: Checks for outdated dependencies in a project using its configured 
 license: MIT
 metadata:
   author: frytg
-  agent: pi
+  created-by-agent: pi
   category: engineering
+updated: 2026-11-27
 ---
 
 # Check Dependencies

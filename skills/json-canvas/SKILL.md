@@ -6,6 +6,7 @@ metadata:
   category: writing
   author: kepano
   source: https://github.com/obsidianmd/obsidian-skills/tree/main/plugins/obsidian/skills/json-canvas
+updated: 2026-11-27
 ---
 
 # JSON Canvas Skill

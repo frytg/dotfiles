@@ -4,8 +4,9 @@ description: Walks Kubernetes manifests in a project, uses `crane ls` to find th
 license: MIT
 metadata:
   author: frytg
-  agent: pi
+  created-by-agent: pi
   category: engineering
+updated: 2026-11-27
 ---
 
 # K8s Images

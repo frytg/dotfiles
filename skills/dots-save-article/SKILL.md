@@ -4,8 +4,9 @@ description: Save an article (markdown body) into the Obsidian vault under `Dots
 license: MIT
 metadata:
   author: frytg
-  agent: pi
+  created-by-agent: pi
   category: writing
+updated: 2026-10-23
 ---
 
 # Save article to Obsidian Dots

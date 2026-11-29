@@ -4,8 +4,9 @@ description: Surface setup-level changes worth making from the current conversat
 license: MIT
 metadata:
   author: frytg
-  agent: pi
+  created-by-agent: pi
   category: productivity
+updated: 2026-11-21
 ---
 
 # Self-improvement check

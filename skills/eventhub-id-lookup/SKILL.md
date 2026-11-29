@@ -4,8 +4,9 @@ description: Look up ARD Eventhub identifiers (publisher URNs, topic URNs, contr
 license: MIT
 metadata:
   author: frytg
-  agent: pi
+  created-by-agent: pi
   category: ard
+updated: 2026-11-27
 ---
 
 # ARD Eventhub ID Lookup

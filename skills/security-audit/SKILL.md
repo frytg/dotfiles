@@ -10,6 +10,7 @@ metadata:
   author: cloudflare
   category: engineering
   inspiration: https://github.com/cloudflare/security-audit-skill/tree/main/skills/security-audit
+updated: 2026-11-21
 ---
 
 # Security audit

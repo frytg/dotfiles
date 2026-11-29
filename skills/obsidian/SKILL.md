@@ -4,8 +4,9 @@ description: Work with an Obsidian vault using the agent's file tools and the of
 license: MIT
 metadata:
   author: frytg
-  agent: pi
+  created-by-agent: pi
   category: writing
+updated: 2026-11-27
 ---
 
 # Obsidian

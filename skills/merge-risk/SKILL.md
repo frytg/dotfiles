@@ -8,6 +8,7 @@ metadata:
     skill: pr
     author: Matt Pocock
     url: 'https://github.com/mattpocock/skills/blob/main/skills/engineering/pr/SKILL.md'
+updated: 2026-11-29
 ---
 
 Output format:

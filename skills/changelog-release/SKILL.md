@@ -4,8 +4,9 @@ description: Promotes curated ## Unreleased changelog bullets into dated version
 license: MIT
 metadata:
   author: frytg
-  agent: cursor
+  created-by-agent: cursor
   category: engineering
+updated: 2026-11-27
 ---
 
 # Changelog release (monorepo)

@@ -3,6 +3,7 @@ name: markdown
 description: Lint and write Markdown that renders correctly across CommonMark, GFM, GitHub, Hugo, MkDocs, and most static-site generators. Use when editing any .md file or auditing documentation. Covers spacing around block elements, line length and safe wrapping, list and emphasis conventions, and final-newline requirements.
 metadata:
   category: writing
+updated: 2026-11-27
 ---
 
 # Markdown — concise lint rules

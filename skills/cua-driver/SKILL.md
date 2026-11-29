@@ -27,6 +27,7 @@ metadata:
         required: false
         description: Required host-generated bearer token when the local MCP HTTP endpoint is enabled.
     homepage: https://cua.ai/docs/cua-driver
+updated: 2026-11-26
 ---
 
 # cua-driver

@@ -12,10 +12,11 @@ description: >-
 license: MIT
 metadata:
   author: frytg
-  agent: claude-code
+  created-by-agent: claude-code
   category: productivity
   inspirations:
     - cursor/plugins pstack principle-redesign-from-first-principles
+updated: 2026-11-17
 ---
 
 # First principles

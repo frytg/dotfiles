@@ -12,10 +12,11 @@ description: >-
 license: MIT
 metadata:
   author: frytg
-  agent: claude-code
+  created-by-agent: claude-code
   category: engineering
   inspirations:
     - pullfrog/pullfrog review and incremental-review modes
+updated: 2026-11-22
 ---
 
 # Code review

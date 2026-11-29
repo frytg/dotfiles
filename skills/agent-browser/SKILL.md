@@ -9,10 +9,11 @@ description: >-
 license: MIT
 metadata:
   author: frytg
-  agent: claude
+  created-by-agent: claude
   category: engineering
   inspirations:
     - https://github.com/vercel-labs/agent-browser/blob/main/skills/agent-browser/SKILL.md
+updated: 2026-11-16
 ---
 
 # agent-browser

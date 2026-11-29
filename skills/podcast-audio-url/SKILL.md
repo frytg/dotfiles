@@ -4,8 +4,9 @@ description: Resolve a podcast URL (Apple Podcasts episode/show page, or an alre
 license: MIT
 metadata:
   author: frytg
-  agent: pi
+  created-by-agent: pi
   category: media
+updated: 2026-10-23
 ---
 
 # Podcast audio URL extraction

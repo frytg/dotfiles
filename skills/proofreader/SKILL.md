@@ -3,8 +3,9 @@ name: proofreader
 description: Proofread a file or pasted text and return a bullet list of suggestions covering spelling, style, grammar, and punctuation (including commas). Each line starts with the source line number followed by the suggested fix; the changed word(s) or phrase(s) are wrapped in **bold**. Skips capitalization flags — see my-voice. Never edits the source.
 metadata:
   author: frytg
-  agent: fx
+  created-by-agent: fx
   category: writing
+updated: 2026-11-27
 ---
 
 # Proofreader

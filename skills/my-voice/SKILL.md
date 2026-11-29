@@ -3,8 +3,9 @@ name: my-voice
 description: Draft messages, posts, and notes in Dan's actual writing voice. Use whenever drafting anything on his behalf — DMs, posts, emails, notes. Never send or publish; always present the draft for his review first.
 metadata:
   author: frytg
-  agent: pi
+  created-by-agent: pi
   category: writing
+updated: 2026-10-23
 ---
 
 # My Voice

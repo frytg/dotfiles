@@ -10,8 +10,9 @@ description: >-
 license: MIT
 metadata:
   author: frytg
-  agent: fx
+  created-by-agent: fx
   category: productivity
+updated: 2026-11-29
 ---
 
 # Be delusional

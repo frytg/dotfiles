@@ -7,10 +7,11 @@ description: >-
 license: MIT
 metadata:
   author: frytg
-  agent: factory
+  created-by-agent: factory
   category: engineering
   tags:
     - home automation
+updated: 2026-11-09
 ---
 
 # Home Assistant

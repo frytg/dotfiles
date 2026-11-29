@@ -4,8 +4,9 @@ description: Migrate a GitHub repository to Tangled and optionally mirror it bac
 license: MIT
 metadata:
   author: frytg
-  agent: pi
+  created-by-agent: pi
   category: engineering
+updated: 2026-11-17
 ---
 
 # Migrate to Tangled

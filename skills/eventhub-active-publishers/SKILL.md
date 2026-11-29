@@ -4,8 +4,9 @@ description: Refresh the Aktive Datenlieferanten table in ARD Eventhub docs/inde
 license: MIT
 metadata:
   author: frytg
-  agent: cursor
+  created-by-agent: cursor
   category: ard
+updated: 2026-11-27
 ---
 
 # Eventhub active publishers

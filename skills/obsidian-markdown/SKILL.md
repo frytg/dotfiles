@@ -6,6 +6,7 @@ metadata:
   category: writing
   author: kepano
   source: https://github.com/obsidianmd/obsidian-skills/tree/main/plugins/obsidian/skills/obsidian-markdown
+updated: 2026-11-15
 ---
 
 # Obsidian Flavored Markdown Skill

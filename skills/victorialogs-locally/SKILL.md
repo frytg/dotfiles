@@ -4,12 +4,13 @@ description: Query the VictoriaLogs instance of the locally0 k3s cluster through
 license: MIT
 metadata:
   author: frytg
-  agent: pi
+  created-by-agent: pi
   category: engineering
   tags:
     - observability
     - homelab
     - logs
+updated: 2026-11-05
 ---
 
 # VictoriaLogs on locally0

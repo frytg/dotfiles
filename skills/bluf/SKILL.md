@@ -3,6 +3,7 @@ name: bluf
 description: Generate decision-ready summaries in BLUF (Bottom Line Up Front) format. Use when the user asks for a summary, brief, status report, executive summary, recap, or "what does X say" where the reader needs the answer first and the supporting context second.
 metadata:
   category: writing
+updated: 2026-11-27
 ---
 
 # BLUF — Bottom Line Up Front

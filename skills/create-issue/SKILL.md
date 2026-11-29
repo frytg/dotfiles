@@ -4,9 +4,10 @@ description: Turn a conversation, plan, or sketch into a GitHub issue — option
 license: MIT
 metadata:
   author: frytg
-  agent: pi
+  created-by-agent: pi
   category: engineering
   inspiration: mattpocock/skills to-spec + to-tickets
+updated: 2026-10-23
 ---
 
 # Create issue
