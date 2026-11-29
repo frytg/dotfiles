@@ -51,6 +51,18 @@ The MCP JSON configs for pi, Cursor, Droid, and Devin do not include Figma yet; 
 [Guide to the Figma MCP server](https://help.figma.com/hc/en-us/articles/32132100833559-Guide-to-the-Figma-MCP-server)
 and apply [Changing a server](#changing-a-server) to add it.
 
+## Treg
+
+[treg](https://treg.to/llms.txt) is a tool catalog behind one MCP server at `https://treg.to/mcp/`. It uses OAuth,
+so no token lives in this repo and the treg CLI is not installed. The pi, Cursor, Droid, and Devin configs include
+it. Claude Code keeps it in user scope, outside this repo, so add it once per host:
+
+```sh
+claude mcp add --scope user --transport http treg https://treg.to/mcp/
+```
+
+Then log in once per client (see [Secrets](#secrets)). The consent page picks the team that pays for calls.
+
 ## Docs
 
 - **pi:** [MCP Servers](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/mcp.md)

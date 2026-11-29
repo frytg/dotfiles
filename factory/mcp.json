@@ -42,6 +42,10 @@
 				"search_users",
 				"sub_issue_write"
 			]
+		},
+		"treg": {
+			"type": "http",
+			"url": "https://treg.to/mcp/"
 		}
 	}
 }

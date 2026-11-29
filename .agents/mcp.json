@@ -44,6 +44,11 @@
 				"search_users",
 				"sub_issue_write"
 			]
+		},
+		"treg": {
+			"type": "http",
+			"url": "https://treg.to/mcp/",
+			"directTools": ["catalog_search", "catalog_get", "call", "call_result", "balance"]
 		}
 	}
 }

@@ -5,6 +5,9 @@
 			"headers": {
 				"Authorization": "Bearer ${env:GITHUB_PAT}"
 			}
+		},
+		"treg": {
+			"url": "https://treg.to/mcp/"
 		}
 	}
 }
