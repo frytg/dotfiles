@@ -33,7 +33,7 @@ The server runs as `cua-driver mcp` over stdio. Follow [`docs/MCP.md`](./MCP.md)
   claude mcp add -s user cua-driver -- ~/.local/bin/cua-driver mcp
   ```
 
-- **pi, Cursor, Devin:** not configured.
+- **pi, Cursor:** not configured.
 
 ## Troubleshooting
 

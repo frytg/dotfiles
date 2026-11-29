@@ -13,9 +13,6 @@ For cross-cutting rules (code style, secrets, commits, etc.) see [`.agents/AGENT
 - Herdr: `herdr-app/` holds the window app config (keys, settings, theme, layout, mods), wired in `link.sh`.
 - Droid: `factory/settings.json`, `factory/mcp.json`, `factory/statusline.sh`, and `.agents/AGENTS.md` are linked into `~/.factory/` by `bin/link.sh`.
   Keep `~/.factory/` itself local because it also holds auth, sessions, and machine-specific settings.
-- Devin: `devin/config.json`, `devin/mcp.json`, and `.agents/AGENTS.md` are linked into `~/.config/devin/` by `bin/link.sh`.
-  `config.json` is shared across hosts, so CLI-written keys (theme, permissions) show up as repo diffs; commit them when they settle.
-  Skills come via the existing `~/.agents/skills` link.
 
 ## Skills
 
@@ -28,7 +25,7 @@ For cross-cutting rules (code style, secrets, commits, etc.) see [`.agents/AGENT
 ## MCP servers
 
 - Before adding, changing, or removing an MCP server, read [`docs/MCP.md`](./docs/MCP.md).
-  Pi uses `.agents/mcp.json`; Claude Code uses the official GitHub plugin. Cursor, Droid, and Devin use
+  Pi uses `.agents/mcp.json`; Claude Code uses the official GitHub plugin. Cursor and Droid use
   separate configs. Run `just mcp` to remove legacy Claude Code MCP entries.
 
 ## Editing conventions
