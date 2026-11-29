@@ -13,12 +13,36 @@ metadata:
 Output format:
 
 ```markdown
-**Merge risk: <low-medium-high>**
+**Merge risk: <low | medium | high>** — <the one reason that decides the level>
 
-**<category>:** <verdict>
-<list gaps that increase risk. Use bullets, keep succinct. Include links to relevant files as needed>
+- ⚠️ **<category>: <verdict>** — <gap>; <second gap>
+- 👀 **<category>: <verdict>** — <gap>
+- ✅ <category>, <category>, <category>
+```
 
-<...list all categories>
+The reader decides in five seconds whether to look closer. Write for that:
+
+- **Headline:** the level plus one sentence of 20 words at most. Name the gap that drives the level. For `low`, name
+  what makes the merge safe.
+- **One line per category that is not ✅.** Put ⚠️ lines first, then 👀 lines. Inside a tier, order by weight: Impact,
+  Verification, Rollback cost, Error detection, Alignment.
+- **Gaps only.** Two per line at most, and keep the two that carry the most risk. Write each as a short clause that
+  makes the fix obvious ("no screenshot of the new empty state"), not as a description of the diff.
+- **Link the file** when the reader needs it to find the gap. No other links.
+- **One last line for every ✅ category,** names only. A category that passed gets no explanation. Write
+  `Error detection (N/A)` when that is its verdict.
+- **Nothing else.** No intro, no closing sentence, no score, and no restatement of what the PR does.
+
+When every category is ✅, the output is the headline and the ✅ line.
+
+Example:
+
+```markdown
+**Merge risk: medium** — the retry change runs on every webhook delivery and has no test for the stale-event path.
+
+- ⚠️ **Verification: poor** — no test for events older than the cap ([retry-policy.ts](src/retry-policy.ts))
+- 👀 **Impact: medium** — every delivery now goes through the new policy
+- ✅ Alignment, Rollback cost, Error detection
 ```
 
 These are the **categories** and **verdicts** that affect risk, with descriptions of what "low risk" means:
