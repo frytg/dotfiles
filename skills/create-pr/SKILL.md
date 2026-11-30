@@ -1,31 +1,31 @@
 ---
 name: create-pr
 description: >-
-  Open or update a pull request whose visible part a reviewer reads in under a minute: a human-written title, one
-  human-written line on what the change is, up to five bullets of changes, the `merge-risk` skill's assessment,
-  before/after screenshots when the change is visible, a prototype link or test steps when the change can be tried, and
-  every remaining detail agent-written inside one collapsed `<details>` block. Asks the human for the title and the
-  line instead of generating them, shows the full draft, and pushes and opens the pull request only after approval. Use
-  when the user asks to "create a PR", "open a pull request", "raise a PR", "put this up for review", "write the PR
-  description", "update the PR description", "create-pr", or "/create-pr". Not for unattended dependency pull requests
-  (use deps-auto) or for reviewing a diff (use code-review).
+  Open or update a pull request a reviewer can read in under a minute: a plain-language title, one plain-language
+  line on what the change is, up to five bullets, the `merge-risk` skill's assessment, before/after screenshots
+  when the change is visible, a prototype link or test steps when the change can be tried, and the remaining
+  detail inside one collapsed `<details>` block. Writes the title and the line from the diff, keeps the user's
+  words when they already gave them, and does not stop to ask them to rewrite or approve the wording. Use when
+  the user asks to "create a PR", "open a pull request", "raise a PR", "put this up for review", "write the PR
+  description", "update the PR description", "create-pr", or "/create-pr". Not for unattended dependency pull
+  requests (use deps-auto) or for reviewing a diff (use code-review).
 license: MIT
 metadata:
   author: frytg
   created-by-agent: claude-code
   category: engineering
-updated: 2026-11-29
+updated: 2026-11-30
 ---
 
 # Create PR
 
-A pull request body has two authors and two audiences. The top is **written by the human** and read by every
-reviewer: a title and one line that say what the change is. The middle is **evidence**: merge risk, screenshots, and a
-way to try the change. The rest is **agent-written** and collapsed, for the reviewer who wants depth. A reviewer who
-reads only the visible part must still know what they approve.
+A pull request body has a visible part and a collapsed part. The visible part is plain language a reviewer can read
+in under a minute: a title and one line that say what the change is, then the evidence. The rest sits in one
+`<details>` block for the reviewer who wants depth. A reviewer who reads only the visible part must still know what
+they approve.
 
-The human-written parts are the point. An agent-written summary reads the same on every pull request, so reviewers
-stop reading it. One line from the author shows that the author understands the change.
+Write that opening yourself, in words a person would use. Do not ask the user to draft it, and do not stop to have
+them check the wording.
 
 ## When to use
 
@@ -35,19 +35,18 @@ stop reading it. One line from the author shows that the author understands the 
 
 ## Not for
 
-- Unattended runs. This skill needs a human for the title and the line. Scheduled dependency updates use `deps-auto`.
+- Unattended dependency updates. Those use `deps-auto`.
 - Reviewing the change. Use `code-review` first when the diff has not been reviewed.
-- Committing. Uncommitted work is the user's call. See step 1.
+- Committing. Uncommitted work stays uncommitted. See step 1.
 
 ## 1. Preflight
 
-Stop with one line that names the failure when a check does not pass:
+Stop with one line that names the failure when a check does not pass. Do not turn the failure into a question.
 
 1. The current branch is not the base branch. Find the base with `gh repo view --json defaultBranchRef`, or
    `git symbolic-ref refs/remotes/origin/HEAD` on other hosts.
 2. The branch has commits ahead of the base: `git log --oneline <base>..HEAD` is not empty.
-3. The working tree is clean. If it is not, list the files and ask whether to commit them, leave them out, or stop.
-   Never commit on your own.
+3. The working tree is clean. If it is not, list the files and stop. Never commit on your own.
 4. The host is known from `git remote get-url origin`. GitHub needs `gh auth status` to pass. GitLab needs
    `glab auth status`.
 5. Check for an open pull request on this branch: `gh pr view --json number,url,title,body`. If one exists, switch to
@@ -59,26 +58,23 @@ Read `git log <base>..HEAD` and `git diff <base>...HEAD`, plus the linked issue 
 Sort what you find into three piles: what a reviewer must know, what proves it works, and what is only background.
 The piles map to the visible part, the evidence, and the `<details>` block.
 
-## 3. Get the human-written parts
+## 3. Write the opening
 
-The title and the summary line come from the human, word for word.
+The title and the opening line are plain language. A reviewer who has not seen the code should understand the change
+from those two lines alone.
 
-1. If the request already contains a title or a line, use it as given.
-2. Otherwise ask for both in one message. Add a two- or three-line digest of the diff so the human can answer without
-   re-reading it. Wait for the answer.
-3. Do not rewrite, extend, or polish what the human wrote. If the title breaks the repo's convention (compare with
-   `git log` and merged pull request titles) or contains a typo, say so in one line and let the human decide.
-4. If the human says "you write it", propose one title and one line, and use them only after the human approves or
-   edits them. Do not offer a list of options.
-
-The line is one sentence about what the change is, for a reader who has not seen the code. It is not a list of files.
+1. If the request already contains a title or a line, use those words. Do not rewrite them.
+2. Otherwise write one title in the style of recent titles on this repo (`git log` and merged pull request titles),
+   and one sentence about what the change is. It is not a list of files.
+3. Do not ask the user for this wording. Do not offer alternatives. Do not comment on typos or title style.
 
 ## 4. Draft the change bullets
 
 Add bullets only when the line does not carry the change alone. Zero bullets is correct for a small pull request.
 
-- Five at most. If the change needs more, merge related items or move them into `<details>`. More than five distinct
-  changes can also mean the pull request should be split. Say so, but do not split it unasked.
+- Five at most. If the change needs more, merge related items or move them into `<details>`. If more than five
+  distinct changes remain, say once in the reply that the pull request covers more than one change. Do not ask
+  whether to split it, and do not split it.
 - One change per bullet, in terms of behavior ("Retries stop after 24 hours"), not files ("Edit `retry.ts`").
 - Everything a reviewer or operator must act on is a visible bullet, never only in `<details>`: breaking changes,
   migrations, new environment variables, manual deploy steps, and drive-by changes.
@@ -89,10 +85,9 @@ Add bullets only when the line does not carry the change alone. Zero bullets is 
 generated image.
 
 1. "Before" is the base branch and "after" is the head. Use the same viewport, state, and data for both.
-2. If the harness has a browser tool and the app runs locally, ask before you drive it, then capture both. Otherwise
-   ask the human for the images.
-3. The `gh` CLI cannot upload images. Use hosted URLs when the human supplies them. Otherwise keep the placeholders
-   from the template, open the pull request as a draft, and give the human the local file paths to drag in.
+2. Do not ask the user for images, and do not drive a GUI to capture them.
+3. The `gh` CLI cannot upload images. Keep the placeholders from the template and open the pull request as a draft.
+   Name the placeholders in the reply so the user can drag images in later.
 4. Never commit screenshots to the branch only to show them in the body. Never reuse a screenshot from before the last
    visible change.
 
@@ -111,14 +106,14 @@ order:
 
 1. If the harness lists a `merge-risk` skill, invoke it through the harness's skill mechanism.
 2. Otherwise, if `../merge-risk/SKILL.md` exists next to this skill's directory, read it and follow it.
-3. Otherwise, leave the section out and tell the human that the `merge-risk` skill is not available.
+3. Otherwise, leave the section out and say in the reply that the `merge-risk` skill is not available.
 
 Give it the draft title, line, and bullets as the description. Put its output in the body verbatim. Do not soften a
 verdict to make the pull request look better. If screenshots are still placeholders, the assessment says so.
 
 ## 7. Write the details block
 
-Everything else goes into one `<details>` block, agent-written and labeled as such. Leave out empty sections:
+Everything else goes into one `<details>` block. Leave out empty sections. Do not say who wrote the block.
 
 - **Context** — why the change exists, and the issue it belongs to.
 - **Changes** — by area, with the reason for each. The reviewer has the diff, so explain intent, not lines.
@@ -128,32 +123,36 @@ Everything else goes into one `<details>` block, agent-written and labeled as su
 
 Keep a blank line after `<summary>` and before `</details>`. Without them, GitHub does not render the Markdown inside.
 
-## 8. Show the draft and wait
+## 8. Print the body, then continue
 
-Print the title and the full body. Open the pull request only on an explicit go ("create it", "LGTM", "ship it").
-Apply edits and show the draft again when the human changes anything other than their own two parts.
+Print the title and the full body in the reply.
+
+- If the user asked only for the description, stop there.
+- If the user asked to open or update the pull request, continue to step 9. Do not ask for a go-ahead.
+- If the user later sends an edit, apply it. Do not ask them to review the wording first.
 
 ## 9. Push and open
 
-The go from step 8 covers pushing this branch and opening the pull request. It covers nothing else.
+The request to open the pull request covers pushing this branch and opening it. It covers nothing else.
 
 1. Write the body to a temporary file outside the repo.
 2. Push with `git push -u origin <branch>`. Never force-push. Never push to the base branch.
 3. Open the pull request:
-   - GitHub: `gh pr create --base <base> --title "<title>" --body-file <file>`. Add `--draft` when the human asked for
+   - GitHub: `gh pr create --base <base> --title "<title>" --body-file <file>`. Add `--draft` when the user asked for
      a draft or when screenshot placeholders remain.
    - GitLab: `glab mr create` with the same title, description, and branches.
    - Other hosts with no tool for creating pull requests: the pushed branch plus the body file is the result. Report
-     the branch, the file path, and the URL where the human opens the pull request.
-4. Add labels, reviewers, or a milestone only when the human named them.
+     the branch, the file path, and the URL where the pull request is opened.
+4. Add labels, reviewers, or a milestone only when the user named them.
 5. Never merge and never enable auto-merge.
 
 ## Update mode
 
 When a pull request already exists for the branch:
 
-1. Keep the existing title and summary line. They are the human's. Change them only when the human gives new ones.
-2. Redo steps 4 to 7 against the current diff, show the new body, and wait for the go.
+1. Keep the existing title and opening line when they still describe the change. When they do not, rewrite them in
+   plain language. Do not ask which version to keep.
+2. Redo steps 4 to 7 against the current diff, print the body, and update the pull request. Do not wait.
 3. Push new commits when there are any, then run `gh pr edit <number> --body-file <file>`.
 4. End the body with `(updated by <agent name>)` in place of the "created by" line.
 
@@ -162,7 +161,7 @@ When a pull request already exists for the branch:
 Leave out every section that does not apply. Do not write "N/A".
 
 ```markdown
-<the human-written line, word for word>
+<one sentence, in plain language, about what the change is>
 
 - <change, as behavior>
 - <change a reviewer must act on>
@@ -185,7 +184,7 @@ Prototype: <url>
 2. <what the reviewer should see>
 
 <details>
-<summary>Details (agent-written)</summary>
+<summary>Details</summary>
 
 ### Context
 
@@ -213,17 +212,18 @@ Prototype: <url>
 (created by <agent name>)
 ```
 
-The last line names the agent that ran, for example `(created by Claude Code)`.
+The last line names the agent that ran, for example `(created by Claude Code)`. It is the only place the body names
+the author. The summary above it does not.
 
 ## Example shape
 
 Acme's webhook worker gets age-capped retries.
 
-- **Title, from the human:** `feat(webhooks): stop retrying events older than 24h`
-- **Line, from the human:** "Webhook events now stop retrying after 24 hours and land in a dead-letter queue instead
-  of looping forever."
-- **Bullets, drafted by the agent:** the retry cap, the dead-letter path, and the new `WEBHOOK_MAX_AGE_HOURS`
-  variable, because an operator must set it.
+- **Title:** `feat(webhooks): stop retrying events older than 24h`
+- **Line:** "Webhook events now stop retrying after 24 hours and land in a dead-letter queue instead of looping
+  forever."
+- **Bullets:** the retry cap, the dead-letter path, and the new `WEBHOOK_MAX_AGE_HOURS` variable, because an operator
+  must set it.
 - **Screenshots:** none. Nothing a person sees changed.
 - **Try it:** three steps that send one stale event with the repo's test recipe and show it in the dead-letter list.
 - **Details:** why 24 hours, why a second adapter on the existing delivery port, the test commands and results, and
@@ -231,15 +231,16 @@ Acme's webhook worker gets age-capped retries.
 
 ## Checklist
 
-- [ ] The title and the summary line are the human's words, unedited.
+- [ ] The title and the opening line are plain language, or the user's exact words when they supplied them.
+- [ ] The user was not asked to write, edit, or approve that wording.
 - [ ] Five bullets at most, and each one is about behavior.
 - [ ] Nothing a reviewer must act on is only inside `<details>`.
-- [ ] The merge-risk output is verbatim, or the human knows why it is missing.
-- [ ] Screenshots are present for every visible change, or the pull request is a draft with placeholders.
+- [ ] The merge-risk output is verbatim, or the reply says why it is missing.
+- [ ] Visible changes use the screenshot placeholders and the pull request is a draft.
 - [ ] Every link was opened and every test step was run.
-- [ ] The human approved the draft before the push.
+- [ ] The description-only request stopped before the push. An open-or-update request did not wait for a second yes.
 - [ ] No commit, force-push, merge, or auto-merge happened without a request.
 - [ ] The body ends with the agent attribution line.
 
-Reply with the pull request URL, its state (draft or ready), and anything the human still has to do, such as
-dragging in screenshots.
+Reply with the pull request URL, its state (draft or ready), and anything still open, such as screenshot
+placeholders.
