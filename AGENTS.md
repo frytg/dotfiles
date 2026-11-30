@@ -13,6 +13,7 @@ For cross-cutting rules (code style, secrets, commits, etc.) see [`.agents/AGENT
 - Herdr: `herdr-app/` holds the window app config (keys, settings, theme, layout, mods), wired in `link.sh`.
 - Droid: `factory/settings.json`, `factory/mcp.json`, `factory/statusline.sh`, and `.agents/AGENTS.md` are linked into `~/.factory/` by `bin/link.sh`.
   Keep `~/.factory/` itself local because it also holds auth, sessions, and machine-specific settings.
+- fx: `bin/link.sh` links `fx/agents/` and `.agents/AGENTS.md` into `~/.fx/`. fx refuses a linked `settings.json`, so put shared preferences in `just fx-config` (see [`fx/README.md`](./fx/README.md)).
 
 ## Skills
 

@@ -89,9 +89,10 @@ ln -sf "$(PWD)/.sshconfig" ~/.ssh/config
 ln -sf "$(PWD)/.ssh-authorized_keys" ~/.ssh/authorized_keys
 chmod 600 "$(PWD)/.ssh-authorized_keys"
 
-# fx global agent rules
+# fx: global rules and agent profiles. settings.json can't be a link, so `just fx-config` applies it (see fx/README.md).
 mkdir -p ~/.fx
 ln -sfh "$(PWD)/.agents/AGENTS.md" ~/.fx/AGENTS.md
+ln -sfh "$(PWD)/fx/agents" ~/.fx/agents
 
 # droid: shared settings, MCP servers, and global rules; keep auth, sessions, and local overrides on this host.
 mkdir -p ~/.factory

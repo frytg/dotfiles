@@ -44,7 +44,7 @@ Run `just` or `just --list` for all recipes under [`justfile`](./justfile) and [
 - [`commands/`](./docs/COMMANDS.md) — `/cmd-*` slash-command prompts shared by Claude Code, Cursor, and Droid
 - [`sandbox/`](./sandbox/README.md) — ephemeral Linux sandboxes via `just nsc-start`
 - [`moshi/`](./moshi/README.md), [`k9s/`](./k9s/README.md), [`keyboard/`](./keyboard/README.md) — Moshi iOS theme, k9s config, and QMK/VIA macro pad
-- `fx` — `just link` symlinks only `~/.fx/AGENTS.md`; keep `~/.fx/` local because `fx` refuses durable state in git-tracked paths, and install/upgrade with `just install-fx` ([`just/install.just`](./just/install.just))
+- [`fx/`](./fx/README.md) — fx agent profiles (`just link`) and shared preferences (`just fx-config`); fx refuses a symlinked or hard-linked `settings.json`, so keep `~/.fx/` a real local folder, and install/upgrade with `just install-fx` ([`just/install.just`](./just/install.just))
 
 Guides in [`docs/`](./docs):
 
