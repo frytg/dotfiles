@@ -55,17 +55,23 @@ Stop and list what would be lost when any check fails. Do not stash, commit, or 
 1. `git status --porcelain` is empty.
 2. Every local commit is on the remote: `git log --oneline @{upstream}..HEAD` is empty. Without an upstream,
    `git log --oneline origin/<base>..HEAD` must be empty, which means the branch has no work at all.
-3. The pull request for the branch is merged or closed: `gh pr view <branch> --json state,url`. If it is still open,
-   print its URL and ask once whether to clean up anyway. The pull request and the remote branch survive either way.
-   If there is no pull request, check 2 already decided.
+3. The pull request for the branch is merged or closed:
+   - GitHub: `gh pr view <branch> --json state,url`. If it is still open, print its URL and ask once whether to clean
+     up anyway. If there is no pull request, check 2 already decided.
+   - Tangled has no command to read it. Run `git fetch origin`. The branch counts as merged when
+     `git merge-base --is-ancestor HEAD origin/<base>` passes, or when `git cherry origin/<base> HEAD` prints only
+     lines that start with `-`. Otherwise ask once whether its pull request is merged or closed, because a squash
+     merge looks unmerged to git.
+
+   The pull request and the remote branch survive either way.
 
 ## 3. Remove
 
 1. From the main checkout, run `git -C <main> worktree remove <worktree>`. Never pass `--force`. If git refuses, stop
    and print its message.
 2. Delete the local branch with `git -C <main> branch -d <branch>`. A squash or rebase merge makes `-d` refuse; then
-   use `-D`, but only when step 2 found the pull request merged or closed, or the branch had no commits ahead of the
-   base.
+   use `-D`, but only when step 2 found the pull request merged or closed, the user said so on Tangled, or the branch
+   had no commits ahead of the base.
 3. Leave the remote branch alone. The forge's delete-on-merge setting or the user removes it.
 
 ## 4. Report, then close the space
@@ -75,7 +81,7 @@ Stop and list what would be lost when any check fails. Do not stash, commit, or 
    ```markdown
    Task done: <branch>
 
-   - Pull request: <url> (merged | closed | open, cleaned up on request)
+   - Pull request: <url> (merged | closed | open, cleaned up on request), or on Tangled: merged | closed per you
    - Removed: worktree <path>, local branch <branch>, herdr space
    - Kept: remote branch <branch>
    ```

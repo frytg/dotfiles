@@ -14,7 +14,7 @@ metadata:
   author: frytg
   created-by-agent: claude-code
   category: engineering
-updated: 2026-11-30
+updated: 2026-12-02
 ---
 
 # Create PR
@@ -49,8 +49,9 @@ Stop with one line that names the failure when a check does not pass. Do not tur
 3. The working tree is clean. If it is not, list the files and stop. Never commit on your own.
 4. The host is known from `git remote get-url origin`. GitHub needs `gh auth status` to pass. GitLab needs
    `glab auth status`.
-5. Check for an open pull request on this branch: `gh pr view --json number,url,title,body`. If one exists, switch to
-   [update mode](#update-mode).
+5. Check for an open pull request on this branch: `gh pr view --json number,url,title,body` on GitHub,
+   `glab mr view` on GitLab. If one exists, switch to [update mode](#update-mode). Hosts without a CLI, such as
+   Tangled, skip this check.
 
 ## 2. Read the change
 
