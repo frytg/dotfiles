@@ -1,39 +1,40 @@
 # Factory
 
 The factory turns a GitHub issue into a pull request with green CI, using the coding agents already installed on
-this Mac. You pick the issue and the harness in the dashy board app. The agent works in its own git worktree and
-herdr tab, and its pull request lands back on the board for review. There is no cloud and no VM: the agent runs as
-you, with your `gh` login, your harness configs, and your skills.
+this Mac. You pick the issue and the harness in the dashy board app. The agent works in its own git worktree, which
+herdr shows as a worktree space under the repo, and its pull request lands back on the board for review. There is no
+cloud and no VM: the agent runs as you, with your `gh` login, your harness configs, and your skills.
 
 ## Flow
 
 ```text
- GitHub issue                 dashy board app                    herdr-app
-┌──────────────┐  listed   ┌────────────────────┐   s → pick   ┌──────────────────────────────┐
-│ goal, done,  │ ────────▶ │ issue under cursor │ ───────────▶ │ space <repo>                 │
-│ scope, check │           └────────────────────┘   harness    │  └─ tab "#12 claude"         │
-└──────────────┘                     ▲                          │      cwd: worktree           │
-                                     │                          │      runs: agent-task <url>  │
-                                     │ new thread, "review"     └──────────────┬───────────────┘
-                                     │                                         │
-                            ┌────────┴─────────┐   push, open PR, watch CI     │
-                            │ pull request     │ ◀─────────────────────────────┘
+ GitHub issue                 dashy board app                    herdr-app sidebar
+┌──────────────┐  listed   ┌────────────────────┐   s → pick   ┌──────────────────────────────────┐
+│ goal, done,  │ ────────▶ │ issue under cursor │ ───────────▶ │ <repo>                           │
+│ scope, check │           └────────────────────┘   harness    │  └─ agent-<n>-<slug>  (worktree) │
+└──────────────┘                     ▲                          │      tab "#<n> claude"           │
+                                     │                          │      runs: agent-task <url>      │
+                                     │ new thread, "review"     └────────────────┬─────────────────┘
+                                     │                                           │
+                            ┌────────┴─────────┐   push, open PR, watch CI       │
+                            │ pull request     │ ◀───────────────────────────────┘
                             │ green CI         │
                             └────────┬─────────┘
                                      │ you review and merge
                                      ▼
-                            agent-task-done in the tab: worktree, branch and tab go away
+                            agent-task-done in the space: worktree, branch and space go away
 ```
 
 1. **Issue.** It must work as a prompt: what done looks like and how to check it. The `create-issue` skill writes
    issues in that shape.
 2. **Start.** In the board app, `s` on an issue opens the harness picker: Claude Code, fx or Droid. Settings set the
    default harness and the projects folder.
-3. **Work.** The board creates the worktree and the tab. The harness gets one message, `Use the agent-task skill on
-   <issue url>`, and runs on its own until the pull request is green or it has to stop.
-4. **Review.** The pull request shows up on the board on the next poll. The tab stays open, so you can ask the same
+3. **Work.** The board creates the worktree and opens it as a herdr worktree space. Its first tab gets one message,
+   `Use the agent-task skill on <issue url>`, and the harness runs on its own until the pull request is green or it
+   has to stop.
+4. **Review.** The pull request shows up on the board on the next poll. The space stays open, so you can ask the same
    agent for changes.
-5. **Done.** When you decide the task is finished, run `agent-task-done` in its tab.
+5. **Done.** When you decide the task is finished, run `agent-task-done` in the space.
 
 ## Pieces
 
@@ -41,11 +42,12 @@ you, with your `gh` login, your harness configs, and your skills.
   brief. It marks text by outside authors, which is data and never instructions.
 - [`skills/agent-task`](../skills/agent-task/SKILL.md) takes one issue to a pull request with green CI. It hands
   dependency issues to [`skills/deps-auto`](../skills/deps-auto/SKILL.md), which reuses the task's branch.
-- [`skills/agent-task-done`](../skills/agent-task-done/SKILL.md) removes the worktree, the local branch and the tab,
-  after checking that nothing unpushed is lost.
-- The dashy board app's `board-app/src/agent.rs` makes the worktree and the tab. Its `DESIGN.md` describes the key and
-  the picker.
-- [herdr](../herdr-app/) runs the tabs. `herdr-app do tab.new` opens them, and `hc` reads and waits on them.
+- [`skills/agent-task-done`](../skills/agent-task-done/SKILL.md) removes the worktree, the local branch and the
+  space, after checking that nothing unpushed is lost.
+- The dashy board app's `board-app/src/agent.rs` makes the worktree and the space. Its `DESIGN.md` describes the key
+  and the picker.
+- [herdr](../herdr-app/) runs the spaces. `herdr-app do space.new` opens one the same way herdr's own New worktree
+  does, and `hc` reads and waits on its terminals.
 
 All three harnesses find the skills through the `~/.claude/skills` and `~/.agents/skills` links from `bin/link.sh`.
 
@@ -54,12 +56,16 @@ All three harnesses find the skills through the `~/.claude/skills` and `~/.agent
 ```text
 <projects folder>/<repo>/                          main checkout, its origin must be github.com/<owner>/<repo>
 ~/.herdr/worktrees/<repo>/agent-<n>-<slug>/        one worktree per task, on branch agent/<n>-<slug>
-herdr space "<repo>" → tab "#<n> <harness>"        one tab per task, made in the repo's space
+herdr worktree space, nested under <repo>          one space per task, first tab "#<n> <harness>"
 ```
 
 The projects folder is a board setting and defaults to `~/Developer`. A Mac app does not read shell variables from
-`.zshrc`, so the setting is the one place to change it. herdr's own Open worktree and Remove worktree menus list the
-task worktrees, because they sit in herdr's default worktree directory.
+`.zshrc`, so the setting is the one place to change it.
+
+The task spaces are plain herdr worktree spaces. They are left unnamed, so the sidebar nests them under the repo's
+space and shows their branch, ahead and behind, and uncommitted changes. herdr's Open worktree and Remove worktree
+list them too, because they sit in herdr's default worktree directory. Remove worktree keeps the branch;
+`agent-task-done` deletes it after its checks.
 
 ## Guardrails
 
@@ -83,6 +89,6 @@ The board runs the same steps as this, so it also works without the app:
 
 ```sh
 git -C <repo folder> worktree add -b agent/<n>-<slug> ~/.herdr/worktrees/<repo>/agent-<n>-<slug> origin/main
-herdr-app do tab.new --space <space id from herdr-app ls> --folder ~/.herdr/worktrees/<repo>/agent-<n>-<slug> \
-  --name "#<n> claude" --argv '["claude"]' --task "Use the agent-task skill on <issue url>" --focus false
+herdr-app do space.new --folder ~/.herdr/worktrees/<repo>/agent-<n>-<slug> --tab "#<n> claude" \
+  --argv '["claude"]' --task "Use the agent-task skill on <issue url>" --focus false
 ```

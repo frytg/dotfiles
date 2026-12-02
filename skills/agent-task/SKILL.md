@@ -38,7 +38,7 @@ from it, and push fixes to that pull request. It covers nothing else:
 
 ## When to use
 
-- The board app started a task: a herdr tab opened in a fresh worktree with this skill and an issue URL.
+- The board app started a task: a herdr worktree space opened on a fresh worktree with this skill and an issue URL.
 - The user hands over an issue and wants a reviewable pull request back without watching the work.
 
 ## Not for

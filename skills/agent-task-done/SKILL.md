@@ -2,11 +2,11 @@
 name: agent-task-done
 description: >-
   Close out a finished `agent-task` run: check that the worktree has no uncommitted or unpushed work, check that its
-  pull request is merged or closed, remove the git worktree, delete the local branch, and close the herdr tab it runs
-  in. Never deletes remote branches and never touches the main checkout's files. Runs only when the user calls it,
-  because a task tab stays open for follow-up changes until the user decides the task is finished. Use when the user
-  says "task done", "agent-task-done", "/agent-task-done", "clean up this task", "remove this worktree", "close this
-  task", or "we're done here" in a task tab. Not for starting a task (use agent-task).
+  pull request is merged or closed, remove the git worktree, delete the local branch, and close the herdr worktree
+  space it runs in. Never deletes remote branches and never touches the main checkout's files. Runs only when the user
+  calls it, because a task space stays open for follow-up changes until the user decides the task is finished. Use
+  when the user says "task done", "agent-task-done", "/agent-task-done", "clean up this task", "remove this
+  worktree", "close this task", or "we're done here" in a task space. Not for starting a task (use agent-task).
 license: MIT
 metadata:
   author: frytg
@@ -17,12 +17,13 @@ updated: 2026-12-02
 
 # Agent task done
 
-The outcome is a task that leaves nothing behind on this machine: no worktree, no local branch, no herdr tab. The
-pull request and its remote branch stay on the forge. If something would be lost, nothing is removed and the reply
-says what is left.
+The outcome is a task that leaves nothing behind on this machine: no worktree, no local branch, no herdr worktree
+space. The pull request and its remote branch stay on the forge. If something would be lost, nothing is removed and
+the reply says what is left.
 
-A task tab stays open after `agent-task` finishes, so the user can ask for changes to the pull request. This skill is
-the only step that ends it, and only the user starts it.
+A task's herdr space stays open after `agent-task` finishes, so the user can ask for changes to the pull request. This
+skill is the only step that ends it, and only the user starts it. herdr's own Remove worktree also closes the space
+and the checkout, but keeps the branch and skips the pull request check.
 
 ## When to use
 
@@ -43,6 +44,9 @@ the only step that ends it, and only the user starts it.
    checkout (the parent folder of `git rev-parse --path-format=absolute --git-common-dir`).
 4. Find the base branch with `gh repo view --json defaultBranchRef`. On other forges use
    `git symbolic-ref refs/remotes/origin/HEAD`.
+5. Find the herdr space of the worktree: the space in `herdr-app ls` whose `folder` is the worktree path. Inside herdr,
+   the `herdr.space` label of `hc get "$HC_TERMINAL_ID" --json` names the current space; use it only when the current
+   folder is inside the worktree. Never pick the repo's main space. Without a match, note that no space is closed.
 
 ## 2. Check that nothing is lost
 
@@ -64,7 +68,7 @@ Stop and list what would be lost when any check fails. Do not stash, commit, or 
    base.
 3. Leave the remote branch alone. The forge's delete-on-merge setting or the user removes it.
 
-## 4. Report, then close the tab
+## 4. Report, then close the space
 
 1. Print the report:
 
@@ -72,17 +76,16 @@ Stop and list what would be lost when any check fails. Do not stash, commit, or 
    Task done: <branch>
 
    - Pull request: <url> (merged | closed | open, cleaned up on request)
-   - Removed: worktree <path>, local branch <branch>
+   - Removed: worktree <path>, local branch <branch>, herdr space
    - Kept: remote branch <branch>
    ```
 
-2. Close the herdr tab last, because it ends this session. Inside herdr, `$HC_TERMINAL_ID` is set. Read the tab ID
-   from `hc get "$HC_TERMINAL_ID" --json` (label `herdr.tab`), then run
-   `herdr-app do tab.close --id <tab> --confirmed true`.
-3. Outside herdr, or when the tab ID is missing, skip this step and say the tab is still open.
+2. Close the space from step 1 last, because closing it ends this session when the skill runs inside it:
+   `herdr-app do space.close --id <space> --confirmed true`.
+3. When step 1 found no space, skip this step and say which herdr space, if any, is still open.
 
 ## Checklist
 
 - [ ] No uncommitted or unpushed work was removed.
 - [ ] No `--force` on the worktree, and `-D` only after a merged or closed pull request or an empty branch.
-- [ ] The remote branch and the main checkout are untouched.
+- [ ] Only the worktree's own space was closed. The remote branch and the main checkout are untouched.
