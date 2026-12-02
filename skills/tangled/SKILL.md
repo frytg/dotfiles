@@ -116,6 +116,27 @@ Search across tickets: `org.tangled.search.query?repo=$REPO_DID&kind=issue&q=<te
 When Bobbin is down or lagging (it rebuilds its index from scratch on restart), read the records straight from the
 knot. It answers the standard `com.atproto.repo.*` methods for the repo account.
 
+Without Bobbin, `getRepoByName` is not available, so find the repo DID and knot from the source records. The owner's
+PDS holds `org.tangled.repo.declaration/<slug>` (slug is the lowercased repo name), and the repo DID's PLC document
+names the knot:
+
+```bash
+# Owner DID (from "Resolve the owner and repo") to owner PDS
+OWNER_PDS=$(curl -s "https://plc.directory/$OWNER_DID" \
+	| jq -r '.service[] | select(.id=="#atproto_pds") | .serviceEndpoint')
+
+# Declaration record to repo DID
+SLUG=$(echo "$NAME" | tr '[:upper:]' '[:lower:]')
+REPO_DID=$(curl -s "$OWNER_PDS/xrpc/com.atproto.repo.getRecord?repo=$OWNER_DID&collection=org.tangled.repo.declaration&rkey=$SLUG" \
+	| jq -r .value.repo)
+
+# Repo DID's PLC document to knot host (strip the scheme so KNOT matches Bobbin's bare host)
+KNOT=$(curl -s "https://plc.directory/$REPO_DID" \
+	| jq -r '.service[] | select(.id=="#tangled_knot") | .serviceEndpoint | sub("^https?://"; "")')
+```
+
+Then read the records:
+
 ```bash
 curl -s "https://$KNOT/xrpc/com.atproto.repo.getRecord?repo=$REPO_DID&collection=org.tangled.track.ticket&rkey=$KEY"
 curl -s "https://$KNOT/xrpc/com.atproto.repo.listRecords?repo=$REPO_DID&collection=org.tangled.feed.comment&limit=100"
@@ -123,8 +144,8 @@ curl -s "https://$KNOT/xrpc/com.atproto.repo.describeRepo?repo=$REPO_DID"   # li
 ```
 
 Raw records have no derived fields: no `commentCount`, no author handle, and comments come unfiltered, so match
-`value.subject.uri` against the ticket URI yourself. If Bobbin has no `knot` for the repo, the repo DID's PLC document
-names it: `curl -s https://plc.directory/$REPO_DID | jq -r '.service[] | select(.id=="#tangled_knot") | .serviceEndpoint'`.
+`value.subject.uri` against the ticket URI yourself. If Bobbin is up but returns no `knot` for the repo, use the
+PLC lookup above for `KNOT`.
 
 `atproto.md` also reads these records (`https://atproto.md/at://$REPO_DID/org.tangled.track.ticket/$KEY`), because it
 follows the repo DID to the knot. Prefer Bobbin for anything that needs joins or filters.
@@ -141,7 +162,8 @@ curl -s "https://$KNOT/xrpc/org.tangled.git.getTree?repo=$REPO_DID&ref=main&path
 curl -s "https://$KNOT/xrpc/org.tangled.git.listCommits?repo=$REPO_DID&ref=main&limit=10"
 ```
 
-`ref` defaults to `HEAD` and takes a branch, tag, or commit ID. `getTree` returns `entries` with name, mode, size, and
+`ref` takes a branch, tag, or commit ID. `getBlob` and `getTree` default it to `HEAD`, but `listCommits` requires it
+and returns `InvalidRequest` without it. `getTree` returns `entries` with name, mode, size, and
 each entry's last commit. The knot also has `getBranch`, `listBranches`, `listTags`, `getDiff`, `getBlame`, and
 `getArchive`. See `https://tangled.org/docs/api/knot.md`.
 
