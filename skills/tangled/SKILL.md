@@ -1,159 +1,192 @@
 ---
 name: tangled
-description: Retrieve content from tangled.org, a federated git platform built on AT Protocol. Use when the user shares a tangled.org URL or asks to fetch/read/inspect content from any Tangled knot. All repos are public — files come over plain HTTP at /raw/{ref}/{path}; issues, PRs, comments, and repo metadata live as AT Protocol records on the owner's PDS (fetch via atproto.md or direct XRPC).
+description: Retrieve content from tangled.org, a federated git platform built on AT Protocol. Use when the user shares a tangled.org URL or asks to fetch/read/inspect content from any Tangled knot. Public repos read without auth — files come over plain HTTP at /raw/{ref}/{path} or the knot's XRPC; issues, PRs, comments, and labels are `org.tangled.*` records on the repo's own account on its knot, read through the Bobbin API at api.tangled.org.
 license: MIT
 metadata:
   author: frytg
   created-by-agent: pi
   category: engineering
-updated: 2026-10-23
+updated: 2026-12-02
 ---
 
 # Tangled
 
-[Tangled](https://tangled.org) is a federated git hosting platform built on AT Protocol. The HTML front-end is a regular web app; the actual git data is served by knots (`tangled.sh` and self-hosted); social artifacts (repos, issues, PRs, comments, labels) live as records in the owner's PDS. **All repos are public** — every read endpoint is unauthenticated.
+[Tangled](https://tangled.org) is a federated git forge built on AT Protocol. Git data lives on knots. Since the
+[forge release](https://tangled.org/blog/forge/) (October 2026), issues, pull requests, comments, reactions and labels
+live on the knot too, next to the code, as records in the **repository's own account**. They no longer live on the
+author's PDS. Read them through [Bobbin](https://tangled.org/docs/api/bobbin/), Tangled's read-only XRPC API at
+`https://api.tangled.org`. Every read in this skill is unauthenticated.
 
-This skill covers the read paths. Use it whenever the user shares a `tangled.org` URL or asks to fetch something from Tangled.
+The reference docs are also served as Markdown: append `.md` to a docs path, for example
+`https://tangled.org/docs/reference/records.md`, `/docs/reference/identifiers.md`, `/docs/api/bobbin.md`,
+`/docs/api/knot.md`.
+
+## Data model in one pass
+
+- **Repository DID.** Every repo has its own `did:plc`, separate from the owner's. Its DID document names the knot as
+  both `#atproto_pds` and `#tangled_knot`, so the knot acts as the repo's PDS. The repo DID never changes, even on
+  rename or transfer.
+- **Repo account records** (on the knot, URI starts with the repo DID): `org.tangled.repo.manifest/self` (metadata),
+  `org.tangled.track.ticket` (issues and PRs), `org.tangled.review.patch` (PR revisions), `org.tangled.feed.comment`,
+  `org.tangled.feed.reaction`, `org.tangled.label.definition`, `org.tangled.git.refs/self`.
+- **User PDS records** (URI starts with the person's DID): `org.tangled.repo.declaration/<slug>` (the owner's half of
+  the name claim), `org.tangled.actor.profile/self`, stars, follows, vouches, SSH keys, strings, and
+  `org.tangled.graph.attestation` (proof that a knot-written record is really theirs).
+- **Who wrote it.** A record on the repo account was written by the knot, so the URI authority is the repo, not the
+  author. The author is in `x-tngl-editor` (raw record) or `author` / `editor` (Bobbin views).
+- **Issues and PRs are one collection.** A ticket with `targetBranch` set is a pull request. State is in the ticket:
+  `open`, `closed`, or `completed` (merged).
+- **Legacy records.** Old `sh.tangled.*` records (`sh.tangled.repo.issue`, `sh.tangled.feed.comment`, ...) still sit on
+  users' PDSes, but they are frozen pre-migration copies. Don't read issues or comments from them.
 
 ## URL anatomy
 
-Every URL on tangled.org follows the same shape: `https://tangled.org/{owner}/{repo}/...`. `{owner}` is a handle (e.g. `frytg.digital`) or a DID (`did:plc:...`).
+Every URL on tangled.org has the shape `https://tangled.org/{owner}/{repo}/...`. `{owner}` is a handle or a DID.
 
-| Page kind          | URL pattern                            | Returns        |
-| ------------------ | -------------------------------------- | -------------- |
-| Repo landing       | `/{owner}/{repo}`                      | HTML           |
-| Directory          | `/{owner}/{repo}/tree/{ref}/{path...}` | HTML           |
-| File view          | `/{owner}/{repo}/blob/{ref}/{path...}` | HTML           |
-| **Raw file**       | `/{owner}/{repo}/raw/{ref}/{path...}`  | **plain text** |
-| Branches list      | `/{owner}/{repo}/branches`             | HTML           |
-| Pull requests list | `/{owner}/{repo}/pulls`                | HTML           |
-| Issue list         | `/{owner}/{repo}/issues`               | HTML           |
-| Single issue       | `/{owner}/{repo}/issues/{n}`           | HTML           |
-| Commits            | `/{owner}/{repo}/commits/{ref}`        | HTML           |
+- `/{owner}/{repo}`: repo landing.
+- `/{owner}/{repo}/tree/{ref}/{path...}`: directory view.
+- `/{owner}/{repo}/blob/{ref}/{path...}`: file view. Supports `#L{n}` and `#L{n}-L{m}` line anchors.
+- `/{owner}/{repo}/raw/{ref}/{path...}`: raw file. Redirects to Bobbin, so always use `curl -L`.
+- `/{owner}/{repo}/issues/{key}` and `/{owner}/{repo}/pulls/{key}`: one ticket. `/issues/{key}` redirects to
+  `/pulls/{key}/latest` when the ticket is a PR, and the reverse.
+- `/{owner}/{repo}/issues`, `/pulls`, `/branches`, `/commits/{ref}`: list pages.
 
-`{ref}` is a branch name, tag, or full SHA. `{path...}` can be empty (`/raw/main/`) for the root, or deep (`/raw/main/src/utils/date.ts`). Drop the trailing path for the ref root listing.
+`{key}` is the ticket's **record key**. Tickets migrated from the old appview kept small numeric keys (`1`, `2`, ...).
+New tickets get a TID (`3lzq4w5qk2c2a`). Either way, the URL segment is the rkey, so look it up directly. Don't sort by
+`createdAt` to map a number to a record.
 
-The blob page also exposes line anchors: `/{owner}/{repo}/blob/{ref}/{path}#L{line}` (and `L{line}-L{line}` for ranges). Tangled's HTML viewer, not the raw endpoint, is what honours them.
+## Resolve the owner and repo
 
-## Reading files
-
-Raw file content is served directly — no auth, no rate-limit surprises:
+Every API call below takes the **repo DID**, so resolve it first.
 
 ```bash
-# Plain text
-curl -sL "https://tangled.org/frytg.digital/dotfiles/raw/main/docs/BACKUPS.md"
+API=https://api.tangled.org/xrpc
+OWNER=alice.example.com
+NAME=proj
 
-# Binary file (e.g. an image)
-curl -sL "https://tangled.org/frytg.digital/dotfiles/raw/main/.sshconfig" -o .sshconfig
+# 1. Handle to DID (any atproto resolver works; skip if the owner is already a DID)
+OWNER_DID=$(curl -s "https://slingshot.microcosm.blue/xrpc/com.atproto.identity.resolveHandle?handle=$OWNER" \
+	| jq -r .did)
+
+# 2. Owner + name to repo: the manifest URI's authority is the repo DID, `knot` is its host
+REPO=$(curl -s "$API/org.tangled.repo.getRepoByName?owner=$OWNER_DID&name=$NAME")
+REPO_DID=$(echo "$REPO" | jq -r '.uri | split("/")[2]')
+KNOT=$(echo "$REPO" | jq -r .knot)
 ```
 
-For a directory listing or a file preview, fetch the HTML page and parse it (Tangled's pages emit useful `<meta>` tags — `og:url`, `og:image`, `vcs:clone`, plus a `description` set from the repo's AT Protocol record). The HTML is heavy, though; reach for raw whenever you don't need rendered chrome.
+`getRepoByName` also returns `defaultBranch` and the manifest in `value` (description, topics, spindle DID, fork
+source). `org.tangled.repo.getRepoByRepoDid?repoDid=...` goes the other way.
 
-## Git clone (when you want the whole repo)
-
-The clone URL appears on every repo page in two equivalent forms — one based on the handle, one on the DID:
+## Read issues and pull requests
 
 ```bash
-git clone git@tangled.org:frytg.digital/dotfiles.git
-git clone git@tangled.org:did:plc:jttpxcpdum6st5hh6dwf6f72.git
+# One ticket (issue or PR) with author handle, repo summary, labels, assignees
+curl -s "$API/org.tangled.track.getTicketView?uri=at://$REPO_DID/org.tangled.track.ticket/$KEY"
+
+# List issues / PRs, newest first by default
+curl -s "$API/org.tangled.repo.listIssues?subject=$REPO_DID&state=open&limit=50"
+curl -s "$API/org.tangled.repo.listPulls?subject=$REPO_DID&status=open&limit=50"
+
+# Comments on a ticket, oldest first
+curl -s "$API/org.tangled.feed.listComments?subject=at://$REPO_DID/org.tangled.track.ticket/$KEY&order=asc&limit=100"
+
+# Counts
+curl -s "$API/org.tangled.repo.countIssues?subject=$REPO_DID&state=open"
 ```
 
-Self-hosted knots use a different host (`tangled.sh`, a custom domain, etc.) but the URL shape is the same: `git@<host>:<handle-or-did>/<repo>.git`. The repo page's clone dropdown shows the right host.
+Notes on the responses:
 
-## Reading issues, PRs, and metadata
+- `getTicketView` returns `title.text`, `body.text`, `state`, `author.handle`, `tangledLabels`, `assignees`,
+  `createdAt`, and `targetBranch` for PRs. The `author` is whoever opened the ticket, not whoever last edited or
+  closed it.
+- List items carry `author` (DID), `state`, `commentCount`, and the raw record in `value`. Title and body are
+  `value.title.text` and `value.body.text`.
+- `listIssues` filters `state` by `open` or `closed`. `listPulls` filters `status` by `open`, `closed`, or `merged`.
+  Both accept `author` (a DID) and `order` (`asc` or `desc`).
+- Comments carry `editor` (author DID), `body.text`, `createdAt`, and an optional `replyTo`.
+- Paginate with the returned `cursor` until it is absent. `limit` goes up to 1000. `total` gives the full count.
+- Label definitions: `org.tangled.label.listDefinitions?subject=$REPO_DID`.
+- PR revisions are `org.tangled.review.patch` records (`{ticket, base, head, source}` commit IDs), one per
+  resubmission. For the diff itself, read the PR page or fetch the branch with git.
 
-Issues, pull requests, comments, labels, and repo metadata are **not** in git. They're AT Protocol records on the owner's PDS. The `tangled.org/{owner}/{repo}/issues/{n}` page renders them in a browser, but the canonical data lives elsewhere.
+Search across tickets: `org.tangled.search.query?repo=$REPO_DID&kind=issue&q=<text>` (`kind` is `issue` or `pull`).
 
-The easiest path: `atproto.md` (https://atproto.md) returns any PDS record as clean Markdown. Use it first; fall back to direct XRPC when `atproto.md` isn't reachable.
+### Fallback: the knot as PDS
 
-### Preferred: atproto.md
+When Bobbin is down or lagging (it rebuilds its index from scratch on restart), read the records straight from the
+knot. It answers the standard `com.atproto.repo.*` methods for the repo account.
 
 ```bash
-# All issues for a user's repo
-curl "https://atproto.md/at://frytg.digital/sh.tangled.repo.issue?limit=50"
-
-# Single issue by record key
-curl "https://atproto.md/at://frytg.digital/sh.tangled.repo.issue/3mqem7cuyz222"
-
-# Repo metadata (knot, spindle, topics, description, labels)
-curl "https://atproto.md/at://frytg.digital/sh.tangled.repo/dotfiles"
-
-# All pull requests
-curl "https://atproto.md/at://frytg.digital/sh.tangled.repo.pull?limit=50"
-
-# Comments
-curl "https://atproto.md/at://frytg.digital/sh.tangled.feed.comment?limit=50"
-
-# Resolve a handle to its DID and PDS
-curl "https://atproto.md/resolve/frytg.digital"
+curl -s "https://$KNOT/xrpc/com.atproto.repo.getRecord?repo=$REPO_DID&collection=org.tangled.track.ticket&rkey=$KEY"
+curl -s "https://$KNOT/xrpc/com.atproto.repo.listRecords?repo=$REPO_DID&collection=org.tangled.feed.comment&limit=100"
+curl -s "https://$KNOT/xrpc/com.atproto.repo.describeRepo?repo=$REPO_DID"   # lists the collections
 ```
 
-Issue records reference the **knot repo**, not the user's PDS, via the `repo` field — that's a DID pointing to the actual git storage. The issue number `n` in the tangled.org URL is **not** the same as the record key; mapping between them requires listing the collection and matching by `createdAt` (the URLs number issues by creation order).
+Raw records have no derived fields: no `commentCount`, no author handle, and comments come unfiltered, so match
+`value.subject.uri` against the ticket URI yourself. If Bobbin has no `knot` for the repo, the repo DID's PLC document
+names it: `curl -s https://plc.directory/$REPO_DID | jq -r '.service[] | select(.id=="#tangled_knot") | .serviceEndpoint'`.
 
-### Fallback: direct XRPC against the PDS
+`atproto.md` also reads these records (`https://atproto.md/at://$REPO_DID/org.tangled.track.ticket/$KEY`), because it
+follows the repo DID to the knot. Prefer Bobbin for anything that needs joins or filters.
 
-If `atproto.md` is unreachable, do it yourself. Issues live in the `sh.tangled.repo.issue` collection on the **owner's PDS**, filtered client-side by the `repo` field (which points to the knot's repo DID).
+## Read files
 
 ```bash
-# 1. Resolve handle to DID
-DID=$(curl -s "https://tngl.sh/xrpc/com.atproto.identity.resolveHandle?handle=frytg.digital" \
-  | jq -r '.did')
+# Raw file: tangled.org redirects to Bobbin, so -L is required
+curl -sL "https://tangled.org/$OWNER/$NAME/raw/main/README.md"
 
-# 2. Resolve DID to PDS endpoint
-PDS=$(curl -s "https://plc.directory/$DID" \
-  | jq -r '.service[] | select(.id == "#atproto_pds") | .serviceEndpoint')
-
-# 3. Find the repo's sh.tangled.repo record to get its rkey + the knot's repoDid
-REPO_RKEY=$(curl -s "$PDS/xrpc/com.atproto.repo.listRecords?repo=$DID&collection=sh.tangled.repo" \
-  | jq -r '.records[] | select(.value.name == "myrepo") | .uri')
-REPO_DID=$(curl -s "$PDS/xrpc/com.atproto.repo.listRecords?repo=$DID&collection=sh.tangled.repo" \
-  | jq -r '.records[] | select(.value.name == "myrepo") | .value.repoDid')
-
-# 4. List issues for that repo (filter client-side by repoDid)
-curl -s "$PDS/xrpc/com.atproto.repo.listRecords?repo=$DID&collection=sh.tangled.repo.issue&limit=100" \
-  | jq --arg repo "$REPO_DID" \
-      '.records[] | select(.value.repo == $repo) | {uri: .uri, title: .value.title, body: .value.body, createdAt: .value.createdAt}'
-
-# 5. Fetch a single record
-curl -s "$PDS/xrpc/com.atproto.repo.getRecord?repo=$DID&collection=sh.tangled.repo.issue&rkey=3mqem7cuyz222"
+# Straight from the knot: file, directory listing, commits
+curl -s "https://$KNOT/xrpc/org.tangled.git.getBlob?repo=$REPO_DID&ref=main&path=README.md"
+curl -s "https://$KNOT/xrpc/org.tangled.git.getTree?repo=$REPO_DID&ref=main&path=src"
+curl -s "https://$KNOT/xrpc/org.tangled.git.listCommits?repo=$REPO_DID&ref=main&limit=10"
 ```
 
-Pagination uses opaque `cursor` from the previous response. Pass it as `&cursor=<cursor>` and stop when the field is absent or empty.
+`ref` defaults to `HEAD` and takes a branch, tag, or commit ID. `getTree` returns `entries` with name, mode, size, and
+each entry's last commit. The knot also has `getBranch`, `listBranches`, `listTags`, `getDiff`, `getBlame`, and
+`getArchive`. See `https://tangled.org/docs/api/knot.md`.
 
-## Relevant AT Protocol collections
+New repos use SHA-256 object IDs (64 hex characters). Repos migrated from the old Go knot keep SHA-1 (40). Don't assume
+a fixed hash length.
 
-| Collection                     | What it stores                                       |
-| ------------------------------ | ---------------------------------------------------- |
-| `sh.tangled.repo`              | Repo metadata (knot, spindle, topics, description)   |
-| `sh.tangled.repo.issue`        | Issues (title, body, labels, repo reference)         |
-| `sh.tangled.repo.pull`         | Pull requests (source/target refs, comments)         |
-| `sh.tangled.repo.collaborator` | Repo collaborators                                   |
-| `sh.tangled.feed.comment`      | Comments on any Tangled record                       |
-| `sh.tangled.label.definition`  | Label definitions (assignee, good-first-issue, etc.) |
+## Git clone
 
-Browse the full set of Tangled lexicons: `https://atproto.md/discover/sh.tangled.repo` (replace the collection NSID for any other).
+Clone from the knot that hosts the repo. A knot serves each repo by owner and name, or by repo DID:
+
+```bash
+git clone git@tangled.org:alice.example.com/proj
+git clone git@$KNOT:did:plc:repoxyz
+git clone https://$KNOT/did:plc:repoxyz
+```
+
+- A trailing `.git` works on the name form but **not** on the DID form.
+- The DID form survives renames. The name form follows the current slug.
+- Self-hosted knots may listen for SSH on port 2222: `ssh://git@knot.example.com:2222/did:plc:repoxyz`.
+
+For anything beyond a few files, clone and read the working copy instead of fetching raw URLs one at a time.
 
 ## Common workflows
 
-**Get a file from a tangled URL the user pastes:**
+**A file URL the user pastes:** if it is `/raw/`, fetch it with `curl -sL`. If it is `/blob/`, rewrite it to `/raw/`
+and fetch.
 
-1. Parse `tangled.org/{owner}/{repo}/{kind}/{ref}/{path...}` from the URL.
-2. If `kind` is `raw`, fetch it directly. If `blob`, rewrite to `raw` and fetch.
+**An issue or PR URL the user pastes (`/issues/{key}` or `/pulls/{key}`):**
 
-**Get an issue from a tangled URL the user pastes (`/issues/6`):**
+1. Parse the owner, repo name, and key.
+2. Resolve the repo DID (see "Resolve the owner and repo").
+3. Call `getTicketView` with `at://$REPO_DID/org.tangled.track.ticket/$KEY`.
+4. Call `listComments` on the same URI with `order=asc`.
+5. Resolve comment authors' DIDs to handles: `curl -s https://plc.directory/$DID | jq -r '.alsoKnownAs[0]'` gives
+   `at://<handle>`. The ticket view already includes the opener's handle.
 
-1. Parse the owner and repo. Resolve to a DID via `https://tngl.sh/xrpc/com.atproto.identity.resolveHandle?handle={owner}` (or use `atproto.md/resolve/{owner}`).
-2. Fetch `https://atproto.md/at://{owner}/sh.tangled.repo.issue?limit=100`.
-3. The URL's `6` is the **issue number** (creation order), not the record key. Find the nth record by `createdAt` ascending. Or skip the number and return all issues.
-
-**Clone a repo and inspect a path:**
-
-1. `git clone git@tangled.org:{owner}/{repo}.git` (handle form; use the DID form if the user is on a custom PDS where the handle may not resolve cleanly).
-2. Read the file from the working copy — much faster than fetching the raw URL one file at a time.
+**All open issues of a repo:** resolve the repo DID, then call `listIssues` with `state=open` and follow the cursor.
 
 ## Safety
 
-- Tangled is read-public for repos, but **repos may still be deleted or moved** by their owner at any time. Don't cache raw content as if it were permanent; re-fetch when the user needs the latest.
-- Issue and PR records live on the owner's personal PDS. If the owner migrates PDS or deletes their account, the tangled.org URL may 404 even though the knot still has the git data. `atproto.md/plc/audit/{owner}` traces migrations.
-- Self-hosted knots may serve content from a different origin. Don't hardcode `tangled.org` for clone URLs — read the host from the repo page's clone dropdown.
-- The HTML viewer runs JavaScript; `curl` only gets the SSR shell. For rendered views (syntax highlighting, diff rendering), use a real browser or fall back to the raw file.
+- Raw content can change or vanish when the owner pushes, renames, or deletes. Re-fetch when the user needs the
+  latest. Store the repo DID, not the name, if you keep a reference.
+- Bobbin is an index, not the source of truth. A fresh write can take a moment to show up. When a record seems
+  missing, check the knot directly before concluding it doesn't exist.
+- A record on the repo account was written by the knot on someone's behalf. When authorship matters, check for the
+  author's `org.tangled.graph.attestation` record on their own PDS.
+- Prefer the APIs above to scraping the HTML pages. The web app is a Svelte front-end and its markup changes without
+  notice.
