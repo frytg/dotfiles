@@ -3,12 +3,12 @@ name: create-pr
 description: >-
   Open or update a pull request a reviewer can read in under a minute: a plain-language title, one plain-language
   line on what the change is, up to five bullets, the `merge-risk` skill's assessment, before/after screenshots
-  when the change is visible, a prototype link or test steps when the change can be tried, and the remaining
-  detail inside one collapsed `<details>` block. Writes the title and the line from the diff, keeps the user's
-  words when they already gave them, and does not stop to ask them to rewrite or approve the wording. Use when
-  the user asks to "create a PR", "open a pull request", "raise a PR", "put this up for review", "write the PR
-  description", "update the PR description", "create-pr", or "/create-pr". Not for unattended dependency pull
-  requests (use deps-auto) or for reviewing a diff (use code-review).
+  only when the agent can capture and attach them on its own, a prototype link or test steps when the change can be
+  tried, and the remaining detail inside one collapsed `<details>` block. Writes the title and the line from the
+  diff, keeps the user's words when they already gave them, and does not stop to ask them to rewrite or approve the
+  wording. Use when the user asks to "create a PR", "open a pull request", "raise a PR", "put this up for review",
+  "write the PR description", "update the PR description", "create-pr", or "/create-pr". Not for unattended
+  dependency pull requests (use deps-auto) or for reviewing a diff (use code-review).
 license: MIT
 metadata:
   author: frytg
@@ -83,13 +83,18 @@ Add bullets only when the line does not carry the change alone. Zero bullets is 
 ## 5. Collect evidence
 
 **Screenshots** apply when the diff changes something a person sees: UI, CLI output, rendered docs, an email, a
-generated image.
+generated image. Add them only when you can make them and put them in the body on your own. Otherwise leave the
+section out.
 
-1. "Before" is the base branch and "after" is the head. Use the same viewport, state, and data for both.
-2. Do not ask the user for images, and do not drive a GUI to capture them.
-3. The `gh` CLI cannot upload images. Keep the placeholders from the template and open the pull request as a draft.
-   Name the placeholders in the reply so the user can drag images in later.
-4. Never commit screenshots to the branch only to show them in the body. Never reuse a screenshot from before the last
+1. You can make them on your own when a tool captures them without the user: the repo's own recipe (such as
+   `just screenshots`), a headless browser, a simulator, or plain command output. Asking the user for images, or
+   driving a desktop GUI with a computer-use tool, does not count.
+2. You can put them in the body on your own when the host or harness gives you an upload path. The `gh` CLI has none.
+   Text output needs no upload: show it as "before" and "after" fenced code blocks.
+3. If either part fails, leave out the Screenshots section. Do not add placeholders, do not open a draft because of
+   it, and do not ask the user for images.
+4. "Before" is the base branch and "after" is the head. Use the same viewport, state, and data for both.
+5. Never commit screenshots to the branch only to show them in the body. Never reuse a screenshot from before the last
    visible change.
 
 **Try it** applies when a reviewer can run or click the change.
@@ -110,7 +115,7 @@ order:
 3. Otherwise, leave the section out and say in the reply that the `merge-risk` skill is not available.
 
 Give it the draft title, line, and bullets as the description. Put its output in the body verbatim. Do not soften a
-verdict to make the pull request look better. If screenshots are still placeholders, the assessment says so.
+verdict to make the pull request look better. If a visible change has no screenshots, the assessment says so.
 
 ## 7. Write the details block
 
@@ -139,8 +144,8 @@ The request to open the pull request covers pushing this branch and opening it. 
 1. Write the body to a temporary file outside the repo.
 2. Push with `git push -u origin <branch>`. Never force-push. Never push to the base branch.
 3. Open the pull request:
-   - GitHub: `gh pr create --base <base> --title "<title>" --body-file <file>`. Add `--draft` when the user asked for
-     a draft or when screenshot placeholders remain.
+   - GitHub: `gh pr create --base <base> --title "<title>" --body-file <file>`. Add `--draft` only when the user
+     asked for a draft.
    - GitLab: `glab mr create` with the same title, description, and branches.
    - Other hosts with no tool for creating pull requests: the pushed branch plus the body file is the result. Report
      the branch, the file path, and the URL where the pull request is opened.
@@ -173,9 +178,9 @@ Closes #<issue>
 
 ## Screenshots
 
-| Before                      | After                      |
-| --------------------------- | -------------------------- |
-| <!-- drag "before" here --> | <!-- drag "after" here --> |
+| Before                    | After                    |
+| ------------------------- | ------------------------ |
+| ![before](<uploaded url>) | ![after](<uploaded url>) |
 
 ## Try it
 
@@ -237,11 +242,11 @@ Acme's webhook worker gets age-capped retries.
 - [ ] Five bullets at most, and each one is about behavior.
 - [ ] Nothing a reviewer must act on is only inside `<details>`.
 - [ ] The merge-risk output is verbatim, or the reply says why it is missing.
-- [ ] Visible changes use the screenshot placeholders and the pull request is a draft.
+- [ ] Screenshots are in the body only when you captured and attached them yourself. No placeholders.
 - [ ] Every link was opened and every test step was run.
 - [ ] The description-only request stopped before the push. An open-or-update request did not wait for a second yes.
 - [ ] No commit, force-push, merge, or auto-merge happened without a request.
 - [ ] The body ends with the agent attribution line.
 
-Reply with the pull request URL, its state (draft or ready), and anything still open, such as screenshot
-placeholders.
+Reply with the pull request URL, its state (draft or ready), and anything still open, such as a visible change
+that has no screenshots.
