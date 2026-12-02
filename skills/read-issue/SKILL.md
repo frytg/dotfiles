@@ -68,15 +68,17 @@ Find the source from the input:
 
 1. Load the `tangled` skill through the harness's skill mechanism. If the harness lists none, read
    `../tangled/SKILL.md` next to this skill. If neither exists, use **web** and say so under **Gaps**.
-2. Follow its workflow for an issue or PR URL: resolve the repo DID, then read the `org.tangled.track.ticket` record
-   whose record key is the `<n>` in the URL, through the Bobbin API. Report `<n>` as the number.
+2. Follow its workflow for an issue URL: resolve the repo DID, then read the `org.tangled.track.ticket` record whose
+   record key is the `<n>` in the URL, through the Bobbin API. Report `<n>` as the number.
 3. Fetch the comments with Bobbin's `org.tangled.feed.listComments` on the ticket's URI, oldest first. Don't read
    `sh.tangled.*` records from the author's PDS: those are frozen pre-migration copies.
 4. Resolve each author's DID to a handle. Tangled has no signed-in user to compare against, so mark an author as
    **you** only when the handle equals the repo owner in the URL and the user said that account is theirs. Otherwise
    mark it **outside**.
-5. State, labels, and assignees are on the ticket view (`state`, `tangledLabels`, `assignees`). A ticket with
-   `targetBranch` is a pull request: say so in the brief. If a field is missing, list it under **Gaps**. Do not guess.
+5. State, labels, and assignees are on the ticket view (`state`, `tangledLabels`, `assignees`). If a field is
+   missing, list it under **Gaps**. Do not guess.
+6. Issues and pull requests share one ticket collection, so an `/issues/<n>` URL can name a pull request. A ticket
+   with `targetBranch` set is a pull request: it is out of scope, so say so and stop.
 
 ### web
 
