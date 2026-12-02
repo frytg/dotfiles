@@ -8,5 +8,6 @@
 	"telemetry": false,
 	"minimum_contrast": 1.0,
 	"appearance": "dark",
-	"theme": "dark-greeny"
+	"theme": "dark-greeny",
+	"worktrees": { "directory": "~/Downloads/_DEV/worktrees" }
 }

@@ -24,7 +24,7 @@ harness configs, and your skills.
                             └────────┬─────────┘   title and body, you open it
                                      │ you review and merge
                                      ▼
-                            agent-task-done in the space: worktree, branch and space go away
+                            close-worktree in the space: worktree, branch and space go away
 ```
 
 1. **Issue.** It must work as a prompt: what done looks like and how to check it. The `create-issue` skill writes
@@ -37,7 +37,7 @@ harness configs, and your skills.
 4. **Review.** On GitHub, the pull request shows up on the board on the next poll. On Tangled, the agent prints the
    title, the body and the new pull request link, and you open it; the board lists Tangled issues, not pull requests.
    The space stays open, so you can ask the same agent for changes or paste a pipeline failure for it to fix.
-5. **Done.** When you decide the task is finished, run `agent-task-done` in the space.
+5. **Done.** When you decide the task is finished, run `close-worktree` in the space.
 
 ## Pieces
 
@@ -46,7 +46,7 @@ harness configs, and your skills.
 - [`skills/agent-task`](../skills/agent-task/SKILL.md) takes one issue to a pull request with green CI, or on
   Tangled to a pushed branch with a ready title and body. It hands dependency issues to
   [`skills/deps-auto`](../skills/deps-auto/SKILL.md), which reuses the task's branch.
-- [`skills/agent-task-done`](../skills/agent-task-done/SKILL.md) removes the worktree, the local branch and the
+- [`skills/close-worktree`](../skills/close-worktree/SKILL.md) removes the worktree, the local branch and the
   space, after checking that nothing unpushed is lost.
 - The dashy board app's `board-app/src/agent.rs` makes the worktree and the space. Its `DESIGN.md` describes the key
   and the picker.
@@ -69,7 +69,7 @@ The projects folder is a board setting and defaults to `~/Developer`. A Mac app 
 The task spaces are plain herdr worktree spaces. They are left unnamed, so the sidebar nests them under the repo's
 space and shows their branch, ahead and behind, and uncommitted changes. herdr's Open worktree and Remove worktree
 list them too, because they sit in herdr's default worktree directory. Remove worktree keeps the branch;
-`agent-task-done` deletes it after its checks.
+`close-worktree` deletes it after its checks.
 
 ## Guardrails
 
