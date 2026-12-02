@@ -53,14 +53,14 @@ Invoking this skill with delivery `pr`, `push`, or `local` is the explicit reque
 Stop and report on the first failure. Do not work around it.
 
 1. The working tree is clean (`git status --porcelain` is empty). A dirty tree means someone else's work is in it.
-2. Fetch the base branch and branch from its tip: `git fetch origin <base>`.
+2. Fetch the base branch: `git fetch origin <base>`. Step 5 picks the work branch.
 3. For delivery `pr` or `push`: git has an author identity (`git config user.name` and `user.email` are set). Never change git config. In CI the automation must provide the identity.
 4. For delivery `pr`: the host CLI is authenticated. GitHub uses `gh auth status` (CI provides `GH_TOKEN`). GitLab uses `glab auth status`. For other hosts, see step 8.
 5. For delivery `pr`: no open pull request from an earlier run exists:
 
    ```bash
-   gh pr list --state open --json headRefName,url \
-     --jq '.[] | select(.headRefName | startswith("deps-auto/")) | .url'
+   gh pr list --state open --json headRefName,title,url \
+     --jq '.[] | select((.headRefName | startswith("deps-auto/")) or (.title | startswith("chore(deps): dependency updates"))) | .url'
    ```
 
    If one exists, stop and report its URL. Do not stack a second one. Replace it only when the request says so: open the new pull request first, then close the old one with a comment that links the new one.
@@ -109,7 +109,17 @@ With delivery `dry-run`, print the report (step 9) now and stop.
 
 ## 5. Apply the safe updates
 
-Create the branch: `deps-auto/<YYYY-MM-DD>`. If that name exists on the remote, add a suffix (`-2`).
+Pick the work branch. Reuse the current branch, and create none, when either is true:
+
+- The checkout is a linked git worktree (`git rev-parse --git-dir` differs from `git rev-parse --git-common-dir`) and
+  its branch is not the base branch. A worktree exists for one piece of work, such as an `agent-task` run.
+- The current branch was created earlier in this conversation, for example by `agent-task` or at the user's request.
+
+A reused branch must have no commits ahead of the base that this run did not make. If it has any, stop and report the
+branch. If it is behind the base, run `git merge --ff-only origin/<base>`, and stop if that fails.
+
+Otherwise create `deps-auto/<YYYY-MM-DD>` from the base tip. If that name exists on the remote, add a suffix (`-2`).
+Steps 7 and 8 call the work branch `<branch>`.
 
 Apply one ecosystem at a time, then verify, then commit:
 
@@ -144,10 +154,10 @@ Record for every breaking candidate, applied or not: the breaking items, what th
 
 ## 7. Push
 
-Skip for delivery `local` and `apply`. If no commit was made, delete the local branch, print the report, and stop. An empty pull request is noise.
+Skip for delivery `local` and `apply`. If no commit was made, delete the work branch when this run created it (never a reused one), print the report, and stop. An empty pull request is noise.
 
 ```bash
-git push -u origin deps-auto/<YYYY-MM-DD>
+git push -u origin <branch>
 ```
 
 Never push to the base branch. Never force-push.
@@ -156,7 +166,7 @@ Never push to the base branch. Never force-push.
 
 Skip for delivery `push`. Write the report (step 9) to a file in the scratchpad or `$RUNNER_TEMP`, then:
 
-- GitHub: `gh pr create --base <base> --head deps-auto/<YYYY-MM-DD> --title "chore(deps): dependency updates <YYYY-MM-DD>" --body-file <file>`. Add the `dependencies` label only if it already exists in the repo.
+- GitHub: `gh pr create --base <base> --head <branch> --title "chore(deps): dependency updates <YYYY-MM-DD>" --body-file <file>`. Add the `dependencies` label only if it already exists in the repo.
 - GitLab: `glab mr create` with the same title, description, and branches.
 - tangled.org and other hosts: if no tool for creating pull requests is available, the pushed branch is the result. Report the branch name and the URL where a human opens the pull request.
 
@@ -217,4 +227,4 @@ The last line names the agent that ran, for example `(created by Claude Code)`.
 - [ ] Exact pins of the same runtime still match. Every changed image tag with a digest has the new digest.
 - [ ] No test, lint rule, or CI check was changed to get green.
 - [ ] Every held-back update has a reason in the report.
-- [ ] Pushed to a `deps-auto/` branch, never to the base branch. No force-push, no merge.
+- [ ] Pushed to the work branch (a `deps-auto/` branch or a reused one), never to the base branch. No force-push, no merge.

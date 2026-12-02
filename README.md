@@ -41,7 +41,7 @@ Run `just` or `just --list` for all recipes under [`justfile`](./justfile) and [
 - [`factory/`](./factory/README.md) — shared Droid config; move an existing `~/.factory/settings.json` to `~/.factory/settings.local.json` before the first `just link` so shared defaults do not overwrite machine-specific settings, and keep `~/.factory/` itself local
 - [`.pi/`](./.pi/README.md) — pi coding agent config, extensions, and sops-encrypted env
 - [`skills/`](./skills/README.md) — portable Agent Skills and plugin manifests ([`plugin.json`](./plugin.json), [`.cursor-plugin/`](./.cursor-plugin/), [`.claude-plugin/`](./.claude-plugin/))
-- [`commands/`](./docs/COMMANDS.md) — `/cmd-*` slash-command prompts shared by Claude Code, Cursor, and Droid
+- [`commands/`](./docs/COMMANDS.md) — slash-command prompts shared by Claude Code, Cursor, and Droid
 - [`sandbox/`](./sandbox/README.md) — ephemeral Linux sandboxes via `just nsc-start`
 - [`moshi/`](./moshi/README.md), [`k9s/`](./k9s/README.md), [`keyboard/`](./keyboard/README.md) — Moshi iOS theme, k9s config, and QMK/VIA macro pad
 - [`fx/`](./fx/README.md) — fx agent profiles (`just link`) and shared preferences (`just fx-config`); fx refuses a symlinked or hard-linked `settings.json`, so keep `~/.fx/` a real local folder, and install/upgrade with `just install-fx` ([`just/install.just`](./just/install.just))
@@ -51,6 +51,7 @@ Guides in [`docs/`](./docs):
 - [`docs/APPS.md`](./docs/APPS.md) — manual Mac and App Store installs outside [`Brewfile`](./Brewfile)
 - [`docs/MCP.md`](./docs/MCP.md) — MCP server configs across pi, Claude Code, Cursor, and Droid
 - [`docs/CUA.md`](./docs/CUA.md) — Cua Driver install, macOS permissions, and its MCP server in Droid and Claude Code
+- [`docs/FACTORY.md`](./docs/FACTORY.md) — local agents from board issue to pull request: skills, herdr tabs, worktrees
 - [`docs/1PASSWORD_SSH.md`](./docs/1PASSWORD_SSH.md) — service-account SSH agent and Git commit signing
 - [`docs/SSH.md`](./docs/SSH.md) — YubiKey PIV SSH setup
 - [`docs/BACKUPS.md`](./docs/BACKUPS.md) — age key creation and sops secret management

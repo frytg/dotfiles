@@ -6,7 +6,7 @@ description: >-
   Requires a public/private visibility note in root `README.md` and defaults to English. Use when the user asks to
   "write docs", "update the docs", "document this", "update the README", "add a migration guide", "write a runbook", or
   when user-facing, configuration, or operational behavior changes. Not for design proposals (use rfc) or CHANGELOG
-  bumps (use changelog).
+  bumps (use changelog-style).
 license: MIT
 metadata:
   author: frytg
@@ -32,7 +32,7 @@ the repository's `AGENTS.md` or the user specifies another language.
 ## Not for
 
 - Pre-implementation architectural proposals or decision records — use `rfc`.
-- Version bumps and `CHANGELOG.md` entries — use `changelog`.
+- Version bumps and `CHANGELOG.md` entries — use `changelog-style`.
 - Pure CommonMark/GFM formatting fixes without content changes — use `markdown`.
 
 ## Document topology

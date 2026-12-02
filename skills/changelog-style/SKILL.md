@@ -1,15 +1,15 @@
 ---
-name: changelog
-description: Bumps the project version based on conventional commits on the current branch, writes a new entry to CHANGELOG.md following Keep a Changelog 1.1.0, and updates package.json#version. Use when the user asks to cut a release, prepare a version bump, or refresh the changelog.
+name: changelog-style
+description: Bumps the project version based on conventional commits on the current branch, writes a new entry to CHANGELOG.md following Keep a Changelog 1.1.0, and updates package.json#version. Use when the user asks to cut a release, prepare a version bump, or refresh the changelog. For monorepos or curated Unreleased notes, use changelog-release.
 license: MIT
 metadata:
   author: frytg
   created-by-agent: pi
   category: engineering
-updated: 2026-11-27
+updated: 2026-12-02
 ---
 
-# Changelog
+# Changelog style
 
 Bump the project version based on the conventional commits on the current branch and write a corresponding entry to `CHANGELOG.md`. Updates `package.json#version` to match.
 
@@ -142,5 +142,5 @@ End with: "Run `git diff` to review. Stage and commit when you're ready."
 - **Never edit a working tree with uncommitted changes** — stop and tell the user to commit or stash first.
 - **Never invent commit descriptions.** Prefer the commit subject exactly, including its conventional-commit type/scope/`!`. If you must fall back to a body line, keep the subject's conventional-commit prefix on the bullet. Never paraphrase beyond that.
 - **Never rewrite history.** The skill reads `git log`; it does not run `git rebase`, `reset`, or `commit --amend`.
-- **Single-package only.** Monorepos with multiple `package.json` files are out of scope — stop and tell the user to run the skill per package.
+- **Single-package only.** Monorepos with multiple `package.json` files are out of scope — stop and point the user to the `changelog-release` skill.
 - **No `npm`/`bun`/`nub` version commands.** Edit `package.json` directly so the bump works the same regardless of package manager.
