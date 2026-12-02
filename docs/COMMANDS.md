@@ -6,7 +6,7 @@ Use a command for a short prompt that you start by hand. Use a [skill](../skills
 
 ## Writing a command
 
-- The file name is the command name. Start it with `cmd-` so it doesn't collide with skills or built-in commands.
+- The file name is the command name. Name it for what it does, and pick a name that no skill or built-in command uses, such as `mk-branch` instead of `branch`.
 - Use only `description` and `argument-hint` in the frontmatter. Cursor reads the file as plain text, so other keys do nothing there.
 - Don't use `$ARGUMENTS`, `$1`, `` !`shell` ``, or `@file`, because Cursor doesn't expand them. Write "treat any text after the command as ..." instead, and name the shell commands the agent should run.
 - Don't restate the global rules from [`.agents/AGENTS.md`](../.agents/AGENTS.md); every harness already loads them.
