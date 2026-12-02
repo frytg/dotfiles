@@ -17,6 +17,7 @@ tmp
 *.npub*
 ~/
 settings.local.json
+skills/synced
 
 # herdr specific
 herdr-app/**/gpui-kit.d.ts
