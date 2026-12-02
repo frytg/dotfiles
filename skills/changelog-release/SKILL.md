@@ -1,24 +1,30 @@
 ---
 name: changelog-release
-description: Promotes curated ## Unreleased changelog bullets into dated version sections and bumps package.json versions for every package a branch actually ships. Use in monorepos when the user asks to prepare all required changelogs for release, bump version numbers, or cut a multi-package release. For a single-package repo, use the changelog skill instead.
+description: Promotes curated ## Unreleased changelog bullets into dated version sections and bumps package.json versions for every package a branch actually ships. Use in monorepos when the user asks to prepare all required changelogs for release, bump version numbers, or cut a multi-package release. Builds on the changelog-style skill for the shared rules. For a single-package repo, use changelog-style instead.
 license: MIT
 metadata:
   author: frytg
   created-by-agent: cursor
   category: engineering
-updated: 2026-11-27
+updated: 2026-12-02
 ---
 
 # Changelog release (monorepo)
 
-Cut a release from **already-written Unreleased notes**, not from a fresh git-log rewrite. Only packages the branch ships. Edit files; do not commit, tag, or push.
+Cut a release from **already-written Unreleased notes**, not from a fresh git-log rewrite. Only packages the branch ships.
+
+Load the [`changelog-style`](../changelog-style/SKILL.md) skill first. It owns the shared rules, and this skill does not repeat them:
+
+- Context checks: clean tree, base branch, commits ahead (§1).
+- Commit classification and semver bump (§3–4).
+- The `package.json` version edit (§7) and the closing line of the report (§8).
+- Its Safety list.
+
+This skill replaces the single-package parts: it picks packages, promotes curated notes instead of writing bullets from commits, and handles the date-only infra changelog.
 
 ## 1. Context
 
-- **Working tree should be clean.** If it is dirty, stop and ask to commit or stash first — this skill only writes version + changelog (+ a public changelog UI if the package asks for one).
-- **Base branch:** `main`, then `master`, then `git symbolic-ref refs/remotes/origin/HEAD` (strip `origin/`).
-- **Commits ahead:** `git log <base>..HEAD --oneline`. If zero, stop: nothing to release.
-- **Files on the branch:** `git diff --name-only <base>...HEAD`.
+Run the `changelog-style` context checks, minus its `package.json` and tag checks, which happen per package here. Then list the files on the branch: `git diff --name-only <base>...HEAD`.
 
 ## 2. Which packages to release
 
@@ -38,28 +44,18 @@ Skip:
 
 ## 3. Bump level (per package)
 
-Read `packages/<name>/package.json` `#version`. Infer the bump from that package’s Unreleased bullets **and** commits that touch it (`feat` / `fix` / `refactor` / `BREAKING CHANGE` / `type!:`). Highest wins:
-
-- **major** — breaking (`!` before `:` or `BREAKING CHANGE:` in a commit body).
-- **minor** — `feat`.
-- **patch** — `fix`, `refactor` / `refact`, `perf`, `revert`, and other conventional types.
-
-Apply semver to that package’s current version (major resets minor+patch; minor resets patch). Pre-1.0.0 still uses strict semver; mention that in the report.
-
-Do **not** run `npm version` / `bun pm pkg` / `nub` version commands. Edit `version` in place; keep indentation and key order.
+Bump each package on its own, from its `packages/<name>/package.json#version`. Classify with the `changelog-style` rules, but feed them that package's Unreleased bullets **and** the commits that touch its path (`git log <base>..HEAD -- packages/<name>`). Count the legacy `refact` type as `refactor`.
 
 ## 4. Write the changelog
 
-Promote the first Unreleased block **as written**. Do not replace curated bullets with raw commit subjects. Do not invent bullets. Do not append SHAs or compare URLs.
+Promote the first Unreleased block **as written**. This replaces `changelog-style` §5–6: do not replace curated bullets with raw commit subjects, and do not invent bullets.
 
-Match **that file’s** heading and list style:
+Match **that file's** heading and list style:
 
 - App packages: `## YYYY-MM-DD - v<new-version>`.
 - Keep-a-Changelog subsections (`### Added` / `### Changed` / `### Fixed`) when the Unreleased block already uses them.
 - Flat `- feat:` / `- fix:` / `- refact:` lists when the file already uses those.
 - **`infra/CHANGELOG.md`:** `## YYYY-MM-DD` only — no `vX.Y.Z`, no package bump. Same date as the rest of the release. If that date heading already exists, append the new bullets under it rather than duplicating the heading.
-
-Date is **today** (local), the release date.
 
 Leave an empty Unreleased section on top:
 
@@ -75,6 +71,8 @@ If the changelog header points at a **public** changelog UI (e.g. a Vue module),
 
 ## 5. Report and stop
 
+Use the `changelog-style` report, with one row per package instead of the single Old/New block:
+
 ```text
 Current branch: <branch>
 Base branch:    <base>
@@ -88,11 +86,10 @@ Commits ahead:  <n>
 Skipped: <names and why>
 ```
 
-End with: "Run `git diff` to review. Stage and commit when you're ready."
-
 ## Safety
 
-- Never commit, tag, push, merge, or rewrite history.
+The `changelog-style` Safety list applies, except its single-package rule. In addition:
+
 - Never edit deploy/image tags by hand.
 - Never bump a package the branch did not ship.
 - Never invent a version number for `infra/CHANGELOG.md` — date headings only.

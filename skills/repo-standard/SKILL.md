@@ -39,7 +39,7 @@ Monorepo-only CI (affected-package selection, per-package jobs, sparse checkout)
 - Recipe syntax, groups, imports, and justfile layout. Use `just-commands`.
 - Fields, engines, and secrets of a Tangled workflow. Use `tangled-ci`.
 - Moving a repo to Tangled or the first GitHub mirror setup. Use `migrate-to-tangled`.
-- What goes into `README.md` and `docs/`. Use `repo-docs`. For `CHANGELOG.md` use `changelog`, for design docs `rfc`.
+- What goes into `README.md` and `docs/`. Use `repo-docs`. For `CHANGELOG.md` use `changelog-style`, for design docs `rfc`.
 - Outdated dependency reports. Use `deps-check`, or `deps-auto` to apply the safe updates.
 
 ## Pick the mode
@@ -224,7 +224,7 @@ Applies when the repo needs secrets. A repo without secrets has no `.sops.yaml`.
 - `should` `.gitignore` covers `.DS_Store`, `node_modules/`, `dist/`, `*.log`, `.env*`, `keys/*`, and `.local/`
   (scratch space for agents and local output).
 - `should` Public repos have an MIT `LICENSE` and a `SECURITY.md` that says how to report a vulnerability.
-- `info` Versioned projects keep a `CHANGELOG.md` (see `changelog`). Design decisions live in `docs/rfc/` (see `rfc`).
+- `info` Versioned projects keep a `CHANGELOG.md` (see `changelog-style`). Design decisions live in `docs/rfc/` (see `rfc`).
 
 ## Audit
 
