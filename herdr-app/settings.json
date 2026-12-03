@@ -1,13 +1,27 @@
 {
-	"zoom": 1.0,
-	"sounds": {
-		"enabled": true
-	},
-	"font_size": 12.0,
-	"font_ligatures": false,
-	"telemetry": false,
-	"minimum_contrast": 1.0,
-	"appearance": "dark",
-	"theme": "dark-greeny",
-	"worktrees": { "directory": "~/Downloads/_DEV/worktrees" }
+  "zoom": 1,
+  "sounds": {
+    "enabled": true
+  },
+  "font_size": 12,
+  "font_ligatures": false,
+  "telemetry": false,
+  "minimum_contrast": 1,
+  "appearance": "dark",
+  "theme": "dark-greeny",
+  "worktrees": {
+    "directory": "~/Downloads/_DEV/worktrees"
+  },
+  "layouts": {
+    "dan": {
+      "pane_gaps": "4",
+      "helpers": "show",
+      "space_marks": "color"
+    },
+    "main": {
+      "sidebar_button": "rail"
+    }
+  },
+  "ui_font": "Inter",
+  "font": "Geist Mono"
 }
