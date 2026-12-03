@@ -61,6 +61,7 @@ keep the branch and skip the pull request check.
 
    herdr can also show a worktree from another location as a space. Check `herdr-app ls` for every path when herdr is
    installed, and note when no space matches.
+
 6. If `git worktree list --porcelain` marks the worktree as `locked`, stop and print the lock reason. Something still
    uses it.
 
