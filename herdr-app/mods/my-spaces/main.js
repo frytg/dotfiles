@@ -678,7 +678,7 @@ export default class Spaces extends View {
 			.flex_none()
 			.justify_center()
 			.rounded(8)
-			.when(on, (el) => el.bg(t.surface))
+			.when(on, (el) => el.bg(t.selected))
 			.when(!on, (el) => el.hover((s) => s.bg(t.hover)))
 			.when(this.pressed === w.id && this.over !== w.id, (el) => el.opacity(0.5))
 			.when(this.pressed !== null && this.over === w.id && this.pressed !== w.id, (el) =>
@@ -748,7 +748,7 @@ export default class Spaces extends View {
 				.rounded(6)
 				.justify_center()
 				.items_center()
-				.when(w.active, (el) => el.bg(t.surface))
+				.when(w.active, (el) => el.bg(t.selected))
 				.when(!w.active, (el) => el.hover((s) => s.bg(t.hover)))
 				.on_click(() => run('space.select', { id: w.id }))
 				.child(

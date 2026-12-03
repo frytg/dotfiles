@@ -301,7 +301,7 @@ export default class Usage extends View {
 								.h(3)
 								.rounded(2)
 								.w(`${used}%`)
-								.bg(used >= WARN_PCT ? t.blocked : t.accent)
+								.bg(used >= WARN_PCT ? t.ansi5 : t.accent) // ansi5: the theme's orange, the board app's warning color
 						)
 				)
 			)
