@@ -4,7 +4,7 @@ How my interfaces should look. Use this when building UI for me — site, dashbo
 
 The palette and the feel are shared. Geometry is not. Web and dashboards stay flush on the green canvas. iOS follows Apple’s Human Interface Guidelines: system chrome, grouped lists, continuous corners, 44pt targets. Do not flatten an iPhone screen into a site.
 
-Canonical implementations: [frytg.digital](https://github.com/frytg/frytg), [dashy](https://github.com/frytg/dashy). Editor and terminal themes in this repo share the same palette (Zed / Ghostty / Moshi “Dark Greeny”).
+Canonical implementations: [frytg.digital](https://github.com/frytg/frytg), [dashy](https://github.com/frytg/dashy). Editor and terminal themes in this repo share the same palette (Zed / Ghostty / herdr “Dark Greeny”).
 
 ## How it should feel
 

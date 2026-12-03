@@ -10,7 +10,6 @@ Mac apps that are not in the [`Brewfile`](../Brewfile). Most of them update them
 - [Claude](https://claude.ai/download)
 - [Factory](https://factory.ai)
 - [Herdr](https://herdr.dev/download/) — config lives in [`herdr-app/`](../herdr-app)
-- [Moshi desktop](https://getmoshi.app/desktop)
 - [Figma](https://www.figma.com/downloads/)
 - [Grok Bot](https://cursor.com/bot/onboarding) — download sits behind a Cursor sign-in
 

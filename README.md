@@ -43,7 +43,7 @@ Run `just` or `just --list` for all recipes under [`justfile`](./justfile) and [
 - [`skills/`](./skills/README.md) — portable Agent Skills and plugin manifests ([`plugin.json`](./plugin.json), [`.cursor-plugin/`](./.cursor-plugin/), [`.claude-plugin/`](./.claude-plugin/))
 - [`commands/`](./docs/COMMANDS.md) — slash-command prompts shared by Claude Code, Cursor, and Droid
 - [`sandbox/`](./sandbox/README.md) — ephemeral Linux sandboxes via `just nsc-start`
-- [`moshi/`](./moshi/README.md), [`k9s/`](./k9s/README.md), [`keyboard/`](./keyboard/README.md) — Moshi iOS theme, k9s config, and QMK/VIA macro pad
+- [`k9s/`](./k9s/README.md), [`keyboard/`](./keyboard/README.md) — k9s config, and QMK/VIA macro pad
 - [`fx/`](./fx/README.md) — fx agent profiles (`just link`) and shared preferences (`just fx-config`); fx refuses a symlinked or hard-linked `settings.json`, so keep `~/.fx/` a real local folder, and install/upgrade with `just install-fx` ([`just/install.just`](./just/install.just))
 
 Guides in [`docs/`](./docs):

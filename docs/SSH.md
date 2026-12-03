@@ -4,7 +4,7 @@ For service-account SSH keys loaded from 1Password into `ssh-agent`, see [`docs/
 
 ## YubiKey PIV
 
-Set up a YubiKey PIV key in slot `9a` for SSH authentication (useful when logging in to a Mac or server from [Moshi](https://getmoshi.app/docs) on iOS without adding a fixed disk key).
+Set up a YubiKey PIV key in slot `9a` for SSH authentication (useful when logging in to a Mac or server from an iOS SSH client without adding a fixed disk key).
 
 Download `yubico-piv-tool` from [Yubico Releases](https://developers.yubico.com/yubico-piv-tool/Releases/) (see also the [PIV walkthrough](https://developers.yubico.com/PIV/Guides/PIV_Walk-Through.html)).
 
