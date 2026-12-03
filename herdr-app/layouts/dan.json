@@ -4,7 +4,7 @@
 		"name": "main",
 		"version": "0.1.20"
 	},
-	"type": "row",
+	"type": "column",
 	"options": {
 		"pane_gaps": {
 			"kind": "choice",
@@ -12,17 +12,56 @@
 			"description": "Space between split panes.",
 			"default": "8",
 			"choices": [
-				{ "value": "off", "label": "Off" },
-				{ "value": "4", "label": "4" },
-				{ "value": "8", "label": "8" },
-				{ "value": "12", "label": "12" }
+				{
+					"value": "off",
+					"label": "Off"
+				},
+				{
+					"value": "4",
+					"label": "4"
+				},
+				{
+					"value": "8",
+					"label": "8"
+				},
+				{
+					"value": "12",
+					"label": "12"
+				}
 			],
 			"set": {
 				"off": {
-					"main": { "content": { "pane": { "gap": 0, "corners": null, "border": { "width": 1, "color": "border" } } } }
+					"main": {
+						"content": {
+							"pane": {
+								"gap": 0,
+								"corners": null,
+								"border": {
+									"width": 1,
+									"color": "border"
+								}
+							}
+						}
+					}
 				},
-				"4": { "main": { "content": { "pane": { "gap": 4 } } } },
-				"12": { "main": { "content": { "pane": { "gap": 12 } } } }
+				"4": {
+					"main": {
+						"content": {
+							"pane": {
+								"gap": 4
+							}
+						}
+					}
+				},
+				"12": {
+					"main": {
+						"content": {
+							"pane": {
+								"gap": 12
+							}
+						}
+					}
+				}
 			}
 		},
 		"space_marks": {
@@ -31,8 +70,14 @@
 			"description": "How spaces without an icon are marked in the sidebar.",
 			"default": "letter",
 			"choices": [
-				{ "value": "color", "label": "Color" },
-				{ "value": "letter", "label": "Letter" }
+				{
+					"value": "color",
+					"label": "Color"
+				},
+				{
+					"value": "letter",
+					"label": "Letter"
+				}
 			]
 		},
 		"helpers": {
@@ -41,269 +86,260 @@
 			"description": "How an agent's helpers start in the agents list. Your own folds are kept.",
 			"default": "show",
 			"choices": [
-				{ "value": "show", "label": "Show" },
-				{ "value": "folded", "label": "Folded" }
+				{
+					"value": "show",
+					"label": "Show"
+				},
+				{
+					"value": "folded",
+					"label": "Folded"
+				}
 			]
 		}
 	},
 	"children": [
 		{
-			"id": "sidebar",
-			"type": "column",
+			"id": "body",
+			"type": "row",
+			"padding": [0, 8],
+			"gap": 8,
 			"children": [
 				{
-					"id": "sidebar-top-gap",
-					"type": "row",
-					"size": {
-						"px": 8
-					},
-					"window_drag": true,
-					"children": []
-				},
-				{
-					"id": "sidebar-card",
+					"id": "sidebar",
 					"type": "column",
-					"background": "chrome",
-					"corners": {
-						"radii": [8, 8, 8, 8],
-						"outside": "canvas"
-					},
-					"divider": {
-						"width": 1,
-						"color": "border"
-					},
 					"children": [
 						{
-							"id": "brand",
+							"id": "sidebar-top-gap",
+							"type": "row",
+							"size": {
+								"px": 8
+							},
+							"window_drag": true,
+							"children": []
+						},
+						{
+							"id": "sidebar-card",
+							"type": "column",
+							"background": "chrome",
+							"corners": {
+								"radii": [8, 8, 8, 8],
+								"outside": "canvas"
+							},
+							"divider": {
+								"width": 1,
+								"color": "border"
+							},
+							"children": [
+								{
+									"id": "brand",
+									"type": "block",
+									"content": {
+										"mod": "workspace-chrome"
+									},
+									"size": {
+										"px": 38
+									},
+									"window_drag": true
+								},
+								{
+									"id": "sidebar-body",
+									"type": "row",
+									"children": [
+										{
+											"id": "spaces-col",
+											"type": "column",
+											"children": [
+												{
+													"id": "spaces",
+													"type": "block",
+													"content": {
+														"mod": "my-spaces",
+														"props": {
+															"icons": {
+																"dotfiles": "⁂",
+																"locally": "nix",
+																"nixos": "nix"
+															},
+															"colors": {
+																"dotfiles": "#ffff11",
+																"ard-": "#003480",
+																"swr-": "#8b7cf6"
+															}
+														}
+													},
+													"size": {
+														"weight": 1
+													}
+												}
+											],
+											"size": {
+												"weight": 1
+											},
+											"min": 76,
+											"resizable": false
+										},
+										{
+											"id": "agents-col",
+											"type": "column",
+											"children": [
+												{
+													"id": "agents",
+													"type": "block",
+													"content": {
+														"mod": "my-agents"
+													},
+													"size": {
+														"weight": 1
+													}
+												},
+												{
+													"id": "usage",
+													"type": "block",
+													"content": {
+														"mod": "usage"
+													},
+													"size": {
+														"px": 136
+													}
+												}
+											],
+											"size": {
+												"weight": 1.25
+											},
+											"min": 0,
+											"resizable": false
+										}
+									],
+									"divider": {
+										"width": 1,
+										"color": "border"
+									}
+								}
+							]
+						}
+					],
+					"size": {
+						"px": 560
+					},
+					"min": 44,
+					"max": 900,
+					"resizable": false
+				},
+				{
+					"id": "work",
+					"type": "column",
+					"children": [
+						{
+							"id": "tabs",
 							"type": "block",
 							"content": {
-								"mod": "workspace-chrome"
+								"mod": "my-tabs"
 							},
 							"size": {
-								"px": 38
+								"px": 46
 							},
 							"window_drag": true
 						},
 						{
-							"id": "sidebar-body",
+							"id": "work-body",
 							"type": "row",
 							"children": [
 								{
-									"id": "spaces-col",
-									"type": "column",
-									"children": [
-										{
-											"id": "spaces",
-											"type": "block",
-											"content": {
-												"mod": "my-spaces",
-												"props": {
-													"icons": {
-														"dotfiles": "⁂",
-														"locally": "nix",
-														"nixos": "nix"
-													},
-													"colors": {
-														"dotfiles": "#ffff11",
-														"ard-": "#003480",
-														"swr-": "#8b7cf6"
-													}
-												}
+									"id": "main",
+									"type": "block",
+									"background": "canvas",
+									"content": {
+										"tab": "active",
+										"pane": {
+											"header": {
+												"content": {
+													"mod": "sheet-pane"
+												},
+												"program_background": true,
+												"reveal": "always",
+												"height": 32,
+												"position": "top"
 											},
-											"size": {
-												"weight": 1
-											}
-										},
-										{
-											"id": "sidebar-footer",
-											"type": "block",
-											"content": {
-												"mod": "workspace-chrome",
-												"props": {
-													"footer": true
-												}
+											"background": "background",
+											"border": {
+												"width": 1,
+												"color": "background"
 											},
-											"size": {
-												"px": 69
-											}
+											"focus": {
+												"width": 1,
+												"color": "accent"
+											},
+											"corners": {
+												"radii": [8, 8, 8, 8],
+												"outside": "canvas"
+											},
+											"veil": 0.15,
+											"gap": 8,
+											"lone": true
 										}
-									],
-									"size": {
-										"weight": 1
-									},
-									"min": 76,
-									"resizable": false
+									}
 								},
 								{
-									"id": "agents-col",
+									"id": "panel",
 									"type": "column",
 									"children": [
 										{
-											"id": "agents",
-											"type": "block",
-											"content": {
-												"mod": "my-agents"
-											},
-											"size": {
-												"weight": 1
-											}
-										},
-										{
-											"id": "usage",
-											"type": "block",
-											"content": {
-												"mod": "usage"
-											},
-											"size": {
-												"px": 136
-											}
+											"id": "panel-body",
+											"type": "stack",
+											"children": [
+												{
+													"id": "files",
+													"type": "block",
+													"content": {
+														"mod": "files",
+														"props": {
+															"bare": true
+														}
+													}
+												},
+												{
+													"id": "changes",
+													"type": "block",
+													"content": {
+														"mod": "git-changes",
+														"props": {
+															"bare": true
+														}
+													}
+												}
+											],
+											"active": "files"
 										}
 									],
+									"background": "chrome",
+									"radius": 8,
 									"size": {
-										"weight": 1.25
+										"px": 368
 									},
-									"min": 0,
-									"resizable": false
+									"min": 280,
+									"max": 900,
+									"hidden": true
 								}
 							],
-							"divider": {
-								"width": 1,
-								"color": "border"
-							}
-						}
-					]
-				},
-				{
-					"id": "sidebar-bottom-gap",
-					"type": "row",
-					"size": {
-						"px": 24
-					},
-					"children": []
-				}
-			],
-			"size": {
-				"px": 560
-			},
-			"min": 44,
-			"max": 900,
-			"resizable": false
-		},
-		{
-			"id": "work",
-			"type": "column",
-			"children": [
-				{
-					"id": "tabs",
-					"type": "block",
-					"content": {
-						"mod": "my-tabs"
-					},
-					"size": {
-						"px": 46
-					},
-					"window_drag": true
-				},
-				{
-					"id": "work-body",
-					"type": "row",
-					"children": [
-						{
-							"id": "main",
-							"type": "block",
-							"background": "canvas",
-							"content": {
-								"tab": "active",
-								"pane": {
-									"header": {
-										"content": {
-											"mod": "sheet-pane"
-										},
-										"program_background": true,
-										"reveal": "always",
-										"height": 32,
-										"position": "top"
-									},
-									"background": "background",
-									"border": {
-										"width": 1,
-										"color": "background"
-									},
-									"focus": {
-										"width": 1,
-										"color": "accent"
-									},
-									"corners": {
-										"radii": [8, 8, 8, 8],
-										"outside": "canvas"
-									},
-									"veil": 0.15,
-									"gap": 8,
-									"lone": true
-								}
-							}
-						},
-						{
-							"id": "panel",
-							"type": "column",
-							"children": [
-								{
-									"id": "panel-body",
-									"type": "stack",
-									"children": [
-										{
-											"id": "files",
-											"type": "block",
-											"content": {
-												"mod": "files",
-												"props": {
-													"bare": true
-												}
-											}
-										},
-										{
-											"id": "changes",
-											"type": "block",
-											"content": {
-												"mod": "git-changes",
-												"props": {
-													"bare": true
-												}
-											}
-										}
-									],
-									"active": "files"
-								}
-							],
-							"background": "background",
-							"radius": 8,
-							"size": {
-								"px": 368
-							},
-							"min": 280,
-							"max": 900,
-							"hidden": true
+							"gap": 8
 						}
 					],
-					"gap": 8
-				},
-				{
-					"id": "status",
-					"type": "block",
-					"content": {
-						"mod": "my-status"
-					},
-					"size": {
-						"px": 24
-					}
+					"resizable": false
 				}
-			],
-			"resizable": false
+			]
+		},
+		{
+			"id": "status",
+			"type": "block",
+			"content": {
+				"mod": "my-status"
+			},
+			"size": {
+				"px": 24
+			}
 		}
 	],
 	"background": "canvas",
-	"padding": [0, 8],
-	"gap": 8,
 	"terminal_padding": [14, 12],
 	"titlebar": "none",
 	"traffic_lights": [20, 20]

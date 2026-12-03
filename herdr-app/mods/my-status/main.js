@@ -1,6 +1,6 @@
 import { h_flex } from 'gpui-base'
 import { View, div, svg } from 'gpui-kit'
-import { spaces, agents, theme, run, window, keys } from 'herdr'
+import { spaces, agents, theme, run, window, keys, updates } from 'herdr'
 
 function formatShortcut(keys, mac) {
 	const labels = mac
@@ -77,6 +77,32 @@ export default class WorkspaceStatus extends View {
 		return key ? `${key}  commands` : 'commands'
 	}
 
+	/**
+	 * A button from the old sidebar footer: icon, label and an optional dot.
+	 * @param {object} t the theme
+	 * @param {string} id element id
+	 * @param {string} icon a `workspace-chrome` icon name
+	 * @param {string} text the label
+	 * @param {() => void} action what a click runs
+	 * @param {boolean} dot show the accent dot (an update is ready)
+	 * @returns {object} the button
+	 */
+	action(t, id, icon, text, action, dot = false) {
+		return h_flex()
+			.id(id)
+			.h(20)
+			.px(6)
+			.gap(6)
+			.items_center()
+			.rounded(5)
+			.cursor_pointer()
+			.hover((s) => s.bg(t.selected).text_color(t.foreground))
+			.on_click(action)
+			.child(svg(`mods/workspace-chrome/${icon}.svg`).size(13))
+			.child(text)
+			.when(dot, (el) => el.child(div().size(6).rounded(3).bg(t.accent)))
+	}
+
 	render() {
 		const t = theme()
 		const space = spaces().find((s) => s.active)
@@ -96,6 +122,25 @@ export default class WorkspaceStatus extends View {
 			.bg(t.canvas)
 			.text_size(11.8)
 			.text_color(t.muted)
+			.child(
+				h_flex()
+					.gap(2)
+					.items_center()
+					.child(
+						this.action(
+							t,
+							'status-settings',
+							'settings',
+							'Settings',
+							() => run('app.settings'),
+							Boolean(updates().app.ready)
+						)
+					)
+					.child(
+						this.action(t, 'status-add-machine', 'plus', 'Add machine', () => run('mod.open', { name: 'machine-add' }))
+					)
+			)
+			.child(div().w(1).h(12).bg(t.border))
 			.child(label(space?.machine ? 'server' : 'monitor', space?.machine ?? 'This computer'))
 			.when(Boolean(space?.branch), (el) => el.child(label('branch', space.branch)))
 			.child(
