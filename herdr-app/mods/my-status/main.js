@@ -93,7 +93,7 @@ export default class WorkspaceStatus extends View {
 			.px(14)
 			.gap(16)
 			.items_center()
-			.bg(t.chrome)
+			.bg(t.canvas)
 			.text_size(11.8)
 			.text_color(t.muted)
 			.child(label(space?.machine ? 'server' : 'monitor', space?.machine ?? 'This computer'))

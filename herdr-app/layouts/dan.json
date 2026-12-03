@@ -18,7 +18,9 @@
 				{ "value": "12", "label": "12" }
 			],
 			"set": {
-				"off": { "main": { "content": { "pane": { "gap": 0, "corners": null } } } },
+				"off": {
+					"main": { "content": { "pane": { "gap": 0, "corners": null, "border": { "width": 1, "color": "border" } } } }
+				},
 				"4": { "main": { "content": { "pane": { "gap": 4 } } } },
 				"12": { "main": { "content": { "pane": { "gap": 12 } } } }
 			}
@@ -50,102 +52,134 @@
 			"type": "column",
 			"children": [
 				{
-					"id": "brand",
-					"type": "block",
-					"content": {
-						"mod": "workspace-chrome"
-					},
+					"id": "sidebar-top-gap",
+					"type": "row",
 					"size": {
-						"px": 46
+						"px": 8
 					},
-					"window_drag": true
+					"window_drag": true,
+					"children": []
 				},
 				{
-					"id": "sidebar-body",
-					"type": "row",
-					"children": [
-						{
-							"id": "spaces-col",
-							"type": "column",
-							"children": [
-								{
-									"id": "spaces",
-									"type": "block",
-									"content": {
-										"mod": "my-spaces",
-										"props": {
-											"icons": {
-												"dotfiles": "⁂",
-												"locally": "nix",
-												"nixos": "nix"
-											},
-											"colors": {
-												"dotfiles": "#ffff11",
-												"ard-": "#003480",
-												"swr-": "#8b7cf6"
-											}
-										}
-									},
-									"size": {
-										"weight": 1
-									}
-								},
-								{
-									"id": "sidebar-footer",
-									"type": "block",
-									"content": {
-										"mod": "workspace-chrome",
-										"props": {
-											"footer": true
-										}
-									},
-									"size": {
-										"px": 69
-									}
-								}
-							],
-							"size": {
-								"weight": 1
-							},
-							"min": 76,
-							"resizable": false
-						},
-						{
-							"id": "agents-col",
-							"type": "column",
-							"children": [
-								{
-									"id": "agents",
-									"type": "block",
-									"content": {
-										"mod": "my-agents"
-									},
-									"size": {
-										"weight": 1
-									}
-								},
-								{
-									"id": "usage",
-									"type": "block",
-									"content": {
-										"mod": "usage"
-									},
-									"size": {
-										"px": 136
-									}
-								}
-							],
-							"size": {
-								"weight": 1.25
-							},
-							"min": 0,
-							"resizable": false
-						}
-					],
+					"id": "sidebar-card",
+					"type": "column",
+					"background": "chrome",
+					"corners": {
+						"radii": [8, 8, 8, 8],
+						"outside": "canvas"
+					},
 					"divider": {
 						"width": 1,
 						"color": "border"
-					}
+					},
+					"children": [
+						{
+							"id": "brand",
+							"type": "block",
+							"content": {
+								"mod": "workspace-chrome"
+							},
+							"size": {
+								"px": 38
+							},
+							"window_drag": true
+						},
+						{
+							"id": "sidebar-body",
+							"type": "row",
+							"children": [
+								{
+									"id": "spaces-col",
+									"type": "column",
+									"children": [
+										{
+											"id": "spaces",
+											"type": "block",
+											"content": {
+												"mod": "my-spaces",
+												"props": {
+													"icons": {
+														"dotfiles": "⁂",
+														"locally": "nix",
+														"nixos": "nix"
+													},
+													"colors": {
+														"dotfiles": "#ffff11",
+														"ard-": "#003480",
+														"swr-": "#8b7cf6"
+													}
+												}
+											},
+											"size": {
+												"weight": 1
+											}
+										},
+										{
+											"id": "sidebar-footer",
+											"type": "block",
+											"content": {
+												"mod": "workspace-chrome",
+												"props": {
+													"footer": true
+												}
+											},
+											"size": {
+												"px": 69
+											}
+										}
+									],
+									"size": {
+										"weight": 1
+									},
+									"min": 76,
+									"resizable": false
+								},
+								{
+									"id": "agents-col",
+									"type": "column",
+									"children": [
+										{
+											"id": "agents",
+											"type": "block",
+											"content": {
+												"mod": "my-agents"
+											},
+											"size": {
+												"weight": 1
+											}
+										},
+										{
+											"id": "usage",
+											"type": "block",
+											"content": {
+												"mod": "usage"
+											},
+											"size": {
+												"px": 136
+											}
+										}
+									],
+									"size": {
+										"weight": 1.25
+									},
+									"min": 0,
+									"resizable": false
+								}
+							],
+							"divider": {
+								"width": 1,
+								"color": "border"
+							}
+						}
+					]
+				},
+				{
+					"id": "sidebar-bottom-gap",
+					"type": "row",
+					"size": {
+						"px": 24
+					},
+					"children": []
 				}
 			],
 			"size": {
@@ -153,11 +187,6 @@
 			},
 			"min": 44,
 			"max": 900,
-			"divider": {
-				"width": 1,
-				"color": "border"
-			},
-			"background": "chrome",
 			"resizable": false
 		},
 		{
@@ -198,14 +227,14 @@
 									"background": "background",
 									"border": {
 										"width": 1,
-										"color": "border"
+										"color": "background"
 									},
 									"focus": {
 										"width": 1,
 										"color": "accent"
 									},
 									"corners": {
-										"radii": [10, 10, 10, 10],
+										"radii": [8, 8, 8, 8],
 										"outside": "canvas"
 									},
 									"veil": 0.15,
@@ -247,11 +276,7 @@
 								}
 							],
 							"background": "background",
-							"border": {
-								"width": 1,
-								"color": "border"
-							},
-							"radius": 10,
+							"radius": 8,
 							"size": {
 								"px": 368
 							},
@@ -260,7 +285,6 @@
 							"hidden": true
 						}
 					],
-					"padding": [0, 8],
 					"gap": 8
 				},
 				{
@@ -278,11 +302,9 @@
 		}
 	],
 	"background": "canvas",
+	"padding": [0, 8],
+	"gap": 8,
 	"terminal_padding": [14, 12],
-	"divider": {
-		"width": 1,
-		"color": "border"
-	},
 	"titlebar": "none",
-	"traffic_lights": [12, 16]
+	"traffic_lights": [20, 20]
 }

@@ -18,11 +18,20 @@ Migrated from the TUI `[keys]` block. The window has no prefix mode, so `ctrl+a`
 
 ## Theme
 
-The [theme](themes/dark-greeny.json) uses gruvbox dark for terminal ANSI (`theme.name`). Panel colors are the
-`theme.custom` tokens. `panel_bg = transparent` and `surface0 = reset` become the same background as the terminal.
+The [theme](themes/dark-greeny.json) follows the board app's palette (`../board-app/themes/dark-greeny.json` and its
+`DESIGN.md`): the window and bars are black, panes and panels are Dark-Greeny `#181D16`, and controls are
+`#293126`. The sidebar card (`chrome`) is `#0B0E0A`, a dark green the board app doesn't have. Its current rows use
+the board app's sidebar selection, Dark-Greeny `#181D16`.
+
+Panels separate by fill, not outlines, so pane borders take the pane's own color and only the focused pane has a
+yellow line. Lines are the quiet `#293126`, `blocked` is the softer red `#FF958D` and `done` is `#6DE38B`. Panel
+corners are 8 px. The terminal keeps its own ANSI colors.
 The [settings](settings.json) lock `appearance` to `dark` (`auto_switch = false`).
 
 ## Sidebar
+
+The sidebar is a rounded card on the black window, like the panes: an 8 px black margin surrounds it, and its bottom
+lines up with the panes. The macOS window buttons sit in its top row.
 
 The [layout](layouts/dan.json) splits the sidebar into two columns under the brand bar: spaces and the footer on the
 left, agents and usage on the right. Drag the line between them to change the split. The outer node keeps the id

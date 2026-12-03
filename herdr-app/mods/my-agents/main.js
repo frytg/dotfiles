@@ -584,7 +584,7 @@ export default class Agents extends View {
 				.rounded(8)
 				.items_center()
 				.gap(9)
-				.when(a.focused, (el) => el.bg(t.selected))
+				.when(a.focused, (el) => el.bg(t.surface))
 				.cursor_pointer()
 				.hover((s) => s.bg(t.hover))
 				.on_hover((on, cx) => {

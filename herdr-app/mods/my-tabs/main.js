@@ -131,8 +131,8 @@ export default class Tabs extends View {
 						})
 					)
 					.border(1)
-					.border_color(c.active ? t.border : t.chrome)
-					.bg(c.active ? t.raised : t.chrome)
+					.border_color(c.active ? t.border : t.canvas)
+					.bg(c.active ? t.raised : t.canvas)
 					.text_color(c.active ? t.foreground : t.muted)
 					.hover((s) => s.bg(t.hover))
 					.on_mouse_down('left', (e, cx) => {
@@ -212,7 +212,7 @@ export default class Tabs extends View {
 				.items_center()
 				.rounded(6)
 				.text_size(12)
-				.bg(on ? t.selected : t.chrome)
+				.bg(on ? t.selected : t.canvas)
 				.text_color(on ? t.foreground : t.muted)
 				.hover((s) => s.bg(t.hover))
 				.on_mouse_down('left', stop)
@@ -233,7 +233,7 @@ export default class Tabs extends View {
 			.pl(lightsPadding)
 			.gap(3)
 			.items_center()
-			.bg(t.chrome)
+			.bg(t.canvas)
 			.on_mouse_up('left', () => {
 				this.pressed = null
 			})
