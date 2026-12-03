@@ -37,9 +37,12 @@ every edit.
   keyed by space name. A value is an emoji, up to two letters on the space's color, a shipped program icon name
   (`nix` for `icons/nix.svg`), or a path in Herdr's home. Spaces without an entry keep their first letter.
   The `colors` prop maps a name prefix to the avatar's `#rrggbb` color, so related spaces share one. The longest
-  matching prefix wins; other spaces keep their picked color.
+  matching prefix wins; other spaces keep their picked color. With Space marks set to Color under Settings › Look,
+  spaces without an entry show a color dot instead of their letter.
+  A "Search or run" field above the list opens the command palette, like the shipped sidebar's.
 - [my-agents](mods/my-agents/main.js) draws each agent on two lines: the name, plus the machine for a remote agent,
-  then the detail (tab or agent title).
+  then the detail (tab or agent title). Helpers under Settings › Look sets whether an agent's helpers start folded;
+  your own folds are kept across restarts, and a helper that needs you always shows.
 
 ## Tab bar
 
@@ -48,13 +51,28 @@ terminal title instead of the program name, cut to `MAX_TITLE` characters. Tabs 
 that are only a folder, a `user@host` or the program name fall back to the program name. Like the list mods, it is
 a clone, so compare it with the shipped `tabs` mod after an app update. `just link` copies it into Herdr's home.
 
+## Status row
+
+The [my-status mod](mods/my-status/main.js) is a clone of the shipped `workspace-status` mod without the line
+above it. Like the other clones, compare it with the shipped mod after an app update. `just link` copies it into
+Herdr's home.
+
 ## Git panel
 
 The [layout](layouts/dan.json) is a clone of the shipped `main` layout. Its Changes panel runs the
 [git-changes mod](mods/git-changes/main.js), a clone of the shipped `changes` mod with a sync row: upstream
 ahead/behind, Fetch (`--prune`), Pull (`--ff-only`) and Push (sets the upstream on the first push).
 Clones never get Herdr's updates, so compare against the shipped `changes` mod after an app update.
+It was rebased on `changes` 0.1.20, so it shares the Files panel's git scan, slows down on slow repos and pauses while
+the window is inactive. The layout sets the panels `bare` and draws their card on the `panel` column.
 The app writes `gpui-kit.d.ts` and `jsconfig.json` next to the mod for editor types, so they stay out of the repo.
+
+## Panes
+
+Pane headers run the shipped `sheet-pane` mod (name, folder · branch, split, zoom and close) with
+`program_background`, so a full-screen program's color reaches the header. Panes round with `corners`, not `radius`,
+because the header color only paints on square or `corners` frames. Panes you're not in fade by `veil`, and Pane gaps
+under Settings › Look sets the space between split panes.
 
 ## Usage box
 

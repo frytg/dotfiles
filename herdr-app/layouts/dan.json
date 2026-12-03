@@ -2,9 +2,48 @@
 	"id": "root",
 	"cloned_from": {
 		"name": "main",
-		"version": "0.1.9"
+		"version": "0.1.20"
 	},
 	"type": "row",
+	"options": {
+		"pane_gaps": {
+			"kind": "choice",
+			"label": "Pane gaps",
+			"description": "Space between split panes.",
+			"default": "8",
+			"choices": [
+				{ "value": "off", "label": "Off" },
+				{ "value": "4", "label": "4" },
+				{ "value": "8", "label": "8" },
+				{ "value": "12", "label": "12" }
+			],
+			"set": {
+				"off": { "main": { "content": { "pane": { "gap": 0, "corners": null } } } },
+				"4": { "main": { "content": { "pane": { "gap": 4 } } } },
+				"12": { "main": { "content": { "pane": { "gap": 12 } } } }
+			}
+		},
+		"space_marks": {
+			"kind": "choice",
+			"label": "Space marks",
+			"description": "How spaces without an icon are marked in the sidebar.",
+			"default": "letter",
+			"choices": [
+				{ "value": "color", "label": "Color" },
+				{ "value": "letter", "label": "Letter" }
+			]
+		},
+		"helpers": {
+			"kind": "choice",
+			"label": "Helpers",
+			"description": "How an agent's helpers start in the agents list. Your own folds are kept.",
+			"default": "show",
+			"choices": [
+				{ "value": "show", "label": "Show" },
+				{ "value": "folded", "label": "Folded" }
+			]
+		}
+	},
 	"children": [
 		{
 			"id": "sidebar",
@@ -132,7 +171,7 @@
 						"mod": "my-tabs"
 					},
 					"size": {
-						"px": 42
+						"px": 46
 					},
 					"window_drag": true
 				},
@@ -143,15 +182,17 @@
 						{
 							"id": "main",
 							"type": "block",
+							"background": "canvas",
 							"content": {
 								"tab": "active",
 								"pane": {
 									"header": {
 										"content": {
-											"mod": "pane"
+											"mod": "sheet-pane"
 										},
+										"program_background": true,
 										"reveal": "always",
-										"height": 30,
+										"height": 32,
 										"position": "top"
 									},
 									"background": "background",
@@ -163,7 +204,11 @@
 										"width": 1,
 										"color": "accent"
 									},
-									"radius": 10,
+									"corners": {
+										"radii": [10, 10, 10, 10],
+										"outside": "canvas"
+									},
+									"veil": 0.15,
 									"gap": 8,
 									"lone": true
 								}
@@ -181,20 +226,32 @@
 											"id": "files",
 											"type": "block",
 											"content": {
-												"mod": "files"
+												"mod": "files",
+												"props": {
+													"bare": true
+												}
 											}
 										},
 										{
 											"id": "changes",
 											"type": "block",
 											"content": {
-												"mod": "git-changes"
+												"mod": "git-changes",
+												"props": {
+													"bare": true
+												}
 											}
 										}
 									],
 									"active": "files"
 								}
 							],
+							"background": "background",
+							"border": {
+								"width": 1,
+								"color": "border"
+							},
+							"radius": 10,
 							"size": {
 								"px": 368
 							},
@@ -203,17 +260,17 @@
 							"hidden": true
 						}
 					],
-					"padding": 8,
+					"padding": [0, 8],
 					"gap": 8
 				},
 				{
 					"id": "status",
 					"type": "block",
 					"content": {
-						"mod": "workspace-status"
+						"mod": "my-status"
 					},
 					"size": {
-						"px": 28
+						"px": 24
 					}
 				}
 			],

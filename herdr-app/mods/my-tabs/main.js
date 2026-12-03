@@ -234,8 +234,6 @@ export default class Tabs extends View {
 			.gap(3)
 			.items_center()
 			.bg(t.chrome)
-			.border_b(1)
-			.border_color(t.border)
 			.on_mouse_up('left', () => {
 				this.pressed = null
 			})

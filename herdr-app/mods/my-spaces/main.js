@@ -20,6 +20,9 @@ import {
 	window,
 	layout,
 	props,
+	layoutOptions,
+	keys,
+	settings,
 } from 'herdr'
 
 function find(node, id) {
@@ -33,6 +36,31 @@ function find(node, id) {
 
 // The sidebar's rail goes by its width, not a flag: dragging its edge narrows it too.
 const narrow = () => (find(layout(), 'sidebar')?.size?.px ?? Infinity) < 160
+
+const MAC_KEYS = { ctrl: '⌃', alt: '⌥', shift: '⇧', cmd: '⌘' }
+const OTHER_KEYS = { ctrl: 'Ctrl', alt: 'Alt', shift: '⇧', cmd: 'Super' }
+
+/**
+ * The command palette's shortcut from keys.json, as the shipped sidebar shows it (`⇧⌘P` on macOS).
+ * @returns {string} the shortcut, or '' when none is bound
+ */
+const paletteShortcut = () => {
+	const bound = keys().find((k) => k.section === 'global' && k.action === 'app.palette')?.keys
+	if (!bound) return ''
+	const mac = window()?.platform === 'macos'
+	const labels = mac ? MAC_KEYS : OTHER_KEYS
+	return bound
+		.split(/\s+/)
+		.filter(Boolean)
+		.map((stroke) => {
+			const parts = stroke.split('-')
+			const key = parts.pop() ?? ''
+			const held = new Set(parts.map((p) => p.toLowerCase()))
+			const mods = ['ctrl', 'alt', 'shift', 'cmd'].filter((m) => held.has(m)).map((m) => labels[m])
+			return [...mods, key.toUpperCase()].join(mac ? '' : ' ')
+		})
+		.join(', ')
+}
 
 // Where a space is now: its first terminal's live folder, else where it was made.
 // `ps`: panes(), read once by the caller (each read copies every pane).
@@ -76,7 +104,8 @@ function colorOf(name) {
 }
 
 /**
- * A space's avatar: the icon the layout block's `props.icons` sets for its name, else its first letter.
+ * A space's avatar: the icon the layout block's `props.icons` sets for its name, else its first letter,
+ * or a color dot when the layout's Space marks option is `color`.
  * An icon is a path (`mods/x/y.svg`), a shipped program icon (`nix` for `icons/nix.svg`),
  * an emoji, or up to two letters on the space's color.
  * @param {{ name: string }} w the space
@@ -92,6 +121,7 @@ function avatar(w, fill) {
 		if ([...set].length > 2) return tile.child(image(`icons/${set}.svg`).size(AVATAR_ICON))
 		return tile.bg(fill).text_size(10.5).font_bold().text_color('#ffffff').child(set)
 	}
+	if (layoutOptions().space_marks === 'color') return tile.child(div().size(10).rounded(3).bg(fill))
 	return tile
 		.bg(fill)
 		.text_size(10.5)
@@ -695,7 +725,15 @@ export default class Spaces extends View {
 						el.pl(22).child(svg('mods/workspace-chrome/branch.svg').size(13).text_color(t.dim))
 					)
 					.when(!tree, (el) => el.child(avatar(w, fill)))
-					.child(div().flex_shrink(0).max_w(150).truncate().text_color(t.foreground).child(w.name))
+					.child(
+						div()
+							.flex_shrink(0)
+							.max_w(150)
+							.truncate()
+							.font_family(settings().font_family ?? 'JetBrains Mono')
+							.text_color(t.foreground)
+							.child(w.name)
+					)
 					.child(g ? this.gitTail(g, tree, w.name, t) : div().flex_1())
 			)
 	}
@@ -737,49 +775,79 @@ export default class Spaces extends View {
 			changed = true
 		}
 		if (changed) setShared('space.colors', kept)
-		return v_flex()
-			.size_full()
-			.min_h(0)
-			.bg(t.chrome)
-			.text_size(13)
-			.child(
-				h_flex()
-					.h(31)
-					.pl(16)
-					.pr(10)
-					.items_center()
-					.justify_between()
-					.text_size(11.5)
-					.text_color(t.dim)
-					.when(collapsed, (el) => el.pl(0).pr(0).justify_center())
-					.when(!collapsed, (el) => el.child('Spaces'))
-					.child(
-						div()
-							.id('space-new')
-							.size(26)
+		return (
+			v_flex()
+				.size_full()
+				.min_h(0)
+				.bg(t.chrome)
+				.text_size(13)
+				// "Search or run", as in the shipped sidebar: opens the command palette.
+				.when(!collapsed, (el) =>
+					el.child(
+						h_flex()
 							.flex_none()
-							.flex()
-							.items_center()
-							.justify_center()
-							.rounded(6)
-							.hover((s) => s.bg(t.hover).text_color(t.foreground))
-							.on_click(() => run('space.new'))
-							.child(svg('mods/workspace-chrome/plus.svg').size(14))
+							.px(8)
+							.pt(8)
+							.child(
+								h_flex()
+									.id('space-search')
+									.h(28)
+									.flex_1()
+									.min_w(0)
+									.items_center()
+									.px(9)
+									.gap(8)
+									.rounded(7)
+									.bg(t.hover)
+									.text_color(t.dim)
+									.hover((s) => s.bg(t.selected).text_color(t.foreground))
+									.cursor_pointer()
+									.on_click(() => run('app.palette'))
+									.child(svg('mods/workspace-chrome/search.svg').size(14).flex_none())
+									.child(div().flex_1().min_w(0).truncate().text_size(12.5).child('Search or run'))
+									.child(div().flex_none().text_size(11).child(paletteShortcut()))
+							)
 					)
-			)
-			.child(
-				v_flex()
-					.flex_1()
-					.min_h(0)
-					.px(collapsed ? 0 : 8)
-					.pb(14)
-					.overflow_y_scrollbar()
-					.mode('scrolling')
-					.on_mouse_up('left', (_e, cx) => {
-						this.pressed = null
-						cx.notify()
-					})
-					.children(this.grouped(t, collapsed))
-			)
+				)
+				.child(
+					h_flex()
+						.h(31)
+						.pl(16)
+						.pr(10)
+						.items_center()
+						.justify_between()
+						.text_size(11.5)
+						.text_color(t.dim)
+						.when(collapsed, (el) => el.pl(0).pr(0).justify_center())
+						.when(!collapsed, (el) => el.child('Spaces'))
+						.child(
+							div()
+								.id('space-new')
+								.size(26)
+								.flex_none()
+								.flex()
+								.items_center()
+								.justify_center()
+								.rounded(6)
+								.hover((s) => s.bg(t.hover).text_color(t.foreground))
+								.on_click(() => run('space.new'))
+								.child(svg('mods/workspace-chrome/plus.svg').size(14))
+						)
+				)
+				.child(
+					v_flex()
+						.flex_1()
+						.min_h(0)
+						.px(collapsed ? 0 : 8)
+						.pb(14)
+						.overflow_y_scrollbar()
+						.mode('scrolling')
+						.on_mouse_up('left', (_e, cx) => {
+							this.pressed = null
+							cx.notify()
+						})
+						.children(this.grouped(t, collapsed))
+				)
+		)
 	}
 }

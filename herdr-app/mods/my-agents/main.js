@@ -21,6 +21,7 @@ import {
 	props,
 	window,
 	layout,
+	layoutOptions,
 } from 'herdr'
 
 function find(node, id) {
@@ -79,6 +80,20 @@ const kidStatus = (k, listed) => {
 	const s = listed.get(k.address) ?? k.status
 	return s === 'error' ? 'blocked' : s === 'done' ? 'idle' : s
 }
+
+/**
+ * Agent address -> helpers folded (true) or shown (false), as last clicked. Same store key as the shipped
+ * sheet-side list. Read fresh each time: several copies of this mod share it.
+ * @returns {Record<string, boolean>} the saved choices
+ */
+const helperChoices = () => {
+	try {
+		const value = JSON.parse(localStorage.getItem('helpers.folded') ?? '{}')
+		return value && typeof value === 'object' && !Array.isArray(value) ? value : {}
+	} catch {
+		return {}
+	}
+}
 const SORTS = [
 	{ id: 'priority', label: 'Priority', icon: 'clock' },
 	{ id: 'grouped', label: 'Grouped by space', icon: 'layers' },
@@ -125,6 +140,31 @@ function icon(p, size, color) {
 }
 
 export default class Agents extends View {
+	/**
+	 * Whether an agent's helpers are folded: the last click, else the layout's Helpers option.
+	 * A helper that needs you always shows.
+	 * @param {string} address the agent's terminal address
+	 * @param {{t: object}[]} subs the agent's helpers
+	 * @returns {boolean} folded
+	 */
+	helpersFolded(address, subs) {
+		if (subs.some((s) => kidStatus(s.t, this.listed) === 'blocked')) return false
+		return helperChoices()[address] ?? layoutOptions().helpers === 'folded'
+	}
+
+	/**
+	 * Folds or unfolds an agent's helpers and keeps the choice across restarts. Drops choices for gone agents.
+	 * @param {string} address the agent's terminal address
+	 * @param {{t: object}[]} subs the agent's helpers
+	 * @returns {void}
+	 */
+	toggleHelpers(address, subs) {
+		const live = new Set(agents().map((a) => a.address))
+		const choices = Object.fromEntries(Object.entries(helperChoices()).filter(([a]) => live.has(a)))
+		choices[address] = !this.helpersFolded(address, subs)
+		localStorage.setItem('helpers.folded', JSON.stringify(choices))
+	}
+
 	init(_props, cx) {
 		if (props()?.sortMenu) return
 		this.list = []
@@ -391,7 +431,7 @@ export default class Agents extends View {
 		const withKids = (a, i) => {
 			const subs = collapsed ? [] : this.tree(all, a.address)
 			const r = row(a, i, subs)
-			if (this.folded.has(a.address)) return [r]
+			if (this.helpersFolded(a.address, subs)) return [r]
 			return [r, ...subs.map((s) => this.subRow(t, s, shown, byPriority))]
 		}
 
@@ -399,7 +439,7 @@ export default class Agents extends View {
 		const fold = (a, subs) => {
 			const sts = subs.map((s) => kidStatus(s.t, this.listed))
 			const top = sts.reduce((m, s) => ((RANK[s] ?? 0) > (RANK[m] ?? 0) ? s : m), null)
-			const open = !this.folded.has(a.address)
+			const open = !this.helpersFolded(a.address, subs)
 			return div()
 				.id(`fold-${a.address}`)
 				.h(18)
@@ -414,7 +454,7 @@ export default class Agents extends View {
 				.hover((s) => s.bg(t.hover).text_color(t.foreground))
 				.on_click((_e, cx) => {
 					cx.stop_propagation()
-					open ? this.folded.add(a.address) : this.folded.delete(a.address)
+					this.toggleHelpers(a.address, subs)
 					cx.notify()
 				})
 				.child(
@@ -560,7 +600,7 @@ export default class Agents extends View {
 							.when(subs.length > 0, (el) =>
 								el.on_click((_e, cx) => {
 									cx.stop_propagation()
-									this.folded.has(a.address) ? this.folded.delete(a.address) : this.folded.add(a.address)
+									this.toggleHelpers(a.address, subs)
 									cx.notify()
 								})
 							)
