@@ -33,6 +33,7 @@ brew "dotenvx"
 brew "ffmpeg"
 brew "goat"
 brew "gh" # https://cli.github.com
+brew "glab" # https://gitlab.com/gitlab-org/cli
 brew "helm"
 brew "htop"
 brew "httpstat"
