@@ -34,8 +34,8 @@ The [settings](settings.json) lock `appearance` to `dark` (`auto_switch = false`
 The sidebar is a rounded card on the black window, like the panes: an 8 px black margin surrounds it, and its bottom
 lines up with the panes. The macOS window buttons sit in its top row.
 
-The [layout](layouts/dan.json) splits the sidebar into two columns under the brand bar: spaces on the left, agents
-and usage on the right. Drag the line between them to change the split. The outer node keeps the id
+The [layout](layouts/dan.json) splits the sidebar into two columns under the brand bar: spaces and usage on the left,
+agents and presets on the right. Drag the line between them to change the split. The outer node keeps the id
 `sidebar`, because the shipped mods read its width to decide on the compact rail. On the rail, the spaces column takes
 the full width and the agents column shrinks to nothing.
 
@@ -85,9 +85,19 @@ Pane headers run the shipped `sheet-pane` mod (name, folder · branch, split, zo
 because the header color only paints on square or `corners` frames. Panes you're not in fade by `veil`, and Pane gaps
 under Settings › Look sets the space between split panes.
 
+## Presets box
+
+The [presets mod](mods/presets/main.js) is a box under the agents list in the sidebar's second column. Each button
+types its text, such as `/main-switch` or `/auto-commit`, into the focused terminal without pressing Enter, so you can
+add arguments first. Tick Auto-submit in the header to press Enter after the text; the box remembers the choice.
+The `presets` prop on the `presets` block in the [layout](layouts/dan.json) sets the buttons, sorted by name.
+It types each character with `terminal.send_key`, because `hc send` always presses Enter and `hc keys` waits for the
+terminal to go quiet. Like the usage box, it resizes its block to fit and folds from its header. `just link` copies
+it into Herdr's home.
+
 ## Usage box
 
-The [usage mod](mods/usage/main.js) is a box under the agents list in the sidebar's second column.
+The [usage mod](mods/usage/main.js) is a box under the spaces list in the sidebar's first column.
 It shows Claude Code (5h and 7d), Cursor, and Factory (5h, 7d and 30d) plan usage as meters with their reset times,
 plus Baseten's month-to-date spend in dollars. On the compact rail it shows only icons, percentages and amounts. The box resizes its `usage` layout block to fit its content,
 so the layout's `px` is only the starting height. Click the header to fold it down to one line with the percentages.

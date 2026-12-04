@@ -170,6 +170,16 @@
 													"size": {
 														"weight": 1
 													}
+												},
+												{
+													"id": "usage",
+													"type": "block",
+													"content": {
+														"mod": "usage"
+													},
+													"size": {
+														"px": 136
+													}
 												}
 											],
 											"size": {
@@ -193,13 +203,24 @@
 													}
 												},
 												{
-													"id": "usage",
+													"id": "presets",
 													"type": "block",
 													"content": {
-														"mod": "usage"
+														"mod": "presets",
+														"props": {
+															"presets": [
+																"/auto-commit",
+																"/auto-pr",
+																"/bump-version",
+																"/changelog-release",
+																"/close-worktree",
+																"/main-switch",
+																"/mk-branch"
+															]
+														}
 													},
 													"size": {
-														"px": 136
+														"px": 100
 													}
 												}
 											],
