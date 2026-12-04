@@ -10,7 +10,7 @@ engine: microvm
 image: nixos
 
 clone:
-  depth: 90
+  depth: 10
 
 dependencies:
   - git
