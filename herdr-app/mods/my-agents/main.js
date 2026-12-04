@@ -22,6 +22,7 @@ import {
 	window,
 	layout,
 	layoutOptions,
+	settings,
 } from 'herdr'
 
 function find(node, id) {
@@ -392,6 +393,7 @@ export default class Agents extends View {
 
 	render(cx) {
 		const t = theme()
+		const mono = settings().font_family ?? 'JetBrains Mono'
 		if (props()?.sortMenu) return this.sortMenu(t)
 		const collapsed = narrow()
 		const sort = sortOf()
@@ -557,6 +559,8 @@ export default class Agents extends View {
 			const name = full
 				? a.space_name || label(a)
 				: (more ?? (/^\d+$/.test(label(a)) ? a.program?.name || label(a) : label(a)))
+			// Space names are set in the terminal font, as in the spaces list.
+			const spaceName = full && Boolean(a.space_name)
 			// The second line says what the first leaves out: the detail under a space name, else the program.
 			const below = full ? clean(more) || clean(a.title) : clean(a.title) !== clean(name) ? clean(a.title) : ''
 			const sub = below || a.program?.name || ''
@@ -622,6 +626,7 @@ export default class Agents extends View {
 										.min_w(0)
 										.truncate()
 										.line_height(NAME_LINE)
+										.when(spaceName, (el) => el.font_family(mono))
 										.text_color(idle ? t.muted : t.foreground)
 										.child(name)
 								)
@@ -656,6 +661,7 @@ export default class Agents extends View {
 				groups.push({
 					id,
 					label: byPriority ? SECTION[r] : a.space_name || '',
+					space: !byPriority,
 					status: byPriority ? SECTION_STATUS[r] : null,
 					members: [a],
 				})
@@ -684,6 +690,7 @@ export default class Agents extends View {
 				.child(
 					div()
 						.truncate()
+						.when(Boolean(g.space), (el) => el.font_family(mono))
 						.text_color(t[g.status] ?? t.dim)
 						.child(g.label)
 				)
