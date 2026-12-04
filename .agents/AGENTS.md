@@ -273,6 +273,17 @@ Never reach for `process.env` directly to validate required env vars. Document n
 - Ask before the first call, and say what you will do and on which machine or Space. Wait for an explicit yes.
 - Permission covers only the task the user approved. Ask again for a new task, another machine, or a wider scope.
 
+## Infrastructure as code
+
+- **Agents MUST NEVER run Terraform or OpenTofu commands unless the user explicitly asks or permits it.** This covers
+  `terraform` and `tofu` subcommands that touch state, providers, or real infrastructure: `init`, `plan`, `apply`,
+  `destroy`, `import`, `state`, `taint`, `refresh`, and `workspace`.
+- `fmt` and `validate` are allowed without asking. `validate` needs an initialized directory, and `init` still needs
+  permission.
+- Permission covers only the command and the workspace the user approved. Ask again for a new command, workspace, or
+  environment.
+- Editing `.tf` files is fine. Running them is not.
+
 ## Secrets (sops)
 
 - All secrets are encrypted with [sops](https://github.com/getsops/sops) and **age**, and stored in the repo as
