@@ -4,13 +4,13 @@
 
 ## Age keys
 
-Generate a keypair in `./tmp/` (gitignored) and upload the private key to 1Password:
+Generate a post-quantum keypair and store it in 1Password (`op` must be authenticated, age must be 1.3 or newer):
 
 ```bash
 just create-age-key my-backup-key
 ```
 
-This writes `tmp/my-backup-key.txt` (private key) and `tmp/my-backup-keypub.txt` (public key), then prompts to create a 1Password document titled `Age key > my-backup-key` (`op` must be authenticated). Run `just create-public-key my-backup-key` to re-derive `tmp/my-backup-keypub.txt` from an existing `tmp/my-backup-key.txt`.
+The key is generated in a temporary directory, never in the repo. The recipe creates the 1Password document `Age key > my-backup-key` with the public key (`age1pq1…`) in a `public key` text field, then deletes the temporary directory, also when a step fails. A failed run leaves no key behind, so run it again. Read the public key later with `op item get "Age key > my-backup-key" --vault Agentic --fields "public key"`.
 
 Do not commit `tmp/*.txt` or `.age*.txt` files; [`.gitignore`](../.gitignore) excludes both.
 
