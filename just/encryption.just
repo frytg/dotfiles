@@ -13,10 +13,11 @@ alias lgpg := list-pgp
 # add/ remove keys (if .sops.yaml setup was changed)
 [group('ENCRYPTION')]
 update-keys:
-	just _update-key .pi/.env.sops.yaml
-
-_update-key file:
-	sops updatekeys {{ file }}
+	#!/usr/bin/env zsh
+	set -e
+	for file in ${(f)"$(git ls-files '*.sops.*' | grep -Ev '(^|/)\.sops\.yaml$')"}; do
+		sops updatekeys --yes "$file"
+	done
 
 # rotate keys (refreshed internal encryption keys)
 [group('ENCRYPTION')]
