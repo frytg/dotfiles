@@ -21,11 +21,9 @@ export GPG_TTY=$(tty)
 export XDG_CONFIG_HOME="$HOME/.config"
 export OP_SERVICE_ACCOUNT_TOKEN="$(cat ~/.config/1Password/herdr.token)"
 unset OP_CONNECT_HOST OP_CONNECT_TOKEN
-# herdr and launchd already export a live agent. `just ssh-add-key` loads
-# the vault key into it. this fallback is only for shells with no agent.
-if [[ -z "${SSH_AUTH_SOCK:-}" || ! -S "$SSH_AUTH_SOCK" ]]; then
-  export SSH_AUTH_SOCK="$HOME/.ssh/agent-herdr.sock"
-fi
+# always the Homebrew ssh-agent that `just ssh-add-key` starts: the launchd agent
+# herdr and macOS export is OpenSSH 10.5 and can't hold ML-DSA keys.
+export SSH_AUTH_SOCK="$HOME/.ssh/agent-herdr.sock"
 
 # ---- completion system ------------------------------------------------------
 

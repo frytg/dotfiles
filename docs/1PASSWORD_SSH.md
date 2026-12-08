@@ -1,24 +1,23 @@
 # 1Password SSH
 
-SSH uses the agent on `SSH_AUTH_SOCK`. `just ssh-add-key` fills that agent with **Agent SSH Key** from the 1Password vault **Agentic**, using the service account token. The 1Password desktop agent socket is no longer in the path.
+SSH uses a Homebrew `ssh-agent` on `~/.ssh/agent-herdr.sock`. `just ssh-add-key` fills it with **Servers PQ SSH Key** and **Agent SSH Key** from the 1Password vault **Agentic**, using the service account token.
 
-## Why the socket was the wrong hop
+## Why a Homebrew agent
 
-`.sshconfig` used to set `IdentityAgent` on `Host *` to the 1Password app socket:
+macOS ships OpenSSH 10.5. Its `ssh-mldsa44-ed25519@openssh.com` key type is the pre-standard one, and OpenSSH 10.6 servers only accept the standardized `ssh-mldsa44-ed25519`. The launchd agent that macOS and herdr export (`~/.config/herdr/herdr.sock.agent` links to it) is also 10.5, so it can't hold the standardized key. The `Brewfile` installs `openssh` (10.6+), and `.zshrc` puts `/opt/homebrew/bin` first on `PATH`.
 
-```text
-~/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock
-```
+Two settings point at the Homebrew agent:
 
-`IdentityAgent` overrides `SSH_AUTH_SOCK`. `ssh` talked to the 1Password app, while herdr sessions already pointed `SSH_AUTH_SOCK` at `~/.config/herdr/herdr.sock.agent` (a symlink to the macOS launchd agent). That agent was empty, so a key loaded into a private socket never showed up in herdr.
+- `.zshrc` always exports `SSH_AUTH_SOCK=~/.ssh/agent-herdr.sock`, so `ssh-add` and commit signing in a shell use it, even inside herdr.
+- `.sshconfig` sets `IdentityAgent ~/.ssh/agent-herdr.sock` on `Host *`, so `ssh` uses it even from GUI apps that inherit the launchd socket. Commit signing from a GUI app still asks the launchd agent and fails.
 
-`.sshconfig` no longer sets `IdentityAgent`. Putting that line back sends `ssh` to the app socket and ignores the key this flow loads.
+The 1Password app socket (`~/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock`) is not used. Pointing `IdentityAgent` there again would hide the keys this flow loads.
 
 ## How a shell gets the key
 
 1. `.zshrc` reads `~/.config/1Password/herdr.token` into `OP_SERVICE_ACCOUNT_TOKEN` and unsets `OP_CONNECT_HOST` and `OP_CONNECT_TOKEN`, so `op` uses the service account. The token file stays out of the repo.
-2. Herdr (or launchd) exports a live `SSH_AUTH_SOCK`. If neither did, `.zshrc` falls back to `~/.ssh/agent-herdr.sock`.
-3. `just ssh-add-key` reads the item and pipes the private key to `ssh-add`. The private key is not written to disk. The public key is written to `~/.ssh/agent.pub`.
+2. `just ssh-add-key` starts the Homebrew agent on `~/.ssh/agent-herdr.sock` when nothing answers there.
+3. It reads the items and pipes the private keys to `ssh-add`. The private keys are not written to disk. The public half of **Agent SSH Key** is written to `~/.ssh/agent.pub`.
 
 Secret references:
 
@@ -27,16 +26,26 @@ op://Agentic/Agent SSH Key/public key
 op://Agentic/Agent SSH Key/private key?ssh-format=openssh
 ```
 
-The recipe keeps the current agent when `ssh-add -l` can reach it (exit 0 with keys, or exit 1 empty). Exit 2, or a missing socket, starts `ssh-agent -a ~/.ssh/agent-herdr.sock`. On this Mac the herdr socket is already live, so the key lands in the launchd agent and every herdr pane sees it.
+The recipe keeps the agent when `ssh-add -l` reaches it (exit 0 with keys, or exit 1 empty). Exit 2 starts a new one. The agent outlives the recipe but not a reboot.
 
-Default lifetime is 8 hours. Run it again after a reboot or when the key expires. `just ssh-add-key 4h` sets a different lifetime.
+Default lifetime is 8 hours. Run it again after a reboot or when the keys expire. `just ssh-add-key 4h` sets a different lifetime.
 
 ```bash
-just ssh-add-key    # load Agent SSH Key
+just ssh-add-key    # load both keys
 just ssh-keys       # fingerprints currently registered
 ```
 
-`op` has to be on `PATH`. A missing token file fails the recipe before it touches the agent.
+`op` and Homebrew `openssh` have to be installed. A missing token file fails the recipe before it touches the agent.
+
+## New keys
+
+`just ssh-new-key '<name>'` creates a hybrid post-quantum key (`mldsa44-ed25519`), stores it in the **Agentic** vault as a **Document** item named `<name>`, and prints the public key for `authorized_keys`. 1Password's SSH Key item type can't hold ML-DSA keys yet, which is why it's a document. The private key sits in a `mktemp -d` folder until the recipe exits. The recipe uses Homebrew's `ssh-keygen`, so the key gets the standardized type.
+
+Only OpenSSH 10.6+ servers accept this key, so it's for the NixOS hosts. GitHub and Tangled have no post-quantum login, so they keep using **Agent SSH Key**. Running the recipe twice with the same name creates a second item; 1Password allows duplicate titles.
+
+`just ssh-add-key` also loads the document named **Servers PQ SSH Key**, with the same lifetime. If that item doesn't exist, it warns and loads only **Agent SSH Key**.
+
+`just ssh-test-host <host>` connects with the client's default key exchange list, so a `KexAlgorithms` pin in `~/.ssh/config` can't hide what the server picks. It prints the negotiated key exchange, the host key and the accepted auth key type. It fails when the key exchange isn't `mlkem*` or `sntrup*`.
 
 ## gcloud compute ssh
 

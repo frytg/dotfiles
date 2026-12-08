@@ -1,3 +1,10 @@
+Host *
+  # the Homebrew ssh-agent that `just ssh-add-key` starts and fills from the Agentic vault.
+  # set here too so GUI apps, which inherit the launchd SSH_AUTH_SOCK, use it.
+  IdentityAgent ~/.ssh/agent-herdr.sock
+  PreferredAuthentications publickey
+  SetEnv TERM=xterm-256color
+
 Host gitlab.com
   PreferredAuthentications publickey
 
@@ -6,6 +13,7 @@ Host github.com
   Port 443
   User git
   PreferredAuthentications publickey
+  KexAlgorithms mlkem768x25519-sha256,sntrup761x25519-sha512
 
 # https://docs.tangled.org/quick-start-guide#configure-ssh
 Host tangled.org
@@ -13,27 +21,15 @@ Host tangled.org
   User git
   AddressFamily inet
   PreferredAuthentications publickey
+  KexAlgorithms mlkem768x25519-sha256,sntrup761x25519-sha512
 
-Host *
-  # No IdentityAgent: ssh uses SSH_AUTH_SOCK. `just ssh-add-key` loads
-  # Agentic / "Agent SSH Key" into that agent via the service account token.
-  PreferredAuthentications publickey
-  SetEnv TERM=xterm-256color
-
-Host s0003524
+Host s0003524 s0006663 s0006669 s0006670
   User root
 
-Host s0006663
+# homelab NixOS hosts (user)
+Host leno0 locally0
   User root
 
-Host s0006669
-  User root
-
-Host s0006670
-  User root
-
-Host leno0
-  User root
-
-Host locally0
-  User root
+# homelab NixOS hosts (OpenSSH 10.6): post-quantum key exchange only.
+Host leno0 locally0
+  KexAlgorithms mlkem768x25519-sha256,sntrup761x25519-sha512

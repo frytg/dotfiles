@@ -51,6 +51,7 @@ brew "minijinja-cli"
 brew "mise"
 brew "mqttx-cli" # EMQX
 brew "nats-io/nats-tools/nats" # https://github.com/nats-io/natscli
+brew "openssh" # OpenSSH 10.6+ for ssh-mldsa44-ed25519 keys; macOS ships 10.5
 brew "opentofu"
 brew "ouch"
 brew "pkl"
@@ -71,8 +72,3 @@ brew "yq"
 # --- Casks ---
 cask "1password-cli"
 cask "git-sync" # https://github.com/entireio/git-sync
-# cask "miniconda"
-
-# --- Disabled ---
-# cask "syncthing-app"
-# brew "ghostty"
