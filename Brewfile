@@ -5,7 +5,6 @@
 # --- Taps ---
 # Homebrew 6+ requires explicit trust for non-official taps before loading their Ruby.
 tap "cloudflare/cloudflare", trusted: true
-tap "depot/tap", trusted: true
 tap "derailed/k9s", trusted: true
 tap "dotenvx/brew", trusted: true
 tap "emqx/mqttx", trusted: true
@@ -13,7 +12,6 @@ tap "entireio/tap", trusted: true
 tap "hashicorp/tap", trusted: true
 tap "namespacelabs/namespace", trusted: true
 tap "nats-io/nats-tools", trusted: true
-tap "nubjs/tap", trusted: true
 tap "probe-rs/probe-rs", trusted: true
 tap "skyhook-io/tap", trusted: true
 tap "hashicorp/tap", trusted: true
@@ -27,7 +25,6 @@ brew "cosign"
 brew "crane"
 brew "container" # https://github.com/apple/container
 brew "cloudflare/cloudflare/cloudflared"
-brew "depot/tap/depot"
 brew "namespacelabs/namespace/nsc"
 brew "dotenvx"
 brew "ffmpeg"

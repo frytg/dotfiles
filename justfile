@@ -57,6 +57,22 @@ brew:
 	fi
 	brew bundle
 
+# uninstall formulae and taps that were removed from the Brewfile
+[group('SYSTEM')]
+brew-uninstall:
+	-moshi-hook uninstall
+	-brew services stop moshi-hook
+	-brew uninstall moshi-hook
+	-brew untap rjyo/moshi
+	-brew uninstall depot
+	-brew untap depot/tap
+	-brew uninstall nub
+	-brew untap nubjs/tap
+	-brew uninstall biome
+	-brew uninstall flyctl
+	-brew uninstall daytona
+	-brew untap daytonaio/cli
+
 # fix zsh compinit "insecure directories" prompt
 # Homebrew on macOS makes /opt/homebrew/share group-writable (drwxrwxr-x),
 # which trips compaudit's security check and makes compinit prompt on startup.

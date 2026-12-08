@@ -27,6 +27,7 @@ Run `just` or `just --list` for all recipes under [`justfile`](./justfile) and [
 
 - `just link` — symlink configs and copy Herdr mods via [`bin/link.sh`](./bin/link.sh)
 - `just brew` — install Homebrew formulas and casks from [`Brewfile`](./Brewfile)
+- `just brew-uninstall` — uninstall formulas and taps that were dropped from the `Brewfile`
 - `just node` — install and pin ambient Node (`26` in [`mise/config.toml`](./mise/config.toml)) via [mise](https://mise.jdx.dev/lang/node.html); removes any leftover `~/.nub/node-shim`
 - `just install-omlx` — install or upgrade the latest macOS oMLX app via [`bin/install-omlx.sh`](./bin/install-omlx.sh)
 - `just uzu-install` — build [uzu](https://github.com/trymirai/uzu) from source (see [`docs/UZU.md`](./docs/UZU.md))

@@ -2,7 +2,7 @@
 # https://mise.jdx.dev/
 #
 # Node is the ambient runtime for shells, editors, and CLIs. Project package
-# installs stay on nub (`nub` / `nubx` / `nub install`) — only the node binary
+# installs stay on bun (`bun install` / `bun x`) — only the node binary
 # itself is provisioned here.
 
 [tools]

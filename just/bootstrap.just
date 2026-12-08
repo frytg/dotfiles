@@ -21,6 +21,7 @@ mcp:
 [group('SYSTEM')]
 run:
 	just brew
+	just brew-uninstall
 	brew update
 	brew upgrade --yes
 	just link
