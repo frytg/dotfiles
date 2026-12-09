@@ -19,6 +19,8 @@ ln -sf "$(PWD)/.zshrc" ~
 # mise global config — node version + idiomatic pin file support
 mkdir -p ~/.config/mise
 ln -sf "$(PWD)/mise/config.toml" ~/.config/mise/config.toml
+# mise writes the global lockfile next to the symlink target but reads it from ~/.config/mise
+ln -sf "$(PWD)/mise/mise.lock" ~/.config/mise/mise.lock
 
 # link the justfile to the global justfile location so `just --global-justfile`
 mkdir -p ~/.config/just
