@@ -135,8 +135,7 @@ credential loaders for the configured items and token source. The account must h
 
 Keep `op` on Herdr's command `PATH` and the token file readable only by your user. The API keys stay in memory;
 the mod doesn't copy them to Keychain or disk, inspect Droid's login or browser cookies, or log Factory or Baseten
-API errors or bodies. `FACTORY_API_KEY` and the old Keychain item are no longer used. The next refresh picks up
-changes to the 1Password items.
+API errors or bodies. The next refresh picks up changes to the 1Password items.
 
 Use `herdr-app check herdr-app/mods/usage` from the repo root for the native mod check.
 
