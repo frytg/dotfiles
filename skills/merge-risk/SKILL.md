@@ -8,7 +8,7 @@ metadata:
     skill: pr
     author: Matt Pocock
     url: 'https://github.com/mattpocock/skills/blob/main/skills/engineering/pr/SKILL.md'
-updated: 2026-11-29
+updated: 2026-12-08
 ---
 
 Output format:
@@ -32,9 +32,14 @@ The reader decides in five seconds whether to look closer. Write for that:
 - **Link the file** when the reader needs it to find the gap. No other links.
 - **One last line for every ✅ category,** names only. A category that passed gets no explanation. Write
   `Error detection (N/A)` when that is its verdict.
-- **Nothing else.** No intro, no closing sentence, no score, and no restatement of what the PR does.
+- **Nothing else inside the block.** No intro, no closing sentence, no score, and no restatement of what the PR
+  does.
 
 When every category is ✅, the output is the headline and the ✅ line.
+
+When another skill or command invokes this skill (such as `create-pr` or `code-review`), this block is only one
+section of the caller's output. Do not send it as a final reply and do not stop here; embed it verbatim and continue
+the caller's remaining steps.
 
 Example:
 

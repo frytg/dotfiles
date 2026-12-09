@@ -14,7 +14,7 @@ metadata:
   author: frytg
   created-by-agent: claude-code
   category: engineering
-updated: 2026-12-02
+updated: 2026-12-08
 ---
 
 # Create PR
@@ -45,8 +45,10 @@ Stop with one line that names the failure when a check does not pass. Do not tur
 
 1. The current branch is not the base branch. Find the base with `gh repo view --json defaultBranchRef`, or
    `git symbolic-ref refs/remotes/origin/HEAD` on other hosts.
-2. The branch has commits ahead of the base: `git log --oneline <base>..HEAD` is not empty.
-3. The working tree is clean. If it is not, list the files and stop. Never commit on your own.
+2. The branch has commits ahead of the base: `git log --oneline origin/<base>..HEAD` is not empty (fall back to
+   `<base>..HEAD` if `origin/<base>` does not exist). Use that same base ref for `git log` and `git diff` in step 2.
+3. The working tree is clean. If it is not, list the files and stop. Never commit on your own. Files that a parent
+   command (such as `auto-pr`) intentionally left uncommitted do not fail this check.
 4. The host is known from `git remote get-url origin`. GitHub needs `gh auth status` to pass. GitLab needs
    `glab auth status`.
 5. Check for an open pull request on this branch: `gh pr view --json number,url,title,body` on GitHub,
@@ -114,8 +116,12 @@ order:
 2. Otherwise, if `../merge-risk/SKILL.md` exists next to this skill's directory, read it and follow it.
 3. Otherwise, leave the section out and say in the reply that the `merge-risk` skill is not available.
 
-Give it the draft title, line, and bullets as the description. Put its output in the body verbatim. Do not soften a
-verdict to make the pull request look better. If a visible change has no screenshots, the assessment says so.
+Give it the draft title, line, and bullets as the description. Put its output in the body verbatim, with no extra
+heading, blockquote, or table around it. Do not soften a verdict to make the pull request look better. If a visible
+change has no screenshots, the assessment says so.
+
+Do not send the `merge-risk` output as a chat reply and do not stop after this step. Ignore `merge-risk`'s standalone
+stop/output cues and continue straight through steps 7 and 8.
 
 ## 7. Write the details block
 
@@ -129,28 +135,39 @@ Everything else goes into one `<details>` block. Leave out empty sections. Do no
 
 Keep a blank line after `<summary>` and before `</details>`. Without them, GitHub does not render the Markdown inside.
 
-## 8. Print the body, then continue
+## 8. Push and open
 
-Print the title and the full body in the reply.
-
-- If the user asked only for the description, stop there.
-- If the user asked to open or update the pull request, continue to step 9. Do not ask for a go-ahead.
-- If the user later sends an edit, apply it. Do not ask them to review the wording first.
-
-## 9. Push and open
+If the user asked only for the description, skip this step and go to step 9. Otherwise, do not send a chat reply or
+print the body before this step finishes. Do not ask for a go-ahead.
 
 The request to open the pull request covers pushing this branch and opening it. It covers nothing else.
 
-1. Write the body to a temporary file outside the repo.
+1. Write the body to a temporary file outside the repo, following [Body template](#body-template) in exact order.
 2. Push with `git push -u origin <branch>`. Never force-push. Never push to the base branch.
 3. Open the pull request:
    - GitHub: `gh pr create --base <base> --title "<title>" --body-file <file>`. Add `--draft` only when the user
      asked for a draft.
    - GitLab: `glab mr create` with the same title, description, and branches.
-   - Other hosts with no tool for creating pull requests: the pushed branch plus the body file is the result. Report
-     the branch, the file path, and the URL where the pull request is opened.
+   - Other hosts with no tool for creating pull requests: the pushed branch plus the body file is the result.
 4. Add labels, reviewers, or a milestone only when the user named them.
 5. Never merge and never enable auto-merge.
+
+## 9. Reply
+
+- **Called by another command or skill** (such as `auto-pr` or `agent-task`): do not send a standalone reply here;
+  hand control back so the caller finishes its remaining steps and prints its own report.
+- **Description-only request**: print the title and full body, then stop. If the user later sends an edit, apply it
+  without asking them to review the wording first.
+- **Host without a pull request CLI**: print the branch, the body file path, the URL to open the pull request, and the
+  title and full body.
+- **Standalone open or update**: reply with this exact format (omit `Open` when empty):
+
+  ```markdown
+  <title> (<url>) [<ready | draft>]
+
+  - Merge risk: <low | medium | high> — <headline reason>
+  - Open: <anything still open, such as missing screenshots or unavailable merge-risk>
+  ```
 
 ## Update mode
 
@@ -158,13 +175,15 @@ When a pull request already exists for the branch:
 
 1. Keep the existing title and opening line when they still describe the change. When they do not, rewrite them in
    plain language. Do not ask which version to keep.
-2. Redo steps 4 to 7 against the current diff, print the body, and update the pull request. Do not wait.
-3. Push new commits when there are any, then run `gh pr edit <number> --body-file <file>`.
+2. Redo steps 4 to 7 against the current diff. Do not print a reply or stop before updating the pull request.
+3. Push new commits when there are any, then run `gh pr edit <number> --title "<title>" --body-file <file>` (or
+   `glab mr update` on GitLab), and continue to step 9.
 4. End the body with `(updated by <agent name>)` in place of the "created by" line.
 
 ## Body template
 
-Leave out every section that does not apply. Do not write "N/A".
+Keep this exact section order and heading levels. Do not wrap the `merge-risk` output in a heading, blockquote, or
+table, and do not add extra top-level sections. Leave out every section that does not apply. Do not write "N/A".
 
 ```markdown
 <one sentence, in plain language, about what the change is>
@@ -244,9 +263,7 @@ Acme's webhook worker gets age-capped retries.
 - [ ] The merge-risk output is verbatim, or the reply says why it is missing.
 - [ ] Screenshots are in the body only when you captured and attached them yourself. No placeholders.
 - [ ] Every link was opened and every test step was run.
-- [ ] The description-only request stopped before the push. An open-or-update request did not wait for a second yes.
+- [ ] The description-only request stopped before pushing. An open-or-update request pushed and opened or updated the
+      pull request without stopping after `merge-risk` or asking for a second yes.
 - [ ] No commit, force-push, merge, or auto-merge happened without a request.
 - [ ] The body ends with the agent attribution line.
-
-Reply with the pull request URL, its state (draft or ready), and anything still open, such as a visible change
-that has no screenshots.
