@@ -12,6 +12,18 @@ macos-reload:
 	killall Dock
 	killall SystemUIServer
 
+# macos settings that need sudo: Remote Login, plus no-sleep on the mac mini (not part of `just up`)
+[group('MAC')]
+macos-sudo:
+	#!/usr/bin/env zsh
+	set -e
+	# enable Remote Login (sshd); needs Full Disk Access for the terminal
+	sudo systemsetup -setremotelogin on || echo 'warning: could not enable Remote Login (grant Full Disk Access or toggle it in System Settings -> General -> Sharing)'
+	# only on the always-on mac mini; laptops keep battery-safe defaults
+	if [[ "$(scutil --get LocalHostName)" == 'dan-mac-mini-m5-pro' ]]; then
+		just mac-nosleep
+	fi
+
 # mute Mac audio output
 [group('MAC')]
 mac-mute:
