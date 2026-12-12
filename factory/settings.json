@@ -30,7 +30,7 @@
 		}
 	],
 	"sessionDefaultSettings": {
-		"model": "gemini-4-hydrogen",
+		"model": "gemini-4-neon",
 		"reasoningEffort": "high",
 		"interactionMode": "auto",
 		"autonomyLevel": "medium",
