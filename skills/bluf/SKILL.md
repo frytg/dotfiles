@@ -3,7 +3,7 @@ name: bluf
 description: Generate decision-ready summaries in BLUF (Bottom Line Up Front) format. Use when the user asks for a summary, brief, status report, executive summary, recap, or "what does X say" where the reader needs the answer first and the supporting context second.
 metadata:
   category: writing
-updated: 2026-11-27
+updated: 2026-12-12
 ---
 
 # BLUF — Bottom Line Up Front
@@ -48,7 +48,7 @@ State the answer in the first sentence, then provide only the context the reader
 6. **Use the writer's voice when it's good.** When summarizing someone else's note, preserve their terms and framing — don't re-paraphrase into corporate mush.
 7. **Mark uncertainty.** "Appears to", "unclear", or list the interpretations — don't pick one and pretend.
 8. **One BLUF per output.** Depth comes from sections, not nested conclusions.
-9. **Bullets: format by context.** Under `## Status` / `## Risks` / etc., skip emoji — the section header carries the topic. When bullets stand alone (chat, IM, status-quickie with no sections), prefix each line with the topic and one matching emoji — pick by content, not decoration. Cap at seven bullets per output; switch to sections if more is needed. Skip emoji in formal reports regardless.
+9. **Bullets vs. numbered lists.** Under `## Decisions needed` (or any section presenting options for the reader to approve, deny, or comment on), use a numbered list. Under `## Status` / `## Risks` / etc., use plain bullets and skip emoji — the section header carries the topic. When bullets stand alone (chat, IM, status-quickie with no sections), prefix each line with the topic and one matching emoji — pick by content, not decoration. Cap at seven bullets per output; switch to sections if more is needed. Skip emoji in formal reports regardless.
 
 ## Length
 
@@ -81,8 +81,8 @@ Input: a 20-message thread about a Friday service migration with five services t
 
 ## Decisions needed
 
-- Today EOD: confirm the half-day delay, or override with VP-Eng sign-off.
-- Tomorrow 14:00: re-run the rollback dry run; cut over if it passes.
+1. Today EOD: confirm the half-day delay, or override with VP-Eng sign-off.
+2. Tomorrow 14:00: re-run the rollback dry run; cut over if it passes.
 
 ## Watchlist
 

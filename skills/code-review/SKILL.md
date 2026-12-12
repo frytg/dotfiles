@@ -16,7 +16,7 @@ metadata:
   category: engineering
   inspirations:
     - pullfrog/pullfrog review and incremental-review modes
-updated: 2026-11-22
+updated: 2026-12-12
 ---
 
 # Code review
@@ -220,7 +220,7 @@ Lead with the verdict and what needs action. Put findings before open questions,
 
 ### Open questions
 
-- `<path>:<line>`: <A falsifiable question you couldn't settle that the author should answer.>
+1. `<path>:<line>`: <A falsifiable question you couldn't settle that the author should answer.>
 
 ### Prior findings
 

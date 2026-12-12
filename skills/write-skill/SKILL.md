@@ -12,7 +12,7 @@ metadata:
   author: frytg
   created-by-agent: pi
   category: engineering
-updated: 2026-11-11
+updated: 2026-12-12
 ---
 
 # Write a skill
@@ -70,7 +70,7 @@ Follow the house shape, in this order:
 5. Output format in a fenced code block when structure matters (reports, briefs, comments).
 6. End with a short checklist or reply-format line, not a summary paragraph.
 
-Style: terse, imperative, one idea per sentence. Numbered lists for sequences, plain bullets for parallel facts. No scaffolding phrases, no praise. Target 50–400 lines; if it grows past that, split reference detail into a `references/` subfolder instead of bloating the body.
+Style: terse, imperative, one idea per sentence. Numbered lists for sequences and for options, proposals, or items the user will comment on, approve, deny, or pick from (one continuous numbering across sections); plain bullets for parallel facts. No scaffolding phrases, no praise. Target 50–400 lines; if it grows past that, split reference detail into a `references/` subfolder instead of bloating the body.
 
 ## Portability
 

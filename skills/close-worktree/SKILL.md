@@ -14,7 +14,7 @@ metadata:
   author: frytg
   created-by-agent: claude-code
   category: engineering
-updated: 2026-12-02
+updated: 2026-12-12
 ---
 
 # Close worktree
@@ -41,8 +41,8 @@ keep the branch and skip the pull request check.
 
 1. The input is a worktree path. Without one, use the current folder.
 2. The folder is a linked worktree when `git rev-parse --git-dir` differs from `git rev-parse --git-common-dir`. If the
-   folder is a main checkout, run `git worktree list` and ask which linked worktree to close. Never pick one yourself.
-   If there is none, stop: nothing here is removed.
+   folder is a main checkout, run `git worktree list`, present the linked worktrees as a numbered list, and ask which
+   one to close. Never pick one yourself. If there is none, stop: nothing here is removed.
 3. Note the worktree path (`git rev-parse --show-toplevel`), the branch (`git branch --show-current`, empty on a
    detached HEAD), and the main checkout (the parent folder of `git rev-parse --path-format=absolute
    --git-common-dir`).

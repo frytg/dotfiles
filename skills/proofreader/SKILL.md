@@ -1,11 +1,11 @@
 ---
 name: proofreader
-description: Proofread a file or pasted text and return a bullet list of suggestions covering spelling, style, grammar, and punctuation (including commas). Each line starts with the source line number followed by the suggested fix; the changed word(s) or phrase(s) are wrapped in **bold**. Skips capitalization flags — see my-voice. Never edits the source.
+description: Proofread a file or pasted text and return a numbered list of suggestions covering spelling, style, grammar, and punctuation (including commas). Each item starts with the source line number followed by the suggested fix; the changed word(s) or phrase(s) are wrapped in **bold**. Skips capitalization flags — see my-voice. Never edits the source.
 metadata:
   author: frytg
   created-by-agent: fx
   category: writing
-updated: 2026-11-27
+updated: 2026-12-12
 ---
 
 # Proofreader
@@ -23,8 +23,9 @@ inline text was ignored.
 
 ## Output format
 
-A bullet list. One bullet per suggestion. Use a category tag so Dan can
-filter:
+A numbered list (`1.`, `2.`, `3.`, ... — one continuous sequence across
+categories so Dan can approve, reject, or comment by number). One numbered
+item per suggestion. Use a category tag so Dan can filter:
 
 - `[spell]` — misspelled words.
   - `L<line>: replace **<wrong>** with **<right>**`
@@ -61,17 +62,17 @@ filter:
     (e.g. `its` vs `it's`, `recieve` vs `receive`, em-dash vs hyphen,
     missing closing quote).
 
-After the bullet list, a single line:
+After the numbered list, a single line:
 
 - `No issues found.` — when there is nothing to flag.
 
 ## Rules
 
 1. **Proofread, don't rewrite.** Flag suggestions; do not produce a fully
-   rewritten paragraph. Bullets stay short — one fix per bullet.
+   rewritten paragraph. Items stay short — one fix per numbered item.
 2. **Prioritize over-edits.** It is better to under-flag than to flood Dan
    with style nits. If unsure whether something is a real issue, drop it.
-   As a soft cap, try to stay under ~10 bullets per 100 lines; for a
+   As a soft cap, try to stay under ~10 items per 100 lines; for a
    short file (<30 lines) aim for fewer than 5.
 3. **Skip capitalization flags entirely.** Lowercase starts, lowercase "i",
    mid-sentence capitals — all ignored. This matches the my-voice style; do
@@ -127,15 +128,15 @@ After the bullet list, a single line:
 
 ## Before returning
 
-1. Re-scan every bullet — is this a real issue, or am I nitpicking? Drop
+1. Re-scan every item — is this a real issue, or am I nitpicking? Drop
    nitpicks.
 2. Confirm no false positives in code blocks, URLs, paths, or frontmatter.
 3. Confirm the capitalization rule held — no `Should capitalize "i" here`
-   bullets.
+   items.
 4. Confirm comma flags have a real reason; do not flag every comma.
 5. Confirm style flags actually improve the sentence — if the original is
    fine, drop the flag.
-6. Confirm each bullet's line number points at the real source line.
+6. Confirm each item's line number points at the real source line.
 
 ## Example
 
@@ -150,10 +151,10 @@ line 4: Just a small thing, that I wanted to flag.
 
 Report:
 
-- `L3: [spell] replace **teh** with **the**`
-- `L3: [spell] replace **soem** with **some**`
-- `L4: [style] prefer **A small thing** over **Just a small thing** (per my-voice)`
-- `L4: [comma] add comma after **thing** — closing a non-restrictive clause introduced by "that"`
+1. `L3: [spell] replace **teh** with **the**`
+2. `L3: [spell] replace **soem** with **some**`
+3. `L4: [comma] add comma after **thing** — closing a non-restrictive clause introduced by "that"`
+4. `L4: [style] prefer **A small thing** over **Just a small thing** (per my-voice)`
 
 (Original comma before "that" is also unnecessary — flag whichever is
-clearer; one bullet per real issue.)
+clearer; one numbered item per real issue.)

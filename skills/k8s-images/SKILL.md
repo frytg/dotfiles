@@ -6,7 +6,7 @@ metadata:
   author: frytg
   created-by-agent: pi
   category: engineering
-updated: 2026-11-27
+updated: 2026-12-12
 ---
 
 # K8s Images
@@ -163,31 +163,33 @@ Skip the `crane manifest` call when you have a long list of images — `crane ls
 
 ## 4. Report
 
-Produce a tight, scannable report. Group entries by category. Don't trigger edits yet — the per-image confirmation in step 5 owns that.
+Produce a tight, scannable report. Group entries by category. Number every proposed bump and floating tag in **one continuous numbered list** across **Out of date**, **Major version available**, and **Floating tags** (`1.`, `2.`, `3.`, ... — never restart at `1.` per section) so the user can approve, deny, inspect, or comment on entries by number. Don't trigger edits yet — step 5 owns confirmation.
 
 ### Out of date (hardcoded tag, newer upstream available)
 
-One bullet per image. Include the file path, container name, pinned tag, latest tag, and a one-line note (e.g. "patch only", "new minor in same 0.x series", "major available — see release notes").
+One numbered item per image. Include the file path, container name, pinned tag, latest tag, and a one-line note (e.g. "patch only", "new minor in same 0.x series", "major available — see release notes").
 
 ```text
-- clusters/cluster-a/apps/observability/deployment.yaml  [api-service]  v0.53.1 → v0.55.0  (new minor)
-- clusters/cluster-c/apps/indexer/deployment.yaml        [indexer]       0.4.5009 → 0.4.5100  (patch)
+1. clusters/cluster-a/apps/observability/deployment.yaml  [api-service]  v0.53.1 → v0.55.0  (new minor)
+2. clusters/cluster-c/apps/indexer/deployment.yaml        [indexer]       0.4.5009 → 0.4.5100  (patch)
 ```
 
 ### Major version available
 
-Call out anything where the latest tag has a different major than the pinned one, and link to the upstream release notes. **Do not silently bump these** — breaking changes need review.
+Continue the numbering from above. Call out anything where the latest tag has a different major than the pinned one, and link to the upstream release notes. **Do not silently bump these** — breaking changes need review.
 
 ```text
-- clusters/cluster-a/apps/api-service/deployment.yaml  [api-service]  v1.4.2 → v2.0.0  (major)
-  Release notes: https://github.com/<owner>/<api-service>/releases/tag/v2.0.0
+3. clusters/cluster-a/apps/api-service/deployment.yaml  [api-service]  v1.4.2 → v2.0.0  (major)
+   Release notes: https://github.com/<owner>/<api-service>/releases/tag/v2.0.0
 ```
 
 ### Floating tags (should be pinned)
 
+Continue the numbering from above.
+
 ```text
-- shared/services/collector/deployment.yaml    [collector]   tag: latest            (pin to a version)
-- clusters/cluster-b/apps/notify/cronjobs.yaml [notify-cron] tag: nixery.dev/shell/curl  (rolling — pin a digest or specific build)
+4. shared/services/collector/deployment.yaml    [collector]   tag: latest            (pin to a version)
+5. clusters/cluster-b/apps/notify/cronjobs.yaml [notify-cron] tag: nixery.dev/shell/curl  (rolling — pin a digest or specific build)
 ```
 
 ### Templated or digest-pinned (skipped)
@@ -217,25 +219,21 @@ Templated / digest-pinned: 15
 Registry errors: 0
 ```
 
-## 5. Confirm one at a time
+## 5. Confirm each bump
 
-For each out-of-date or major-available entry, present one bullet at a time and wait for a direct yes/no. **Never batch-confirm.** The prompt is a plain question that names the file, the line, the pinned tag, the proposed tag, and the bump type — the user should answer with the file path or image name to make the intent unambiguous:
+After printing the numbered report in step 4, wait for the user's explicit decision on each entry. The user can approve, deny, inspect, or comment by report number (for example `approve 1, 2; skip 3; show tags for 2`), or step through one entry at a time. **Never apply an unapproved bump or ask for a blanket "apply all" without listing every numbered item.**
+
+When prompting for an individual entry, reference its report number (`#1`, `#2`, ...) and name the file, the line, the pinned tag, the proposed tag, and the bump type:
 
 ```text
-Bump clusters/cluster-a/apps/observability/deployment.yaml  api-service: v0.53.1 → v0.55.0  (new minor, same 0.x)
-  [y/n] _
+#1 Bump clusters/cluster-a/apps/observability/deployment.yaml  api-service: v0.53.1 → v0.55.0  (new minor, same 0.x)
+1. Approve — apply this bump in step 6
+2. Deny — leave it untouched
+3. Inspect — show the full `crane ls` output for this repo before deciding
+4. Stop — apply what is approved so far, then exit
 ```
 
-On **yes**, queue the bump. On **no**, leave the file untouched and move on. On a major, require both `yes` and an acknowledgement that release notes were reviewed before queuing.
-
-Choices per image:
-
-- `y` — apply this bump in step 6
-- `n` — leave it untouched
-- `m` — show the full `crane ls` output for this repo so the user can inspect other tags before deciding
-- `q` — stop the run entirely (apply what's queued so far, then exit)
-
-Anything else is treated as `n`. Each image is its own prompt — when the same image appears in multiple files (e.g. one app pinned across several manifests), confirm each file separately; the user may want different versions per cluster.
+On approval, queue the bump. On denial (or any unclear answer), leave the file untouched. On a major, require both explicit approval of that item's number and an acknowledgement that release notes were reviewed before queuing. When the same image appears in multiple files (e.g. one app pinned across several manifests), each file gets its own number and decision; the user may want different versions per cluster.
 
 ## 6. Apply the confirmed bumps
 
@@ -289,7 +287,7 @@ Nothing was applied to any cluster. You decide when to deploy.
 ## Safety
 
 - **Never deploy.** Edits stay in the working tree. No `kubectl apply`, `argocd app sync`, Helm upgrade, NixOS rebuild, Terraform apply, or sops re-encrypt. The deploy gate is a hard rule, not a default.
-- **Confirm before editing.** One image at a time. Never apply a bump the user didn't explicitly approve.
+- **Confirm before editing.** Every numbered image/file needs explicit approval. Never apply a bump the user didn't explicitly approve.
 - **Never bump across a major without a separate `yes` and acknowledgement of release notes.** Majors are surfaced, never silently applied.
 - **Never propose `latest` as an upgrade target.** If the user is on a pinned tag and `latest` exists, mention that `latest` is ahead, but never recommend switching to it as a strategy — pinning is the goal.
 - **Refuse to edit non-unique lines.** If two `image:` lines in a file have the same value, ask the user to disambiguate before editing — silently picking one is a corruption risk.

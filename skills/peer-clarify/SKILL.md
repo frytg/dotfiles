@@ -7,7 +7,7 @@ metadata:
   created-by-agent: pi
   category: productivity
   inspiration: mattpocock/skills grilling
-updated: 2026-11-27
+updated: 2026-12-12
 ---
 
 # Peer clarify
@@ -35,13 +35,15 @@ In a short middle-ground opener (a few sentences, no banner), restate what you t
 
 Ask **one** decision per turn. Multiple simultaneous questions are slightly worse than useless — they force me to context-switch and bury the dependency order.
 
-Prefer this shape:
+Always present the options as a numbered list with your recommendation first so I can answer by number:
 
 ```markdown
 **Q:** [the decision, concrete]
 **Why it matters:** [what it unblocks or what fails if wrong]
-**Recommendation:** [your pick] — [one-line reason]
-**Alternatives:** [only if they carefully change the outcome]
+**Options:**
+
+1. **[Recommended]** [your pick] — [one-line reason]
+2. [meaningful alternative, only when it genuinely changes the outcome]
 ```
 
 Wait for my answer before the next question. If I answer more than you asked, absorb it and advance.
@@ -142,7 +144,9 @@ Topic: add retries to a webhook worker.
 **Q1**
 **Q:** Cap retries by count or by wall-clock age of the event?
 **Why it matters:** Count-cap is simple; age-cap bounds lag when the downstream is slow for hours.
-**Recommendation:** Age-cap at 24h with exponential backoff, max 10 attempts inside that window — protects the queue from retry storms without failing late events early.
-**Alternatives:** Pure count (10) if you never care about event age.
+**Options:**
+
+1. **[Recommended]** Age-cap at 24h with exponential backoff, max 10 attempts inside that window — protects the queue from retry storms without failing late events early.
+2. Pure count (10) — simpler if you never care about event age.
 
 …one answer, next question, and so on, until the shared understanding fits in a short block and I say go.

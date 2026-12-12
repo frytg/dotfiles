@@ -15,7 +15,7 @@ metadata:
   author: frytg
   created-by-agent: claude
   category: engineering
-updated: 2026-11-27
+updated: 2026-12-12
 ---
 
 # Repo standard
@@ -245,7 +245,9 @@ Read-only. Do not edit, install, or run a recipe that writes.
    `Bun.` and `Deno.` globals, and `.skip(` or retry options in tests.
 5. **Walk the baseline in order.** Mark every item pass, finding, or not applicable. Quote the file and line for each
    finding. Do not report an item you did not check.
-6. **Write the report** in the format below. Then stop. Offer to fix the findings in the suggested order; do not start.
+6. **Write the report** in the format below. Use **one continuous numbered list** across `Must` and `Should`
+   (`1.`, `2.`, ... — continue the numbering into `Should` instead of restarting at `1.`) so the user can approve,
+   deny, or comment on any finding by number. Then stop. Offer to fix the findings in the suggested order; do not start.
 
 ```markdown
 # Repo standard audit: <repo>
@@ -259,7 +261,7 @@ Branch `<branch>` at `<short sha>`, host <host>, <personal | organization>, <pub
 
 ## Should
 
-1. **<baseline item>:** <what is there>. Fix: <one line>.
+2. **<baseline item>:** <what is there>. Fix: <one line>.
 
 ## Info
 
@@ -271,7 +273,7 @@ Branch `<branch>` at `<short sha>`, host <host>, <personal | organization>, <pub
 
 ## Suggested order
 
-1. <fix that unblocks the others, usually package manager, then recipes, then hooks, then CI>
+- <#n> → <#m>: <why this order unblocks the rest, usually package manager, then recipes, then hooks, then CI>
 ```
 
 Leave out an empty section. If nothing is found, say so in one sentence and list what was checked.

@@ -6,7 +6,7 @@ metadata:
   author: frytg
   created-by-agent: pi
   category: productivity
-updated: 2026-11-21
+updated: 2026-12-12
 ---
 
 # Self-improvement check
@@ -79,17 +79,17 @@ Make at most one suggestion per target file or skill. If several observations po
 
 See the format below. Cluster order follows the priority list above; within a cluster, the strongest suggestion comes first. Each suggestion names the file or skill it would change, the lesson behind it, a one-sentence "what would change," and the evidence that triggered it. The lesson is the general rule the evidence points to, not a restatement of the incident.
 
-End with one question: which cluster the user wants to act on, or whether to discard the suggestions. Do not propose edits; do not call any tool that mutates state; do not write the suggestions to a file.
+End with one question: which numbered items the user wants to act on, comment on, or discard. Do not propose edits; do not call any tool that mutates state; do not write the suggestions to a file.
 
 ## Output
 
 ```markdown
 **Setup review — N candidates.**
 
-- `[cluster]` Lesson — concrete proposal naming the target — _evidence: <quote, message number, or doc reference>_.
-- `[cluster]` Lesson — ...
+1. `[cluster]` Lesson — concrete proposal naming the target — _evidence: <quote, message number, or doc reference>_.
+2. `[cluster]` Lesson — ...
 
-**No files written. Nothing was changed.** Which cluster would you like to act on (or discard)?
+**No files written. Nothing was changed.** Which items (by number) would you like to act on, comment on, or discard?
 ```
 
 When nothing clears the threshold, the whole output is:
@@ -99,7 +99,7 @@ When nothing clears the threshold, the whole output is:
 ```
 
 - One BLUF line with the count. No preamble.
-- One bullet per suggestion, cluster tag first, then the lesson, then the proposal, evidence italicized at the end.
+- One numbered item per suggestion, cluster tag first, then the lesson, then the proposal, evidence italicized at the end.
 - Strongest suggestion first inside each cluster.
 - Close with the read-only reminder and the single open question.
 
@@ -110,12 +110,12 @@ Suppose the user runs the skill after a session where they corrected "use BLUF" 
 ```markdown
 **Setup review — 4 candidates.**
 
-- `[context file]` Summaries here lead with the answer — add a `CONTEXT.md` at the repo root with the BLUF rule and the project's tone defaults — _evidence: correction restated in turns 4, 11, 17_.
-- `[update skill]` A status and a next step do not identify the work — add a required title field to the table in `~/.dotfiles/skills/status-report/SKILL.md` — _evidence: "which PR is this row?" in turn 6_.
-- `[new skill]` The find → read → summarize → file flow is a repeatable procedure — create `~/.dotfiles/skills/find-summarize/SKILL.md` wrapping it — _evidence: same workflow re-ran in turns 9 and 14_.
-- `[habit]` "Be brief" came up four times in this session — consider whether a session-start prompt would carry it.
+1. `[context file]` Summaries here lead with the answer — add a `CONTEXT.md` at the repo root with the BLUF rule and the project's tone defaults — _evidence: correction restated in turns 4, 11, 17_.
+2. `[update skill]` A status and a next step do not identify the work — add a required title field to the table in `~/.dotfiles/skills/status-report/SKILL.md` — _evidence: "which PR is this row?" in turn 6_.
+3. `[new skill]` The find → read → summarize → file flow is a repeatable procedure — create `~/.dotfiles/skills/find-summarize/SKILL.md` wrapping it — _evidence: same workflow re-ran in turns 9 and 14_.
+4. `[habit]` "Be brief" came up four times in this session — consider whether a session-start prompt would carry it.
 
-**No files written. Nothing was changed.** Which cluster would you like to act on (or discard)?
+**No files written. Nothing was changed.** Which items (by number) would you like to act on, comment on, or discard?
 ```
 
 ## Pitfalls

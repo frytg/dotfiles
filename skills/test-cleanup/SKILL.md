@@ -15,7 +15,7 @@ metadata:
   category: engineering
   inspirations:
     - caldoai/skills prune-tests
-updated: 2026-11-21
+updated: 2026-12-12
 ---
 
 # Test cleanup
@@ -115,7 +115,7 @@ Do not commit. Leave the changes in the working tree for review.
 
 **Kept as uncertain**
 
-- `path/to/file.test.ts` "test name" — what is unclear about the intended behavior.
+1. `path/to/file.test.ts` "test name" — what is unclear about the intended behavior.
 
 **Coverage gaps noticed**
 

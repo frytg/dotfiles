@@ -6,7 +6,7 @@ metadata:
   author: frytg
   created-by-agent: pi
   category: engineering
-updated: 2026-12-01
+updated: 2026-12-12
 ---
 
 # Check Dependencies
@@ -293,7 +293,7 @@ If the repo contains Kubernetes workload manifests (files with `kind: Deployment
 rg -l --type yaml -e '^kind: (Deployment|StatefulSet|DaemonSet|Job|CronJob|Pod)\b' .
 ```
 
-**If the `k8s-images` skill is available, delegate to it** — it owns the full flow: extracting images (multi-doc safe, `yq`), classifying floating/templated/digest-pinned tags, `crane ls` lookups bounded by the pinned major, the one-at-a-time confirmation, and the YAML edits. Never duplicate that logic inline.
+**If the `k8s-images` skill is available, delegate to it** — it owns the full flow: extracting images (multi-doc safe, `yq`), classifying floating/templated/digest-pinned tags, `crane ls` lookups bounded by the pinned major, the per-image confirmation, and the YAML edits. Never duplicate that logic inline.
 
 Without the skill, do the read-only minimum yourself:
 
@@ -336,13 +336,15 @@ Then compare the report with the recipe bodies:
 
 Produce a tight summary, not a raw dump. Open with the cooldown in effect and where it came from (for example `3 days, bunfig.toml`), and the checks found in step 6 (for example `checks: just pre-push`).
 
-- **Patch & minor** — one bullet per package, no commentary.
-- **Toolchain** — updates to tools that a check recipe calls, with the recipe that calls them.
-- **Major & breaking** — one bullet per package with: current → next, a one-line breaking-change summary, and a link to the release notes. Includes container images whose upstream major differs from the pinned one.
-- **Runtimes** — one entry per runtime group: current → target, every file and line that pins it, the deploy target that limits the choice, deprecation dates with their source, and prerequisites. List managed engines and cluster versions here too, one entry each. List each version here only, not under **Major & breaking** as well.
-- **Container images** — out-of-date pinned tags (file and line, container or build stage, current → latest), plus separate buckets for floating tags that should be pinned and registry errors. Already-latest images get one line, not a list.
-- **In cooldown** — one bullet per newer release that is still too young: name, version, and the date it becomes eligible.
-- **Action items** — anything needing user decision: deprecated runtimes with their dates (earliest first), runtime mismatches, unresolved pins, peer-dep conflict, deprecated transitive, security advisory, rolling tags to pin.
+Always present every proposed update and action item as **one continuous numbered list** across sections (`1.`, `2.`, `3.`, ... — never restart at `1.` in a later section) so the user can easily comment on, approve, or deny items by number (for example "approve 1-3, skip 4, explain 6"). Keep non-actionable context (**In cooldown**, registry errors, already-latest summary) as plain bullets or a single line.
+
+- **Patch & minor** — one numbered item per package, no commentary.
+- **Toolchain** — one numbered item per update to a tool that a check recipe calls, with the recipe that calls it.
+- **Major & breaking** — one numbered item per package with: current → next, a one-line breaking-change summary, and a link to the release notes. Includes container images whose upstream major differs from the pinned one.
+- **Runtimes** — one numbered item per runtime group: current → target, every file and line that pins it, the deploy target that limits the choice, deprecation dates with their source, and prerequisites. List managed engines and cluster versions here too, one numbered item each. List each version here only, not under **Major & breaking** as well.
+- **Container images** — one numbered item per out-of-date pinned tag (file and line, container or build stage, current → latest) and per floating tag that should be pinned. List registry errors as plain bullets; already-latest images get one line, not a list.
+- **Action items** — one numbered item per decision needed: deprecated runtimes with their dates (earliest first), runtime mismatches, unresolved pins, peer-dep conflict, deprecated transitive, security advisory, rolling tags to pin.
+- **In cooldown** — plain bullets (not yet eligible): name, version, and the date it becomes eligible.
 
 Keep the report scannable. Don't paste the full `outdated` output.
 

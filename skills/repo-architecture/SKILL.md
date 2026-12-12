@@ -7,7 +7,7 @@ metadata:
   created-by-agent: pi
   category: engineering
   inspiration: mattpocock/skills improve-codebase-architecture
-updated: 2026-10-23
+updated: 2026-12-12
 ---
 
 # Improve codebase architecture
@@ -95,7 +95,7 @@ Rules:
 - **Do not propose detailed interfaces yet.** Report is the map; design comes after I pick.
 - Prefer lists over tables in the report body except for compact metadata. See house writing rules.
 
-After the file is written, ask: **Which of these would you like to explore?**
+In chat, print the report path, a **numbered list** of the candidates matching the report numbers (`1.`, `2.`, ... with title, strength, and one-line problem/win), and the top recommendation. Then ask: **Which of these would you like to explore (by number)?**
 
 ### 3. Peer-clarify the pick
 

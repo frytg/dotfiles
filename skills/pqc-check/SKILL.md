@@ -12,7 +12,7 @@ metadata:
   author: frytg
   created-by-agent: droid
   category: engineering
-updated: 2026-12-05
+updated: 2026-12-12
 ---
 
 # Post-quantum readiness check
@@ -107,7 +107,7 @@ For SOPS repositories, replace every legacy recipient in `.sops.yaml` with `age1
 
 - Pin `post_quantum_key_exchange = "ENABLED"` immediately; TLS 1.3 PQC negotiation does not affect TLS 1.0–1.2 clients.
 - Never raise `min_tls_version` or switch `COMPATIBLE` to `MODERN`/`RESTRICTED` blindly without telemetry.
-- Offer concrete options:
+- Offer concrete options as a numbered list:
   1. Attach a pass-through logging/allow WAF policy to the legacy backend first to measure `t10`/`t11` volume.
   2. Split legacy hosts onto a dedicated LB frontend/IP with their own legacy SSL policy so modern domains can move to `MODERN` / `TLS_1_2+`.
   3. Use `CUSTOM` SSL policy only as an interim step to drop the weakest ciphers (such as `3DES`) while keeping `TLS_1_0`.
