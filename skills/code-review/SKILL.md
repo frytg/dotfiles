@@ -198,6 +198,7 @@ Don't edit code. The only write outside the state dir is the script's one-time `
 Lead with the verdict and what needs action. Put findings before open questions, prior findings, and merge risk so the reader sees defects first without scrolling past metadata.
 
 - Order findings by severity (`blocker` first, then `fix`, then `minor`), then by path.
+- Keep one continuous numbering from `### Findings` into `### Open questions` (never restart at `1.`) so every item in the reply has a unique number.
 - Keep each sub-bullet to 1-2 short sentences: **What breaks** (defect and impact), **Trigger** (concrete input, state, or call path), and **Fix** (direction, not a patch).
 - Omit `Skimmed` when nothing was skimmed. Omit any section that has no content.
 - Put a one-line **Merge risk** summary (`Low`, `Medium`, or `High`) in the header bullets, and place the full `merge-risk` output verbatim at the bottom under `### Merge risk`.
@@ -220,7 +221,7 @@ Lead with the verdict and what needs action. Put findings before open questions,
 
 ### Open questions
 
-1. `<path>:<line>`: <A falsifiable question you couldn't settle that the author should answer.>
+2. `<path>:<line>`: <A falsifiable question you couldn't settle that the author should answer.>
 
 ### Prior findings
 

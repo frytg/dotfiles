@@ -223,14 +223,14 @@ Registry errors: 0
 
 After printing the numbered report in step 4, wait for the user's explicit decision on each entry. The user can approve, deny, inspect, or comment by report number (for example `approve 1, 2; skip 3; show tags for 2`), or step through one entry at a time. **Never apply an unapproved bump or ask for a blanket "apply all" without listing every numbered item.**
 
-When prompting for an individual entry, reference its report number (`#1`, `#2`, ...) and name the file, the line, the pinned tag, the proposed tag, and the bump type:
+When prompting for an individual entry, reference its report number (`#1`, `#2`, ...) and name the file, the line, the pinned tag, the proposed tag, and the bump type. Keep the action choices as explicit words rather than numbers so they never collide with report item numbers:
 
 ```text
 #1 Bump clusters/cluster-a/apps/observability/deployment.yaml  api-service: v0.53.1 → v0.55.0  (new minor, same 0.x)
-1. Approve — apply this bump in step 6
-2. Deny — leave it untouched
-3. Inspect — show the full `crane ls` output for this repo before deciding
-4. Stop — apply what is approved so far, then exit
+- `approve` — apply this bump in step 6
+- `deny` — leave it untouched
+- `inspect` — show the full `crane ls` output for this repo before deciding
+- `stop` — apply what is approved so far, then exit
 ```
 
 On approval, queue the bump. On denial (or any unclear answer), leave the file untouched. On a major, require both explicit approval of that item's number and an acknowledgement that release notes were reviewed before queuing. When the same image appears in multiple files (e.g. one app pinned across several manifests), each file gets its own number and decision; the user may want different versions per cluster.
