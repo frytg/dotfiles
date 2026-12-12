@@ -47,9 +47,9 @@ body, and do not print intermediate step reports. Only step 7 writes the user-fa
    left out on purpose do not fail its clean-tree check, but any other uncommitted change does. Never add them to get a
    clean tree. Never push to the base branch, force-push, use `--no-verify`, merge, or enable auto-merge.
 
-6. **Notify** the user once with the `sidetone-notify` skill, whether the pull request opened or updated, or a step
-   stopped the run. Send the pull request number, title, and URL, or the step that stopped and the reason. A skipped or
-   failed push never changes the result, so go on to step 7.
+6. **Notify** the user once with an alert from the `sidetone-notify` skill, so it sounds and taps the Watch, whether
+   the pull request opened or updated, or a step stopped the run. Send the pull request number, title, and URL, or the
+   step that stopped and the reason. A skipped or failed push never changes the result, so go on to step 7.
 
 7. **Report** using only the matching template below. Omit optional lines marked `(omit if none)`. Do not print the
    full pull request body in the reply, except on hosts with no pull request CLI. Don't undo finished steps.
@@ -67,7 +67,7 @@ body, and do not print intermediate step reports. Only step 7 writes the user-fa
    - Uncommitted: <paths and reason> (omit if none)
    - Local base note: <unpushed commits also on local <base>> (omit if none)
    - Open: <anything still open, such as missing screenshots or stayed on existing branch> (omit if none)
-   - Sidetone: <Sidetone push sent (<id>) | Sidetone push skipped: <reason>>
+   - Sidetone: <Sidetone alert sent (<id>) | Sidetone push skipped: <reason>>
    ```
 
    On a host with no pull request CLI (such as Tangled), replace the top line with
@@ -81,5 +81,5 @@ body, and do not print intermediate step reports. Only step 7 writes the user-fa
 
    - Done: <branch, commits as `<short hash>` <subject>, or "none">
    - Next: <exact command or action to run next>
-   - Sidetone: <Sidetone push sent (<id>) | Sidetone push skipped: <reason>>
+   - Sidetone: <Sidetone alert sent (<id>) | Sidetone push skipped: <reason>>
    ```
