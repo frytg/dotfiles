@@ -1,7 +1,7 @@
 # setup macos defaults
 [group('MAC')]
 macos:
-	zsh ./bin/macos.sh
+	zsh ./scripts/macos.sh
 	just macos-reload
 
 # reload macos defaults

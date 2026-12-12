@@ -64,7 +64,7 @@ It does **not** claim live TCP/HTTP connections.
 
 ## Setup
 
-Pi auto-discovers `extensions/*/index.ts` under `~/.pi/agent/`. [`bin/link.sh`](../../../../bin/link.sh) symlinks `.pi/` to `~/.pi`, so pi loads:
+Pi auto-discovers `extensions/*/index.ts` under `~/.pi/agent/`. [`scripts/link.sh`](../../../../scripts/link.sh) symlinks `.pi/` to `~/.pi`, so pi loads:
 
 ```text
 .pi/agent/extensions/optimized-footer/index.ts

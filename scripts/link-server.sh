@@ -10,7 +10,7 @@ set -x
 # automatically when invoked via `just link-server`).
 #
 # uses ${PWD} (parameter expansion) and `ln -sfn` (GNU) so this works on
-# Linux. the macOS bin/link.sh uses `$(PWD)` and `ln -sfh` (zsh-only) but
+# Linux. the macOS scripts/link.sh uses `$(PWD)` and `ln -sfh` (zsh-only) but
 # those don't work on NixOS where zsh has no `PWD` builtin and GNU ln has
 # no `-h` flag.
 

@@ -1,7 +1,7 @@
 # setup symlinks
 [group('SYSTEM')]
 link:
-	zsh ./bin/link.sh
+	zsh ./scripts/link.sh
 
 # remove legacy Claude Code MCP entries (see docs/MCP.md)
 [group('SYSTEM')]

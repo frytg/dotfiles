@@ -14,10 +14,10 @@ file. Cursor and Droid each have their own MCP config because their formats diff
   - Plugin settings and installed files are managed by Claude Code, not this repo.
 - **Cursor**
   - Reads: `~/.cursor/mcp.json`
-  - Source: [`.cursor/mcp.json`](../.cursor/mcp.json), linked by `bin/link.sh` and edited by hand.
+  - Source: [`.cursor/mcp.json`](../.cursor/mcp.json), linked by `scripts/link.sh` and edited by hand.
 - **Droid**
   - Reads: `~/.factory/mcp.json`
-  - Source: [`factory/mcp.json`](../factory/mcp.json), linked by `bin/link.sh`. It uses Droid's native schema, with `enabledTools` in place of Pi's `directTools`.
+  - Source: [`factory/mcp.json`](../factory/mcp.json), linked by `scripts/link.sh`. It uses Droid's native schema, with `enabledTools` in place of Pi's `directTools`.
 
 ## Changing a server
 

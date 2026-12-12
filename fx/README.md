@@ -3,7 +3,7 @@
 Shared [fx](https://fx.sh/docs) preferences and agent profiles. Only some files in `~/.fx/` can be symlinks, so the
 setup has two parts:
 
-- `just link` ([`bin/link.sh`](../bin/link.sh)) symlinks [`agents/`](./agents) and
+- `just link` ([`scripts/link.sh`](../scripts/link.sh)) symlinks [`agents/`](./agents) and
   [`.agents/AGENTS.md`](../.agents/AGENTS.md) into `~/.fx/`.
 - `just fx-config` ([`just/fx.just`](../just/fx.just)) applies shared preferences with `fx config set`. Other settings
   stay in place. A rerun resets any of these preferences that you changed locally.

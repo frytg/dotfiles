@@ -103,4 +103,4 @@ install-gcloud:
 [group('INSTALL')]
 install-omlx:
 	#!/usr/bin/env zsh
-	exec bin/install-omlx.sh
+	exec scripts/install-omlx.sh

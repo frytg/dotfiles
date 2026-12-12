@@ -12,7 +12,7 @@ Each AI harness reads its available skills from the following sources:
 
 ## Full discovery paths per harness
 
-The list above only shows what `bin/link.sh` wires on this host. Each harness also reads from additional roots per its docs.
+The list above only shows what `scripts/link.sh` wires on this host. Each harness also reads from additional roots per its docs.
 
 - **pi** ([docs/skills.md](https://github.com/earendil-works/pi-coding-agent/blob/main/docs/skills.md))
   - global: `~/.pi/agent/skills/`, `~/.agents/skills/`
@@ -36,7 +36,7 @@ The list above only shows what `bin/link.sh` wires on this host. Each harness al
     - `~/.config/opencode/skills/`, `~/.codex/skills/`, `~/.claude/skills/`, `~/.agents/skills/`, `~/.claw/skills/`
   - note: additional workspace directories don't contribute skills
 
-For more information on how these skills are managed and linked across the environment, please see [`link.sh`](../bin/link.sh).
+For more information on how these skills are managed and linked across the environment, please see [`link.sh`](../scripts/link.sh).
 
 ## Install as an Agent Plugin (Perplexity Computer, etc.)
 

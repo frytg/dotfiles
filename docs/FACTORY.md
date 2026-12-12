@@ -53,7 +53,7 @@ harness configs, and your skills.
 - [herdr](../herdr-app/) runs the spaces. `herdr-app do space.new` opens one the same way herdr's own New worktree
   does, and `hc` reads and waits on its terminals.
 
-All three harnesses find the skills through the `~/.claude/skills` and `~/.agents/skills` links from `bin/link.sh`.
+All three harnesses find the skills through the `~/.claude/skills` and `~/.agents/skills` links from `scripts/link.sh`.
 
 ## Where things live
 

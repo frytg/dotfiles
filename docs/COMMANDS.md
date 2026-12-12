@@ -1,6 +1,6 @@
 # Commands
 
-Short slash-command prompts shared by Claude Code, Cursor (IDE and CLI), and Droid. `just link` ([`bin/link.sh`](../bin/link.sh)) symlinks [`commands/`](../commands/) into each harness, so every `<name>.md` there runs as `/<name>`. Keep only command files in that folder, because each harness turns every `.md` file in it into a command.
+Short slash-command prompts shared by Claude Code, Cursor (IDE and CLI), and Droid. `just link` ([`scripts/link.sh`](../scripts/link.sh)) symlinks [`commands/`](../commands/) into each harness, so every `<name>.md` there runs as `/<name>`. Keep only command files in that folder, because each harness turns every `.md` file in it into a command.
 
 Use a command for a short prompt that you start by hand. Use a [skill](../skills/README.md) when the agent should pick the task up on its own, or when the task needs reference material or more than one file.
 

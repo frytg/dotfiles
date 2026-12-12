@@ -1,6 +1,6 @@
 # `.pi/`
 
-Personal configuration and local extensions for [pi](https://www.npmjs.com/package/@earendil-works/pi-coding-agent). [`bin/link.sh`](../bin/link.sh) (run via `just link` or `just install`) symlinks `.pi/` itself to `~/.pi`, so pi reads [`agent/`](./agent) from `~/.pi/agent/`. Edit files here, not through `~/.pi/`, and run `/reload` inside pi after changes.
+Personal configuration and local extensions for [pi](https://www.npmjs.com/package/@earendil-works/pi-coding-agent). [`scripts/link.sh`](../scripts/link.sh) (run via `just link` or `just install`) symlinks `.pi/` itself to `~/.pi`, so pi reads [`agent/`](./agent) from `~/.pi/agent/`. Edit files here, not through `~/.pi/`, and run `/reload` inside pi after changes.
 
 ## Setup and updates
 
@@ -22,4 +22,4 @@ The local [`load-env`](./agent/extensions/load-env/index.ts) extension reads `~/
 - [`optimized-footer`](./agent/extensions/optimized-footer/README.md) — replaces the default footer with git forge, MCP readiness, token/cost totals, and context bar; toggle with `/opt-footer`.
 - [`agent/mcp.json`](./agent/mcp.json) — symlink to [`.agents/mcp.json`](../.agents/mcp.json). See [`docs/MCP.md`](../docs/MCP.md) before editing MCP servers.
 - [`agent/AGENTS.md`](./agent/AGENTS.md) — symlink to [`.agents/AGENTS.md`](../.agents/AGENTS.md). If broken, restore with `ln -sf ../../.agents/AGENTS.md .pi/agent/AGENTS.md`.
-- Skills load from `~/.agents/skills`, which `bin/link.sh` symlinks to [`skills/`](../skills).
+- Skills load from `~/.agents/skills`, which `scripts/link.sh` symlinks to [`skills/`](../skills).

@@ -25,11 +25,11 @@ The primary repository lives on [tangled.org](https://tangled.org/frytg.digital/
 
 Run `just` or `just --list` for all recipes under [`justfile`](./justfile) and [`just/`](./just).
 
-- `just link` — symlink configs and copy Herdr mods via [`bin/link.sh`](./bin/link.sh)
+- `just link` — symlink configs and copy Herdr mods via [`scripts/link.sh`](./scripts/link.sh)
 - `just brew` — install Homebrew formulas and casks from [`Brewfile`](./Brewfile)
 - `just brew-uninstall` — uninstall formulas and taps that were dropped from the `Brewfile`
 - `just node` — install and pin ambient Node (`26` in [`mise/config.toml`](./mise/config.toml)) via [mise](https://mise.jdx.dev/lang/node.html); removes any leftover `~/.nub/node-shim`
-- `just install-omlx` — install or upgrade the latest macOS oMLX app via [`bin/install-omlx.sh`](./bin/install-omlx.sh)
+- `just install-omlx` — install or upgrade the latest macOS oMLX app via [`scripts/install-omlx.sh`](./scripts/install-omlx.sh)
 - `just uzu-install` — build [uzu](https://github.com/trymirai/uzu) from source (see [`docs/UZU.md`](./docs/UZU.md))
 - `just firecrawl-install` — install [firecrawl-local](https://docs.firecrawl.dev/quickstarts/firecrawl-local) into `../_cli` and link it into `~/.local/bin` (see [`docs/FIRECRAWL.md`](./docs/FIRECRAWL.md))
 - `just install-beszel-agent <hub_url> <key> <token>` — opt-in Beszel monitoring agent (see [`docs/BESZEL.md`](./docs/BESZEL.md))

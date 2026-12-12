@@ -23,7 +23,7 @@ A custom model entry in `~/.factory/settings.json` is a JSON object in the
 `customModels` array. Each entry defines something Droid can call: identity,
 endpoint, credentials, and capacity limits. The settings file is tracked in
 the dotfiles repo under `factory/settings.json` and linked into `~/.factory/`
-by `bin/link.sh`.
+by `scripts/link.sh`.
 
 Editing this file changes which models appear in the `/model` selector. A
 bad entry does not crash Droid — it surfaces on first use when the user
@@ -138,7 +138,7 @@ Example:
 ```
 
 Edit only `factory/settings.json` in the repo. The file is linked into
-`~/.factory/settings.json` by `bin/link.sh`. Never edit the target file
+`~/.factory/settings.json` by `scripts/link.sh`. Never edit the target file
 directly.
 
 ### 4. Validate the entry

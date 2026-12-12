@@ -1,6 +1,6 @@
 # SSH
 
-For service-account SSH keys loaded from 1Password into `ssh-agent`, see [`docs/1PASSWORD_SSH.md`](./1PASSWORD_SSH.md). [`bin/link.sh`](../bin/link.sh) symlinks [`.ssh-authorized_keys`](../.ssh-authorized_keys) to `~/.ssh/authorized_keys` with mode `600`.
+For service-account SSH keys loaded from 1Password into `ssh-agent`, see [`docs/1PASSWORD_SSH.md`](./1PASSWORD_SSH.md). [`scripts/link.sh`](../scripts/link.sh) symlinks [`.ssh-authorized_keys`](../.ssh-authorized_keys) to `~/.ssh/authorized_keys` with mode `600`.
 
 ## YubiKey PIV
 

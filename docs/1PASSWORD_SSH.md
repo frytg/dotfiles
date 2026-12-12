@@ -59,4 +59,4 @@ gcloud registers the key on first connect. The recipe skips a `google_compute_en
 
 ## Desktop agent config
 
-`1password/ssh/agent.toml` is still the 1Password app's agent config. `bin/link.sh` symlinks it to `~/.config/1Password/ssh/agent.toml`. It offers the **Agentic** vault, then **Personal**. That file configures the app socket. It does not load the service-account key, and `ssh` does not consult it.
+`1password/ssh/agent.toml` is still the 1Password app's agent config. `scripts/link.sh` symlinks it to `~/.config/1Password/ssh/agent.toml`. It offers the **Agentic** vault, then **Personal**. That file configures the app socket. It does not load the service-account key, and `ssh` does not consult it.

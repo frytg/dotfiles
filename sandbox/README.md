@@ -26,5 +26,5 @@ Override defaults via environment variables:
 
 ## Related
 
-- [`bin/link-server.sh`](../bin/link-server.sh) — Linux/server-only symlinks (`justfile`, `skills`, `.pi`) run by `just link-server`. Do not run [`bin/link.sh`](../bin/link.sh) in sandboxes; it targets macOS paths and `ln -sfh`.
+- [`scripts/link-server.sh`](../scripts/link-server.sh) — Linux/server-only symlinks (`justfile`, `skills`, `.pi`) run by `just link-server`. Do not run [`scripts/link.sh`](../scripts/link.sh) in sandboxes; it targets macOS paths and `ln -sfh`.
 - Host-side sandbox helper aliases belong in the host [`.zshrc`](../.zshrc), not inside `sandbox/`.
