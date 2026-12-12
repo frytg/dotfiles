@@ -1,10 +1,33 @@
 # DESIGN.md
 
-How my interfaces should look. Use this when building UI for me — site, dashboard, tools, and native iOS.
+How my interfaces should look. Use this when building UI for me — site, dashboard, tools, social posts, and native iOS.
 
-The palette and the feel are shared. Geometry is not. Web and dashboards stay flush on the green canvas. iOS follows Apple’s Human Interface Guidelines: system chrome, grouped lists, continuous corners, 44pt targets. Do not flatten an iPhone screen into a site.
+The palette and the feel are shared. Geometry is not. Web and dashboards stay flush on the green canvas. Social posts are square-framed images. iOS follows Apple’s Human Interface Guidelines: system chrome, grouped lists, continuous corners, 44pt targets. Do not flatten an iPhone screen into a site.
 
 Canonical implementations: [frytg.digital](https://github.com/frytg/frytg), [dashy](https://github.com/frytg/dashy). Editor and terminal themes in this repo share the same palette (Zed / Ghostty / herdr “Dark Greeny”).
+
+Design source: the Figma file “FRYTG Posts”, page “Design Language 2027”. The board `design system · combined` and the frame `frytg.digital · homepage · decided` are current. Everything under “history.” on that page is superseded.
+
+## Direction (December 2026)
+
+The base moved in December 2026. What changed against the earlier version of this file:
+
+- The page ground is now `deep-greeny`, one step darker than `dark-greeny`. Never pure black.
+- Yellow and orange are accents in small amounts: a word, a link, a label, a thin line. No yellow fills and no large yellow type on web, dashboards, or posts.
+- Buttons on the site become underlined text links.
+- A serif (Instrument Serif) is allowed for one job: what is said out loud, such as a pull quote or a post title on a photo.
+- Letter spacing never goes below −3%.
+- Social posts are part of the system and have their own section.
+- iOS is unchanged for now. Its section still describes yellow fills and has not been reviewed against this direction.
+
+Principles that hold across everything:
+
+- Say one thing. One real thing and one line about it. A second idea is a second screen, slide, or section.
+- Personal, not corporate. It should read like I wrote it. A builder’s notebook, not a product page.
+- Quiet by default. Loud type is a tool for a cover or an announcement, not the house voice.
+- Real things only. Real photos, screenshots, numbers, and code. Never invent data to fill a layout.
+- Inspiration is not replication. Take the feeling of a reference, never its stats, layouts, or brand marks.
+- Rethink before you reskin. A new direction gets a new layout, not new colours on an old one.
 
 ## How it should feel
 
@@ -21,65 +44,113 @@ Apply that craft on _my_ palette. Web stays flush. iOS uses Apple’s geometry �
 
 ## The look
 
-Dark forest-green canvas. Off-off-white type. One electric yellow for every interactive moment. Greeny text sits on yellow fills. Everything else stays quiet.
+Deep forest-green canvas. Off-white headings, fake-gray body. Surfaces step up in green. Yellow and orange appear rarely and small. Everything else stays quiet.
 
-Web: flat and flush — no shadows, no pills, no decorative cards. Yellow means hover, active, selection, and focus.
+Web: flat and flush — no shadows, no pills, no decorative cards, no filled buttons. State is carried by yellow text and underlines.
 
-iOS: the same colours on system chrome. No hover. Yellow means tint, selected, pressed, and the live control. See [iOS](#ios).
+iOS: the same colours on system chrome. No hover. See [iOS](#ios).
 
 ## Colors (use these names)
 
-| Name              | Hex       | Role                                             |
-| ----------------- | --------- | ------------------------------------------------ |
-| `dark-greeny`     | `#181D16` | Deepest surface — page bg, code chips, editor bg |
-| `mid-dark-greeny` | `#293126` | Ambient page / theme color                       |
-| `greeny`          | `#3E4939` | Borders, text on yellow, selection text          |
-| `yellow`          | `#FFFF11` | The interaction accent — only one                |
-| `orange`          | `#F09139` | Secondary press/focus; don’t compete with yellow |
-| `off-off-white`   | `#DDD9C0` | Warm body text for long reading                  |
-| `off-white`       | `#ECEBE3` | Slightly brighter warm text / UI foreground      |
-| `fake-gray`       | `#D7E2CC` | Muted/sage text via opacity                      |
-| `white`           | `#FFFFFF` | Hard contrast only                               |
+| Name              | Hex       | Role                                                        |
+| ----------------- | --------- | ----------------------------------------------------------- |
+| `deep-greeny`     | `#0C110B` | Page ground on web and posts. Replaces black                |
+| `dark-greeny`     | `#181D16` | Raised surface — banners, panels, code chips, editor bg     |
+| `mid-dark-greeny` | `#293126` | Hairlines between sections, second surface step             |
+| `greeny`          | `#3E4939` | Quiet edges, selected rows, text on light grounds           |
+| `sage`            | `#8A9C81` | Data marks and the pull quote. Not for body text            |
+| `fake-gray`       | `#D7E2CC` | Body text and meta                                          |
+| `off-off-white`   | `#DDD9C0` | Warm body text for long reading                             |
+| `off-white`       | `#ECEBE3` | Headings, bold lead-ins, link text. Daytime ground in posts |
+| `yellow`          | `#FFFF11` | Accent 1 — small only                                       |
+| `orange`          | `#F09139` | Accent 2 — small only, rarer than yellow                    |
+| `white`           | `#FFFFFF` | Hard contrast only                                          |
 
 `white` (pure `#FFFFFF`) should be used sparsely — prefer `off-white` or `off-off-white` for type and surfaces.
-Pure white is for rare hard contrast, not the default foreground.
+Pure black (`#000000`) is not a background. Use `deep-greeny`.
 
-Semantic extras (`red`, `purple`, `green`, `blue`, …) exist for status — not brand accents.
+Semantic extras (`red`, `purple`, `green`, `blue`, …) exist for status in apps — not brand accents, and not in posts or on the site.
 
-Prefer opacity mixes (`border-greeny/20`, `bg-white/5`, `hover:bg-yellow`) over new hex values.
+Accent rules:
+
+- Yellow marks the one thing to look at: the active nav item, the primary link of a pair, a single word or label.
+- Orange is for a second, rarer signal, such as an availability marker or a warning. Never next to yellow in the same block.
+- Neither is used as a fill or for type larger than a label. A thin outline or underline is fine.
+
+Prefer opacity mixes (`border-greeny/20`, `bg-white/5`) over new hex values.
 In Tailwind themes, warmer text tokens may still be named `white` / `gray` in code — keep the human names (`off-white`, `off-off-white`, `fake-gray`) in docs and conversation.
+In Figma the variables are named `DeepGreeny`, `DarkGreeny`, `MidDarkGreeny`, `Greeny`, `Sage`, `FakeGrey`, `OffOffWhite`, `OffWhite`, `Yellow`, `Orangey`.
 
 ## Shapes
 
 Web and dashboards: corner radius is `0`. Rectangles only. `rounded-full` is reserved for avatars, status dots, and count badges. No rounded buttons or card pills.
 
+Social posts: the frame itself is always square-cornered, because it gets posted that way. A panel or a paper note inside a post may be rounded or slightly tilted.
+
 iOS: do not apply that rule. Use the system continuous radii in [iOS](#ios).
 
 ## Type
 
-Sans for UI, mono for handles / paths / counts / timestamps. Site: Inter Variable. Dashboard: Geist Sans + Geist Mono. iOS: SF Pro.
-Prefer weight and size for hierarchy — lowercase headings are fine where the existing apps already do that.
+Three families, one job each:
 
-Long-form: comfortable body, tight tracking on big titles, generous reading measure.
+- Inter — everything by default. Semibold for headings and bold lead-ins, regular for body. Dashboard: Geist Sans in the same roles. iOS: SF Pro.
+- Instrument Serif — what is said out loud: a pull quote on the site, a title on a photo or an aside in a post. Never for body text, UI, or headings in tools.
+- Geist Mono — handles, paths, addresses, counts, timestamps, real code. In posts also small capital labels.
+
+Rules:
+
+- Letter spacing never goes below −3%.
+- Prefer weight and size for hierarchy. Lowercase headings stay.
+- Dates read `dec 4th`: month first, the day as you would say it.
+- Break lines by hand where it matters. No word or emoji alone on a line.
+
+Site sizes (desktop): greeting 52 px semibold, intro line 34 px regular, section headings 26 to 34 px semibold, body 18 px at 1.65, pull quote 64 px serif. Scale down on small screens; body stays at 16 px or more.
+
+Long-form: comfortable body, generous reading measure.
 Dense tools: override down to smaller sizes locally — don’t import blog margins into a control panel.
 
 ## Interaction
 
 - Rest: transparent / quiet
-- Hover or active: yellow fill, `greeny` text — or yellow text alone on plain links
-- Selection: yellow background, greeny text
-- Nav: text-first; colour carries state. Site uses filled yellow nav buttons; dashy uses muted → white → yellow text with a sticky blurred bar. iOS uses system nav and tabs with a yellow tint. Same family, different density.
+- Links: underlined text. In a pair, the primary link is yellow and the secondary is off-white. No boxes, fills, pills, or arrows.
+- Hover and focus: a thicker underline or yellow text. Focus must stay visible for keyboard use.
+- Selection and active rows: `greeny` background with off-white text, or yellow text alone. No yellow fill.
+- Nav: text-first; colour carries state. The active item is yellow text. dashy uses muted → white → yellow text with a sticky blurred bar. iOS uses system nav and tabs. Same family, different density.
 
 ## Depth (without elevation)
 
-No box shadows. Hierarchy comes from tint, opacity, and the yellow inversion — not stacked cards.
-Hairline borders (`greeny` / `fake-gray` mixes) are fine for lists and tool chrome; don’t box every block.
+No box shadows. Hierarchy comes from the green surface steps and opacity — not stacked cards.
+Hairline borders (`mid-dark-greeny` / `greeny`) are fine for lists and tool chrome; don’t box every block.
+
+## The site (frytg.digital)
+
+The decided homepage keeps the existing structure and copy and changes only the style.
+
+- Name left, links right. A left-aligned greeting and a large intro line. Two text links under it.
+- Sections separated by one hairline. Some have the heading in a left column and a bulleted list on the right; others run full width. Lists start each item with a bold lead-in.
+- Content column about 1000 px on desktop.
+- The pull quote is the only serif on the page, in `sage`.
+- The freelance banner is a `dark-greeny` rectangle with the mono marker in orange.
+- Fonts are self-hosted. No third-party requests are added.
+
+## Social posts
+
+- Formats: story 1080 × 1920, post 1080 × 1440, square 1080 × 1080. In a story nothing to read sits in the top 250 px or the bottom 340 px.
+- Margin 56 px on every side. Distances come from one scale: 16, 24, 40, 64, 96.
+- One ground per post: a photo if there is one, `deep-greeny` if not, `off-white` for a daytime slide.
+- One line: a sentence at 48 px, or one to three loud words at 144 px or fit to the width. Nothing smaller than 32 px.
+- One extra or none: a real chart, a screenshot, a second photo, or a paper note.
+- A screenshot keeps its own look and is cropped, not redrawn. A chart is redrawn only from real data, with square marks in the green scale.
+- A shared post shows avatar, name, handle, the words, and a source line such as `posted on mastodon · dec 4th`.
+- Lowercase, ending with a plain period.
 
 ## Do / don’t
 
-Do: keep the green canvas; spend yellow only on interaction; stay flush on the web; name colors `greeny` / `dark-greeny` / `yellow` / `off-white` / `off-off-white` / `fake-gray` in conversation and docs; use pure `white` sparingly.
+Do: keep the green canvas; keep yellow and orange small; stay flush on the web; use text links; name colors `deep-greeny` / `dark-greeny` / `greeny` / `sage` / `yellow` / `off-white` / `off-off-white` / `fake-gray` in conversation and docs; use pure `white` sparingly.
 
-Don’t: purple-on-white themes, cream+serif brochure looks, pure-white page backgrounds, pill CTAs, drop shadows, decorative gradients, extra accent colors fighting yellow, or generic SaaS card grids when a flat list would do.
+Don’t: black backgrounds, purple-on-white themes, cream brochure looks, serif body text, pure-white page backgrounds, pill CTAs, filled yellow buttons, drop shadows, decorative gradients, extra accent colors, or generic SaaS card grids when a flat list would do.
+
+Also don’t, because they read as generated design: numbered sections, small labels above every heading, a centred hero with two pills, arrows after links, status dots and badges for decoration, icon tiles, stat widgets copied from another product, or rounded frames on posts.
 
 On iOS, also don’t: radius-0 settings rows, custom tab bars, or `systemBackground` black leaking next to the canvas.
 
