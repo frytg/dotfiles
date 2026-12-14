@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 680" width="1120" height="680" role="img" aria-labelledby="t-site">
+  <title id="t-site">frytg.digital editorial wireframe in Deep Sage</title>
+  <defs>
+    <style>
+      .sans { font-family: Inter, -apple-system, BlinkMacSystemFont, sans-serif; }
+      .serif { font-family: "Instrument Serif", Georgia, "Times New Roman", serif; }
+      .mono { font-family: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
+      .kicker { font-size: 11px; letter-spacing: 0.08em; fill: #9FA99B; }
+      .note { font-size: 11px; fill: #727F6E; }
+    </style>
+  </defs>
+
+  <rect width="1120" height="680" rx="12" fill="#080B08" stroke="rgba(215,226,204,0.12)"/>
+  <text x="28" y="34" class="mono kicker">FRYTG.DIGITAL · EDITORIAL WIREFRAME (1000PX COLUMN ON #0C110B)</text>
+
+  <!-- Browser viewport -->
+  <rect x="28" y="50" width="780" height="602" rx="8" fill="#0C110B" stroke="rgba(215,226,204,0.12)"/>
+
+  <!-- Nav -->
+  <text x="72" y="88" class="sans" font-size="13" font-weight="600" fill="#ECEBE3">Daniel Freytag</text>
+  <text x="488" y="88" class="sans" font-size="12" fill="#FFFF11">about</text>
+  <text x="536" y="88" class="sans" font-size="12" fill="#D7E2CC">work</text>
+  <text x="580" y="88" class="sans" font-size="12" fill="#D7E2CC">services</text>
+  <text x="642" y="88" class="sans" font-size="12" fill="#D7E2CC">blog</text>
+  <text x="684" y="88" class="sans" font-size="12" fill="#D7E2CC">social</text>
+  <text x="730" y="88" class="sans" font-size="12" fill="#D7E2CC">contact</text>
+
+  <!-- Hero -->
+  <text x="72" y="148" class="sans" font-size="30" font-weight="600" letter-spacing="-0.03em" fill="#ECEBE3">hello, i’m daniel,</text>
+  <text x="72" y="182" class="sans" font-size="19" fill="#ECEBE3">DevOps &amp; backend engineer for media, audio,</text>
+  <text x="72" y="206" class="sans" font-size="19" fill="#ECEBE3">and EU-hosted infrastructure.</text>
+
+  <!-- Underlined CTA pair -->
+  <text x="72" y="240" class="sans" font-size="13" font-weight="600" fill="#FFFF11" text-decoration="underline">work with me</text>
+  <text x="176" y="240" class="sans" font-size="13" font-weight="600" fill="#ECEBE3" text-decoration="underline">case studies</text>
+
+  <!-- 4px photo collage -->
+  <rect x="72" y="264" width="88" height="62" rx="4" fill="#131713" stroke="rgba(215,226,204,0.12)"/>
+  <rect x="170" y="264" width="108" height="62" rx="4" fill="#1B201A" stroke="rgba(215,226,204,0.12)"/>
+  <rect x="288" y="264" width="96" height="62" rx="4" fill="#131713" stroke="rgba(215,226,204,0.12)"/>
+  <rect x="394" y="264" width="112" height="62" rx="4" fill="#1B201A" stroke="rgba(215,226,204,0.12)"/>
+  <text x="86" y="299" class="mono note">4px photo</text>
+  <text x="192" y="299" class="mono note">4px photo</text>
+
+  <!-- Section hairline + 2-column row -->
+  <line x1="72" y1="348" x2="764" y2="348" stroke="rgba(215,226,204,0.12)"/>
+  <text x="72" y="382" class="sans" font-size="17" font-weight="600" fill="#ECEBE3">what i do</text>
+  <text x="276" y="380" class="sans" font-size="13" fill="#D7E2CC"><tspan font-weight="600" fill="#ECEBE3">Cloud &amp; DevOps</tspan> — Terraform, Kubernetes, EU cloud.</text>
+  <text x="276" y="402" class="sans" font-size="13" fill="#D7E2CC"><tspan font-weight="600" fill="#ECEBE3">Broadcast audio</tspan> — real-time metadata &amp; APIs.</text>
+  <rect x="276" y="416" width="108" height="22" rx="4" fill="#131713" stroke="rgba(215,226,204,0.12)"/>
+  <text x="286" y="431" class="mono" font-size="11" fill="#ECEBE3">/services/</text>
+
+  <!-- Pull quote -->
+  <line x1="72" y1="458" x2="764" y2="458" stroke="rgba(215,226,204,0.12)"/>
+  <text x="72" y="498" class="serif" font-size="28" fill="#8A9C81">Always on, always changing.</text>
+  <text x="72" y="528" class="serif" font-size="28" fill="#8A9C81">Good infrastructure does both.</text>
+  <line x1="72" y1="548" x2="764" y2="548" stroke="rgba(215,226,204,0.12)"/>
+
+  <!-- Freelance banner (8px radius, #131713 surface, 12% whisper hairline) -->
+  <rect x="72" y="566" width="692" height="68" rx="8" fill="#131713" stroke="rgba(215,226,204,0.12)"/>
+  <text x="92" y="594" class="mono" font-size="12" fill="#F09139">#+.........</text>
+  <text x="184" y="594" class="sans" font-size="13" font-weight="600" fill="#ECEBE3">Currently taking on freelance projects</text>
+  <text x="92" y="616" class="sans" font-size="12" fill="#D7E2CC">DevOps, EU cloud migrations &amp; broadcast backends.</text>
+  <text x="556" y="605" class="sans" font-size="12" font-weight="600" fill="#FFFF11" text-decoration="underline">contact@frytg.com</text>
+  <text x="676" y="605" class="sans" font-size="12" font-weight="600" fill="#ECEBE3" text-decoration="underline">services</text>
+
+  <!-- Callouts on right -->
+  <g transform="translate(832, 56)">
+    <text x="0" y="28" class="mono kicker">SPEC CALLOUTS</text>
+    <line x1="0" y1="40" x2="256" y2="40" stroke="rgba(215,226,204,0.12)"/>
+
+    <text x="0" y="68" class="mono" font-size="11" fill="#ECEBE3">Page ground</text>
+    <text x="0" y="84" class="sans note">deep-greeny #0C110B, never #000000</text>
+
+    <text x="0" y="118" class="mono" font-size="11" fill="#FFFF11">Links &amp; focus</text>
+    <text x="0" y="134" class="sans note">underlined text links, yellow active nav,</text>
+    <text x="0" y="148" class="sans note">yellow keyboard focus ring — no yellow fills</text>
+
+    <text x="0" y="184" class="mono" font-size="11" fill="#ECEBE3">Photos &amp; inline code</text>
+    <text x="0" y="200" class="sans note">4px radius, 1px 12% whisper hairline on code</text>
+
+    <text x="0" y="236" class="mono" font-size="11" fill="#ECEBE3">Section hairlines</text>
+    <text x="0" y="252" class="sans note">rgba(215, 226, 204, 0.12) across 1000px col</text>
+
+    <text x="0" y="288" class="mono" font-size="11" fill="#8A9C81">Pull quote</text>
+    <text x="0" y="304" class="sans note">Instrument Serif in sage (#8A9C81) only</text>
+
+    <text x="0" y="340" class="mono" font-size="11" fill="#ECEBE3">Freelance banner &amp; code blocks</text>
+    <text x="0" y="356" class="sans note">surface #131713 · 8px corners · 12% hairline</text>
+    <text x="0" y="370" class="sans note">orange (#F09139) mono signal mark once</text>
+  </g>
+</svg>

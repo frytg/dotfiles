@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 620" width="1120" height="620" role="img" aria-labelledby="t-pg">
+  <title id="t-pg">Deep Sage palette, corner geometry, and whisper alpha hairlines</title>
+  <defs>
+    <style>
+      .sans { font-family: Inter, -apple-system, BlinkMacSystemFont, sans-serif; }
+      .mono { font-family: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
+      .kicker { font-size: 11px; letter-spacing: 0.08em; fill: #9FA99B; }
+      .title { font-size: 18px; font-weight: 600; fill: #ECEBE3; }
+      .lbl { font-size: 12px; font-weight: 600; fill: #ECEBE3; }
+      .hex { font-size: 11px; fill: #9FA99B; }
+      .sub { font-size: 11px; fill: #727F6E; }
+    </style>
+  </defs>
+
+  <rect width="1120" height="620" rx="12" fill="#080B08" stroke="rgba(215,226,204,0.12)" stroke-width="1"/>
+
+  <!-- Header -->
+  <text x="32" y="38" class="mono kicker">DEEP SAGE · A+B HYBRID · DEC 2026</text>
+  <text x="32" y="64" class="sans title">Surface Ladder, Text Hierarchy, Corner Geometry &amp; Whisper Hairlines</text>
+
+  <!-- Section 1: Surface Ladder -->
+  <text x="32" y="102" class="mono kicker">1 · SURFACE LADDER</text>
+  <g transform="translate(32, 114)">
+    <rect x="0" y="0" width="166" height="72" rx="8" fill="#080B08" stroke="rgba(215,226,204,0.12)"/>
+    <text x="12" y="24" class="sans lbl">void</text>
+    <text x="12" y="42" class="mono hex">#080B08</text>
+    <text x="12" y="58" class="sans sub">app chrome, rails</text>
+
+    <rect x="178" y="0" width="166" height="72" rx="8" fill="#0C110B" stroke="rgba(215,226,204,0.12)"/>
+    <text x="190" y="24" class="sans lbl">deep-greeny</text>
+    <text x="190" y="42" class="mono hex">#0C110B</text>
+    <text x="190" y="58" class="sans sub">site ground, reading well</text>
+
+    <rect x="356" y="0" width="166" height="72" rx="8" fill="#131713" stroke="rgba(215,226,204,0.12)"/>
+    <text x="368" y="24" class="sans lbl">surface / dark-greeny</text>
+    <text x="368" y="42" class="mono hex">#131713</text>
+    <text x="368" y="58" class="sans sub">cards, panels, code</text>
+
+    <rect x="534" y="0" width="166" height="72" rx="8" fill="#1B201A" stroke="rgba(215,226,204,0.12)"/>
+    <text x="546" y="24" class="sans lbl">raised / mid-dark</text>
+    <text x="546" y="42" class="mono hex">#1B201A</text>
+    <text x="546" y="58" class="sans sub">controls, buttons, rows</text>
+
+    <rect x="712" y="0" width="166" height="72" rx="8" fill="#262D25" stroke="rgba(215,226,204,0.14)"/>
+    <text x="724" y="24" class="sans lbl">edge</text>
+    <text x="724" y="42" class="mono hex">#262D25</text>
+    <text x="724" y="58" class="sans sub">solid hairline fallback</text>
+
+    <rect x="890" y="0" width="166" height="72" rx="8" fill="#394336" stroke="rgba(215,226,204,0.14)"/>
+    <text x="902" y="24" class="sans lbl">greeny</text>
+    <text x="902" y="42" class="mono hex">#394336</text>
+    <text x="902" y="58" class="sans sub">hover edge, selection</text>
+  </g>
+
+  <!-- Section 2: Ink & Accent Ladder -->
+  <text x="32" y="220" class="mono kicker">2 · TEXT &amp; SIGNAL HIERARCHY (CONTRAST ON #0C110B)</text>
+  <g transform="translate(32, 232)">
+    <rect x="0" y="0" width="1056" height="122" rx="8" fill="#0C110B" stroke="rgba(215,226,204,0.12)"/>
+
+    <text x="20" y="34" class="sans" font-size="16" font-weight="600" fill="#ECEBE3">off-white · #ECEBE3</text>
+    <text x="220" y="34" class="mono" font-size="11" fill="#9FA99B">15.95:1 AAA · headings, titles, primary ink</text>
+
+    <text x="20" y="60" class="sans" font-size="14" fill="#D7E2CC">fake-gray · #D7E2CC</text>
+    <text x="220" y="60" class="mono" font-size="11" fill="#9FA99B">14.21:1 AAA · long-form prose on frytg.digital</text>
+
+    <text x="20" y="84" class="sans" font-size="13" fill="#9FA99B">muted · #9FA99B</text>
+    <text x="220" y="84" class="mono" font-size="11" fill="#9FA99B">7.83:1 AAA · UI secondary text (separates meta from titles)</text>
+
+    <text x="20" y="106" class="mono" font-size="12" fill="#727F6E">dim · #727F6E</text>
+    <text x="220" y="106" class="mono" font-size="11" fill="#727F6E">4.52:1 AA · timestamps, line-number gutters, tertiary meta</text>
+
+    <!-- Signals right column -->
+    <line x1="680" y1="16" x2="680" y2="106" stroke="rgba(215,226,204,0.08)"/>
+    <circle cx="708" cy="30" r="5" fill="#FFFF11"/>
+    <text x="724" y="34" class="mono" font-size="12" fill="#FFFF11">yellow · #FFFF11</text>
+    <text x="860" y="34" class="sans sub">focus, active nav, unread</text>
+
+    <circle cx="708" cy="62" r="5" fill="#F09139"/>
+    <text x="724" y="66" class="mono" font-size="12" fill="#F09139">orange · #F09139</text>
+    <text x="860" y="66" class="sans sub">warnings, availability</text>
+
+    <circle cx="708" cy="94" r="5" fill="#8A9C81"/>
+    <text x="724" y="98" class="mono" font-size="12" fill="#8A9C81">sage · #8A9C81</text>
+    <text x="860" y="98" class="sans sub">pull quote, cursor, data</text>
+  </g>
+
+  <!-- Section 3: Precision Chamfer Corners -->
+  <text x="32" y="392" class="mono kicker">3 · PRECISION CHAMFER CORNERS</text>
+  <g transform="translate(32, 406)">
+    <rect x="0" y="0" width="96" height="58" rx="4" fill="#131713" stroke="rgba(215,226,204,0.14)"/>
+    <text x="12" y="24" class="mono lbl">4px</text>
+    <text x="12" y="42" class="sans sub">chips, code,</text>
+    <text x="12" y="54" class="sans sub">keycaps, photos</text>
+
+    <rect x="112" y="0" width="106" height="58" rx="6" fill="#1B201A" stroke="rgba(215,226,204,0.14)"/>
+    <text x="124" y="24" class="mono lbl">6px</text>
+    <text x="124" y="42" class="sans sub">inputs, buttons,</text>
+    <text x="124" y="54" class="sans sub">list rows</text>
+
+    <rect x="234" y="0" width="112" height="58" rx="8" fill="#131713" stroke="rgba(215,226,204,0.12)"/>
+    <text x="246" y="24" class="mono lbl">8px</text>
+    <text x="246" y="42" class="sans sub">cards, panels,</text>
+    <text x="246" y="54" class="sans sub">banners</text>
+
+    <rect x="362" y="0" width="112" height="58" rx="12" fill="#131713" stroke="rgba(215,226,204,0.12)"/>
+    <text x="374" y="24" class="mono lbl">12px</text>
+    <text x="374" y="42" class="sans sub">Figma board</text>
+    <text x="374" y="54" class="sans sub">tiles</text>
+
+    <rect x="490" y="13" width="32" height="32" rx="16" fill="#1B201A" stroke="rgba(215,226,204,0.14)"/>
+    <circle cx="506" cy="29" r="4" fill="#FFFF11"/>
+    <text x="534" y="24" class="mono lbl">full</text>
+    <text x="534" y="42" class="sans sub">avatars, dots,</text>
+    <text x="534" y="54" class="sans sub">count badges</text>
+  </g>
+
+  <!-- Section 4: Whisper Alpha Hairlines -->
+  <text x="32" y="502" class="mono kicker">4 · WHISPER ALPHA HAIRLINES (TINTED FROM FAKE-GRAY #D7E2CC)</text>
+  <g transform="translate(32, 514)">
+    <rect x="0" y="0" width="252" height="74" rx="8" fill="#131713" stroke="rgba(215,226,204,0.12)" stroke-width="1"/>
+    <text x="14" y="26" class="sans lbl">Outer &amp; Section</text>
+    <text x="14" y="44" class="mono hex">rgba(215, 226, 204, 0.12)</text>
+    <text x="14" y="60" class="sans sub">solid fallback: #262D25</text>
+
+    <rect x="268" y="0" width="252" height="74" rx="8" fill="#131713" stroke="rgba(215,226,204,0.12)" stroke-width="1"/>
+    <line x1="284" y1="38" x2="504" y2="38" stroke="rgba(215,226,204,0.06)" stroke-width="1"/>
+    <text x="282" y="26" class="sans lbl">Inner Row Divider</text>
+    <text x="282" y="56" class="mono hex">rgba(215, 226, 204, 0.06) · inset 16px</text>
+
+    <rect x="536" y="0" width="252" height="74" rx="6" fill="#1B201A" stroke="rgba(215,226,204,0.14)" stroke-width="1"/>
+    <text x="550" y="26" class="sans lbl">Controls &amp; Inputs</text>
+    <text x="550" y="44" class="mono hex">rgba(215, 226, 204, 0.14)</text>
+    <text x="550" y="60" class="sans sub">hover / active: #394336</text>
+
+    <rect x="804" y="0" width="252" height="74" rx="8" fill="#0C110B" stroke="#FFFF11" stroke-width="1"/>
+    <text x="818" y="26" class="sans lbl" fill="#FFFF11">Focused Pane / Field</text>
+    <text x="818" y="44" class="mono" font-size="11" fill="#FFFF11">#FFFF11 · 1px outline</text>
+    <text x="818" y="60" class="sans sub">keyboard focus only, no glow</text>
+  </g>
+</svg>
