@@ -13,7 +13,7 @@ metadata:
   author: frytg
   created-by-agent: claude-code
   category: engineering
-updated: 2026-12-02
+updated: 2026-12-14
 ---
 
 # Read issue
@@ -43,7 +43,7 @@ Find the source from the input:
 - `https://github.com/<owner>/<repo>/issues/<n>` or `<owner>/<repo>#<n>`: **github**.
 - `#<n>` alone: **github**, with the repo from `gh repo view --json nameWithOwner` in the current folder. If that
   fails, stop and ask for the full reference.
-- `https://tangled.org/<owner>/<repo>/issues/<n>`: **tangled**.
+- `https://tangled.org/<owner>/<repo>/issues/<n>` or `https://tangled.org/<repo-did>/issues/<n>`: **tangled**.
 - Any other `https://` URL: **web**.
 - Anything else: stop and say which forms are accepted.
 
@@ -68,10 +68,12 @@ Find the source from the input:
 
 1. Load the `tangled` skill through the harness's skill mechanism. If the harness lists none, read
    `../tangled/SKILL.md` next to this skill. If neither exists, use **web** and say so under **Gaps**.
-2. Follow its workflow for an issue URL: resolve the repo DID, then read the `org.tangled.track.ticket` record whose
-   record key is the `<n>` in the URL, through the Bobbin API. Report `<n>` as the number.
+2. Follow its workflow for an issue URL: resolve the repo DID (for `<repo-did>/issues/<n>`, you already have it; call
+   `org.tangled.repo.getRepoByRepoDid` for the canonical `<owner>/<repo>`), then read the `org.tangled.track.ticket`
+   record whose record key is the `<n>` in the URL, through the Bobbin API. Report `<n>` as the number.
 3. Fetch the comments with Bobbin's `org.tangled.feed.listComments` on the ticket's URI, oldest first. Don't read
-   `sh.tangled.*` records from the author's PDS: those are frozen pre-migration copies.
+   `sh.tangled.*` records (`sh.tangled.repo`, `sh.tangled.repo.issue`, `sh.tangled.feed.comment`) from the author's
+   PDS: those are frozen pre-migration copies.
 4. Resolve each author's DID to a handle. Tangled has no signed-in user to compare against, so mark an author as
    **you** only when the handle equals the repo owner in the URL and the user said that account is theirs. Otherwise
    mark it **outside**.

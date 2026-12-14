@@ -6,7 +6,7 @@ metadata:
   author: frytg
   created-by-agent: pi
   category: engineering
-updated: 2026-12-02
+updated: 2026-12-14
 ---
 
 # Tangled
@@ -24,24 +24,37 @@ The reference docs are also served as Markdown: append `.md` to a docs path, for
 ## Data model in one pass
 
 - **Repository DID.** Every repo has its own `did:plc`, separate from the owner's. Its DID document names the knot as
-  both `#atproto_pds` and `#tangled_knot`, so the knot acts as the repo's PDS. The repo DID never changes, even on
-  rename or transfer.
-- **Repo account records** (on the knot, URI starts with the repo DID): `org.tangled.repo.manifest/self` (metadata),
-  `org.tangled.track.ticket` (issues and PRs), `org.tangled.review.patch` (PR revisions), `org.tangled.feed.comment`,
-  `org.tangled.feed.reaction`, `org.tangled.label.definition`, `org.tangled.git.refs/self`.
+  both `#atproto_pds` (bare origin, e.g. `https://knot.example.com`) and `#tangled_knot` (which may carry a
+  `/repo/<id>` path suffix), so the knot acts as the repo's PDS. The repo DID never changes, even on rename or
+  transfer.
+- **Repo account records** (on the knot, URI starts with the repo DID): `org.tangled.repo.manifest/self` (metadata and
+  `declaration: {owner, name}`), `org.tangled.track.ticket` (issues and PRs), `org.tangled.review.patch` (PR
+  revisions), `org.tangled.feed.comment`, `org.tangled.feed.reaction`, `org.tangled.label.definition`,
+  `org.tangled.git.refs/self`.
 - **User PDS records** (URI starts with the person's DID): `org.tangled.repo.declaration/<slug>` (the owner's half of
-  the name claim), `org.tangled.actor.profile/self`, stars, follows, vouches, SSH keys, strings, and
-  `org.tangled.graph.attestation` (proof that a knot-written record is really theirs).
+  the name claim, `{repo: <repoDid>}`), `org.tangled.actor.profile/self`, stars, follows, vouches, SSH keys, strings,
+  and `org.tangled.graph.attestation` (proof that a knot-written record is really theirs).
+- **Two-sided name claims.** A repository resolves under `{owner}/{slug}` only while `org.tangled.repo.declaration/<slug>`
+  on the owner's PDS and `org.tangled.repo.manifest/self` on the repo account agree. After renames, stale
+  `org.tangled.repo.declaration` records can remain on the owner's PDS pointing to the same repo DID; always trust the
+  manifest's `declaration.{owner, name}` for the canonical URL.
 - **Who wrote it.** A record on the repo account was written by the knot, so the URI authority is the repo, not the
   author. The author is in `x-tngl-editor` (raw record) or `author` / `editor` (Bobbin views).
 - **Issues and PRs are one collection.** A ticket with `targetBranch` set is a pull request. State is in the ticket:
   `open`, `closed`, or `completed` (merged).
-- **Legacy records.** Old `sh.tangled.*` records (`sh.tangled.repo.issue`, `sh.tangled.feed.comment`, ...) still sit on
-  users' PDSes, but they are frozen pre-migration copies. Don't read issues or comments from them.
+- **Legacy records.** Old `sh.tangled.*` records (`sh.tangled.repo`, `sh.tangled.repo.issue`, `sh.tangled.feed.comment`,
+  ...) still sit on users' PDSes, but they are frozen pre-migration copies. Never resolve or list repositories from
+  `sh.tangled.repo`, and don't read issues or comments from `sh.tangled.*`.
 
 ## URL anatomy
 
-Every URL on tangled.org has the shape `https://tangled.org/{owner}/{repo}/...`. `{owner}` is a handle or a DID.
+URLs on tangled.org come in two forms:
+
+- **Name form:** `https://tangled.org/{owner}/{repo}/...`, where `{owner}` is a handle or account DID.
+- **Repo-DID form:** `https://tangled.org/{repo-did}` and `https://tangled.org/{repo-did}/...`, which 307-redirect to
+  the canonical `/{owner}/{repo}/...` path.
+
+Common routes (replace `/{owner}/{repo}` with `/{repo-did}` for the DID form):
 
 - `/{owner}/{repo}`: repo landing.
 - `/{owner}/{repo}/tree/{ref}/{path...}`: directory view.
@@ -49,7 +62,7 @@ Every URL on tangled.org has the shape `https://tangled.org/{owner}/{repo}/...`.
 - `/{owner}/{repo}/raw/{ref}/{path...}`: raw file. Redirects to Bobbin, so always use `curl -L`.
 - `/{owner}/{repo}/issues/{key}` and `/{owner}/{repo}/pulls/{key}`: one ticket. `/issues/{key}` redirects to
   `/pulls/{key}/latest` when the ticket is a PR, and the reverse.
-- `/{owner}/{repo}/issues`, `/pulls`, `/branches`, `/commits/{ref}`: list pages.
+- `/{owner}/{repo}/issues`, `/pulls`, `/pulls/new`, `/branches`, `/commits/{ref}`: list and action pages.
 
 `{key}` is the ticket's **record key**. Tickets migrated from the old appview kept small numeric keys (`1`, `2`, ...).
 New tickets get a TID (`3lzq4w5qk2c2a`). Either way, the URL segment is the rkey, so look it up directly. Don't sort by
@@ -58,6 +71,8 @@ New tickets get a TID (`3lzq4w5qk2c2a`). Either way, the URL segment is the rkey
 ## Resolve the owner and repo
 
 Every API call below takes the **repo DID**, so resolve it first.
+
+### Owner + name to repo DID
 
 ```bash
 API=https://api.tangled.org/xrpc
@@ -75,7 +90,40 @@ KNOT=$(echo "$REPO" | jq -r .knot)
 ```
 
 `getRepoByName` also returns `defaultBranch` and the manifest in `value` (description, topics, spindle DID, fork
-source). `org.tangled.repo.getRepoByRepoDid?repoDid=...` goes the other way.
+source).
+
+### Repo DID to canonical owner, name, and web URL
+
+Use this when you start from a repo-DID URL (`https://tangled.org/did:plc:repoxyz`) or a DID-form git remote
+(`git@tangled.org:did:plc:repoxyz`):
+
+```bash
+API=https://api.tangled.org/xrpc
+REPO_DID=did:plc:repoxyz
+
+REPO=$(curl -s "$API/org.tangled.repo.getRepoByRepoDid?repoDid=$REPO_DID")
+OWNER_DID=$(echo "$REPO" | jq -r .value.declaration.owner)
+NAME=$(echo "$REPO" | jq -r .value.declaration.name)
+KNOT=$(echo "$REPO" | jq -r .knot)
+OWNER_HANDLE=$(curl -s "https://plc.directory/$OWNER_DID" \
+	| jq -r '.alsoKnownAs[0] | sub("^at://"; "")')
+
+# Canonical web URL: https://tangled.org/$OWNER_HANDLE/$NAME
+```
+
+Never derive the canonical web URL from legacy `sh.tangled.repo` records, from an unverified
+`org.tangled.repo.declaration` slug, or from a knot's `git push` hook banner: stale declarations from earlier renames
+can still point at the same repo DID and produce 404 URLs.
+
+### List an owner's repositories
+
+```bash
+curl -s "$API/org.tangled.repo.listRepos?subject=$OWNER_DID&limit=50"
+```
+
+`listRepos` returns only active repositories where `org.tangled.repo.declaration` and `org.tangled.repo.manifest/self`
+agree. Each item's `uri` holds the repo DID and `value.declaration.name` holds the active name. List items may omit
+`knot`, so fetch `getRepoByRepoDid` or the repo's PLC document when you need the knot host.
 
 ## Read issues and pull requests
 
@@ -125,23 +173,29 @@ names the knot:
 OWNER_PDS=$(curl -s "https://plc.directory/$OWNER_DID" \
 	| jq -r '.service[] | select(.id=="#atproto_pds") | .serviceEndpoint')
 
-# Declaration record to repo DID
+# Declaration record to repo DID (never read legacy sh.tangled.repo)
 SLUG=$(echo "$NAME" | tr '[:upper:]' '[:lower:]')
 REPO_DID=$(curl -s "$OWNER_PDS/xrpc/com.atproto.repo.getRecord?repo=$OWNER_DID&collection=org.tangled.repo.declaration&rkey=$SLUG" \
 	| jq -r .value.repo)
 
-# Repo DID's PLC document to knot host (strip the scheme so KNOT matches Bobbin's bare host)
+# Repo DID's PLC document to bare knot host (#atproto_pds is the origin; #tangled_knot may carry a /repo/<id> path)
 KNOT=$(curl -s "https://plc.directory/$REPO_DID" \
-	| jq -r '.service[] | select(.id=="#tangled_knot") | .serviceEndpoint | sub("^https?://"; "")')
+	| jq -r '([.service[] | select(.id=="#atproto_pds") | .serviceEndpoint][0] // [.service[] | select(.id=="#tangled_knot") | .serviceEndpoint][0]) | sub("^https?://"; "") | split("/")[0]')
 ```
 
-Then read the records:
+Then read the records (including `org.tangled.repo.manifest/self` to verify the canonical owner and name, or to resolve
+a repo DID back to `{owner}/{name}` without Bobbin):
 
 ```bash
+curl -s "https://$KNOT/xrpc/com.atproto.repo.getRecord?repo=$REPO_DID&collection=org.tangled.repo.manifest&rkey=self"
 curl -s "https://$KNOT/xrpc/com.atproto.repo.getRecord?repo=$REPO_DID&collection=org.tangled.track.ticket&rkey=$KEY"
 curl -s "https://$KNOT/xrpc/com.atproto.repo.listRecords?repo=$REPO_DID&collection=org.tangled.feed.comment&limit=100"
 curl -s "https://$KNOT/xrpc/com.atproto.repo.describeRepo?repo=$REPO_DID"   # lists the collections
 ```
+
+To list an owner's repos without Bobbin, list `org.tangled.repo.declaration` on `$OWNER_PDS` (never `sh.tangled.repo`),
+then keep only slugs whose target repo's `org.tangled.repo.manifest/self` matches `declaration.owner == $OWNER_DID` and
+lowercased `declaration.name == <slug>`.
 
 Raw records have no derived fields: no `commentCount`, no author handle, and comments come unfiltered, so match
 `value.subject.uri` against the ticket URI yourself. If Bobbin is up but returns no `knot` for the repo, use the
@@ -191,10 +245,17 @@ For anything beyond a few files, clone and read the working copy instead of fetc
 **A file URL the user pastes:** if it is `/raw/`, fetch it with `curl -sL`. If it is `/blob/`, rewrite it to `/raw/`
 and fetch.
 
+**A repo-DID URL or DID-form git remote (`https://tangled.org/did:plc:...` or `git@tangled.org:did:plc:...`):**
+
+1. Call `org.tangled.repo.getRepoByRepoDid?repoDid=$REPO_DID` (or read `org.tangled.repo.manifest/self` from the knot).
+2. Resolve `value.declaration.owner` to a handle via `plc.directory/$OWNER_DID`.
+3. Build the canonical URL as `https://tangled.org/$OWNER_HANDLE/$NAME` using `value.declaration.name`.
+
 **An issue or PR URL the user pastes (`/issues/{key}` or `/pulls/{key}`):**
 
-1. Parse the owner, repo name, and key.
-2. Resolve the repo DID (see "Resolve the owner and repo").
+1. Parse `{owner}`, `{repo}`, and `{key}` — or `{repo-did}` and `{key}` when the URL uses the repo-DID form.
+2. Resolve the repo DID (skip `getRepoByName` when the URL already contains `{repo-did}`; use `getRepoByRepoDid` if you
+   need the canonical owner and name).
 3. Call `getTicketView` with `at://$REPO_DID/org.tangled.track.ticket/$KEY`.
 4. Call `listComments` on the same URI with `order=asc`.
 5. Resolve comment authors' DIDs to handles: `curl -s https://plc.directory/$DID | jq -r '.alsoKnownAs[0]'` gives

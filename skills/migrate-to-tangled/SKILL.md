@@ -6,7 +6,7 @@ metadata:
   author: frytg
   created-by-agent: pi
   category: engineering
-updated: 2026-11-17
+updated: 2026-12-14
 ---
 
 # Migrate to Tangled
@@ -73,12 +73,12 @@ Tangled has no API for repo creation yet, so this is browser-only.
 
 **[user]** Go to **https://tangled.org/repo/new**, set the repo name, leave it **empty** (no README, no `.gitignore` — the migration will bring everything; creating them here causes an immediate non-fast-forward when migrating onto it).
 
-On save, the repo page shows two equivalent clone URLs:
+On save, the repo page shows the clone URLs for the new repository:
 
-- Handle form: `git@tangled.org:<handle>/<repo>.git`
-- DID form: `git@tangled.org:<did>/<repo>.git`
+- Name form: `git@tangled.org:<handle>/<repo>` (or `<owner-did>/<repo>`; optional `.git` suffix)
+- Repo-DID form: `git@tangled.org:<repo-did>` (no `.git` suffix; survives renames and transfers)
 
-**[agent]** Capture both forms — the DID one is what `git-sync` and `git remote set-url` should use.
+**[agent]** Capture both forms — the repo-DID form is what `git-sync` and `git remote set-url` should use.
 
 ## 3. Migrate git history
 

@@ -82,7 +82,8 @@ Run `read-issue` on the reference. Then stop, and print the reason with the brie
 - The issue is closed.
 - The brief links an open pull request that closes it. Print that pull request's URL.
 - The issue's repo is not this checkout's `origin` repo. Issues from other trackers are fine, but an issue from a
-  different repo on the same forge means the wrong folder.
+  different repo on the same forge means the wrong folder. On Tangled, when `origin` uses a repo DID
+  (`git@tangled.org:did:plc:...`), resolve the repo DID through the `tangled` skill before comparing.
 - The issue does not say what done looks like, and the code does not settle it. Print the open questions as a
   numbered list. Do not guess, and do not post them to the issue.
 
@@ -157,8 +158,11 @@ writes the body file:
 1. Have it write the body to `<git dir>/agent-task/pr.md`, where `<git dir>` is `git rev-parse --absolute-git-dir`.
    The file stays out of commits and goes away with the worktree.
 2. Print the title and the whole body in the terminal too, so the user can copy them.
-3. The pull request opens at `https://tangled.org/<owner>/<repo>/pulls/new`, from `<branch>` into the base. Use the
-   repo's own host when origin names another one.
+3. The pull request opens at `https://tangled.org/<owner>/<repo>/pulls/new`, from `<branch>` into the base. When
+   `origin` is a repo-DID remote (`git@tangled.org:did:plc:...`), resolve `<owner>/<repo>` through the `tangled` skill
+   (`getRepoByRepoDid`, never legacy `sh.tangled.repo` or the knot's `git push` banner) — or use
+   `https://tangled.org/<repo-did>/pulls/new`, which redirects to the canonical URL. Use the repo's own host when
+   origin names another one.
 4. Never open it for the user through the web page or by writing AT Protocol records.
 
 ## 9. Get CI green
