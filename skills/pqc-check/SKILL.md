@@ -122,12 +122,15 @@ Present the verdict first, then grouped status and prioritized next steps. If th
 **PQC verdict:** <1-2 sentences summarizing overall readiness and the top exposure>
 
 ## Already covered
+
 - <surface>: <why it is PQ-ready or symmetric-safe, with file/runtime/version>
 
 ## Needs action (priority order)
+
 1. **<workstream>** — <gap, mechanism, affected files/endpoints, and concrete fix>
 
 ## Live verification & gaps
+
 - <checked endpoints/policies and observed output>
 - <skipped checks and exact blocker, e.g., expired CLI auth or missing JA4 logs>
 ```
