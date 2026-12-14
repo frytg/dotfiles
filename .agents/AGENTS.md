@@ -301,7 +301,8 @@ Never reach for `process.env` directly to validate required env vars. Document n
 
 ### Agent attribution
 
-When the user asks the agent to create or update a GitHub issue, post an issue comment, or open a pull request, only append a line identifying the agent that performed the action — e.g. `(created by pi)` or `(updated by Cursor)` - if the user asked to do so.
+Do not add agent attribution lines (such as `(created by ...)`, `(updated by ...)`, or `Co-Authored-By:` trailers) to
+commit messages, pull request descriptions, issues, or issue comments, unless the user explicitly asks for them.
 
 ## Herdr app
 

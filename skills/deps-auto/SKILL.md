@@ -15,7 +15,7 @@ metadata:
   author: frytg
   created-by-agent: claude-code
   category: engineering
-updated: 2026-12-01
+updated: 2026-12-14
 ---
 
 # Automated dependency updates
@@ -212,11 +212,10 @@ Cooldown: <duration> (<source>). Base: <base> @ <short-sha>.
 ## Needs manual action
 
 - <floating image tags to pin, unresolved pins, runtime mismatches, Dockerfile updates not build-tested, registry errors, advisories, untested areas>
-
-(created by <agent name>)
 ```
 
-The last line names the agent that ran, for example `(created by Claude Code)`.
+Do not add an agent attribution line (such as `(created by ...)`) or `Co-Authored-By:` trailers to the pull request body
+or commit messages unless the request explicitly asks for them.
 
 ## Checklist
 

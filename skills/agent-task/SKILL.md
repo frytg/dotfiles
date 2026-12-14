@@ -15,7 +15,7 @@ metadata:
   author: frytg
   created-by-agent: claude-code
   category: engineering
-updated: 2026-12-02
+updated: 2026-12-14
 ---
 
 # Agent task
@@ -134,6 +134,7 @@ that proves it. Keep it to what the issue asks. No drive-by refactors, renames, 
 - Conventional Commits: `<type>(<scope>): <description>`, in the style of recent `git log` subjects.
 - One logical change per commit. A single commit is fine for a small issue.
 - Reference the issue in the body of the last commit: `Refs <issue url>`.
+- Do not add `Co-Authored-By:` trailers or other agent attribution unless the issue explicitly asks for them.
 - Never commit secrets, `.env` files, or generated build output that the repo ignores. Never use `--no-verify`.
 
 ## 8. Open the pull request

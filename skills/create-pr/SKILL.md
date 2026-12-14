@@ -14,7 +14,7 @@ metadata:
   author: frytg
   created-by-agent: claude-code
   category: engineering
-updated: 2026-12-08
+updated: 2026-12-14
 ---
 
 # Create PR
@@ -178,7 +178,6 @@ When a pull request already exists for the branch:
 2. Redo steps 4 to 7 against the current diff. Do not print a reply or stop before updating the pull request.
 3. Push new commits when there are any, then run `gh pr edit <number> --title "<title>" --body-file <file>` (or
    `glab mr update` on GitLab), and continue to step 9.
-4. End the body with `(updated by <agent name>)` in place of the "created by" line.
 
 ## Body template
 
@@ -233,12 +232,10 @@ Prototype: <url>
 - <work left out on purpose>
 
 </details>
-
-(created by <agent name>)
 ```
 
-The last line names the agent that ran, for example `(created by Claude Code)`. It is the only place the body names
-the author. The summary above it does not.
+Do not add an agent attribution line (such as `(created by ...)` or `(updated by ...)`) unless the user explicitly asks
+for one.
 
 ## Example shape
 
@@ -266,4 +263,4 @@ Acme's webhook worker gets age-capped retries.
 - [ ] The description-only request stopped before pushing. An open-or-update request pushed and opened or updated the
       pull request without stopping after `merge-risk` or asking for a second yes.
 - [ ] No commit, force-push, merge, or auto-merge happened without a request.
-- [ ] The body ends with the agent attribution line.
+- [ ] No agent attribution line was added unless the user explicitly asked for one.
