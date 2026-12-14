@@ -18,15 +18,15 @@ Migrated from the TUI `[keys]` block. The window has no prefix mode, so `ctrl+a`
 
 ## Theme
 
-The [theme](themes/dark-greeny.json) follows the board app's palette (`../board-app/themes/dark-greeny.json` and its
-`DESIGN.md`): the window and bars are black, panes and panels are Dark-Greeny `#181D16`, and controls are
-`#293126`. The sidebar card and the Files and Changes panel (`chrome`) are `#0B0E0A`, a dark green the board app doesn't
-have. The sidebar's current rows use `selected` (`#293126`), one step above the board app's own sidebar selection.
-Usage meters turn the board app's warning orange (`#F09139`, `ansi5`) at 80%.
+The [theme](themes/dark-greeny.json) follows the Deep Sage palette (`docs/DESIGN.md` and
+`../board-app/themes/dark-greeny.json`): the window frame and bars (`canvas`) are `void` (`#080B08`), terminal panes
+(`background`) sit on `deep-greeny` (`#0C110B`), the sidebar card and Files/Changes panel (`chrome` / `surface`) are
+`#131713`, and controls, popovers, and selected rows (`raised` / `selected`) are `#1B201A`. UI secondary text (`muted`)
+is `#9FA99B` and tertiary metadata (`dim`) is `#727F6E`. Usage meters turn warning orange (`#F09139`, `ansi5`) at 80%.
 
-Panels separate by fill, not outlines, so pane borders take the pane's own color and only the focused pane has a
-yellow line. Lines are the quiet `#293126`, `blocked` is the softer red `#FF958D` and `done` is `#6DE38B`. Panel
-corners are 8 px. The terminal keeps its own ANSI colors.
+Unfocused panes and dividers use the quiet `edge` hairline (`#262D25`), and only the focused pane takes a yellow line
+(`#FFFF11`). `blocked` is `#FF958D` and `done` is `#6DE38B`. Panel corners are 8 px. The terminal keeps its own ANSI
+colors.
 The [settings](settings.json) lock `appearance` to `dark` (`auto_switch = false`).
 
 ## Sidebar

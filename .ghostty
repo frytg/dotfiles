@@ -2,7 +2,7 @@
 # https://ghostty.org/docs/config/reference
 
 # colors and styling
-background = 181D16
+background = 0C110B
 foreground = ECEBE3
 cursor-color = FFFF11
 
