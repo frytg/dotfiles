@@ -45,6 +45,7 @@ Run `just` or `just --list` for all recipes under [`justfile`](./justfile) and [
 - [`commands/`](./docs/COMMANDS.md) — slash-command prompts shared by Claude Code, Cursor, and Droid
 - [`sandbox/`](./sandbox/README.md) — ephemeral Linux sandboxes via `just nsc-start`
 - [`k9s/`](./k9s/README.md), [`keyboard/`](./keyboard/README.md) — k9s config, and QMK/VIA macro pad
+- [`tangled/`](./tangled/README.md) — Deep Sage custom stylesheet for [tangled.org](https://tangled.org)
 - [`fx/`](./fx/README.md) — fx agent profiles (`just link`) and shared preferences (`just fx-config`); fx refuses a symlinked or hard-linked `settings.json`, so keep `~/.fx/` a real local folder, and install/upgrade with `just install-fx` ([`just/install.just`](./just/install.just))
 
 Guides in [`docs/`](./docs):

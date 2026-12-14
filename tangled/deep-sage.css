@@ -1,0 +1,186 @@
+/*
+ * Deep Sage (Forge) theme for tangled.org
+ * Design rules: docs/DESIGN.md
+ *
+ * Tuned for dense code, file trees, and diffs: calmer near-neutral dark surfaces with a light sage
+ * tint (less green overall), clearer step contrast between canvas/cards/headers/gutters, distinct
+ * semantic syntax tokens, and crisp addition/deletion diff washes.
+ *
+ * Apply via Stylus (domain: tangled.org), Vivaldi custom CSS, or a browser userstyle manager.
+ * Overrides Tangled's built-in dark palettes (:root:where(...)) without affecting light mode.
+ */
+
+:root:not([data-theme='light']),
+:root[data-theme='dark'],
+:root[data-palette-dark]:not([data-theme='light']) {
+	color-scheme: dark;
+
+	/* typography */
+	--font-sans: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, sans-serif;
+	--font-mono: 'Geist Mono', 'Geist Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+	/* Precision Chamfer geometry (4px / 6px / 8px) */
+	--radius: 4px;
+	--radius-xs: 4px;
+	--radius-sm: 6px;
+	--radius-md: 8px;
+	--radius-lg: 8px;
+	--radius-xl: 8px;
+
+	/* surfaces: restrained near-neutral darks with distinct lightness steps */
+	--color-background-canvas: #0b0d0b;
+	--color-background-navigation-frame: #0e100e;
+	--color-background-default: #121512;
+	--color-background-subtle: #191d19;
+	--color-background-inset: #212621;
+	--color-background-navigation-item: #1d211d;
+	--color-background-muted: #2c322c;
+	--color-background-strong: #3c443b;
+	--color-background-emphasis: #ecebe3;
+	--color-background-highlight: rgba(255, 255, 17, 0.12);
+
+	/* foreground hierarchy: brighter, cleaner neutral separation */
+	--color-foreground-default: #f2f1eb;
+	--color-foreground-muted: #b8beb5;
+	--color-foreground-subtle: #889085;
+	--color-foreground-placeholder: #7a8277;
+	--color-foreground-disabled: #4c534a;
+	--color-foreground-inverted: #0c110b;
+	--color-foreground-on-emphasis: #0c110b;
+	--color-foreground-on-success-emphasis: #0c110b;
+	--color-foreground-on-destructive: #0c110b;
+	--color-foreground-highlight: #ffff11;
+
+	/* links: crisp off-white at rest, yellow signal on hover */
+	--color-foreground-link-default: #f2f1eb;
+	--color-foreground-link-hover: #ffff11;
+	--color-foreground-link-disabled: #7a8277;
+	--color-foreground-link-info: #7cc8ff;
+	--color-foreground-link-info-hover: #ffff11;
+	--color-foreground-link-success: #7ee797;
+	--color-foreground-link-success-hover: #f2f1eb;
+	--color-foreground-link-warning: #f5a352;
+	--color-foreground-link-warning-hover: #f2f1eb;
+	--color-foreground-link-danger: #ff9b94;
+	--color-foreground-link-danger-hover: #f2f1eb;
+
+	/* semantic status & diff fills: clear hue separation on neutral dark ground */
+	--color-background-success-subtle: #162e20;
+	--color-background-success-subtle-hover: #1d3c29;
+	--color-background-success-emphasis: #6de38b;
+	--color-background-success-emphasis-hover: #8aea9f;
+	--color-foreground-success: #7ee797;
+	--color-foreground-success-strong: #d4f7dc;
+	--color-foreground-success-disabled: #3a5c44;
+
+	--color-background-danger-subtle: #35191d;
+	--color-background-danger-subtle-hover: #462026;
+	--color-background-danger-emphasis: #ff8c85;
+	--color-background-danger-emphasis-hover: #ffa8a2;
+	--color-background-destructive: #ff8c85;
+	--color-foreground-danger: #ff9b94;
+	--color-foreground-danger-strong: #ffe0de;
+	--color-foreground-danger-disabled: #7a4245;
+
+	--color-background-warning-subtle: #302212;
+	--color-background-warning-subtle-hover: #402d17;
+	--color-background-warning-emphasis: #f09139;
+	--color-foreground-warning: #f5a352;
+	--color-foreground-warning-strong: #fde6cc;
+	--color-foreground-warning-disabled: #78522b;
+
+	--color-background-info-subtle: #152533;
+	--color-background-info-subtle-hover: #1c3245;
+	--color-background-info-emphasis: #6bc2fd;
+	--color-background-info-emphasis-hover: #8fd2fe;
+	--color-foreground-info: #7cc8ff;
+	--color-foreground-info-strong: #d9efff;
+
+	--color-foreground-created-commit: #7cc8ff;
+	--color-foreground-target-branch: #b8beb5;
+	--color-foreground-pull-branch: #c8a6f7;
+
+	/* Whisper Alpha Hairlines: neutral warm off-white alpha so cards & splits separate cleanly */
+	--color-border-default: rgba(236, 235, 227, 0.14);
+	--color-border-subtle: rgba(236, 235, 227, 0.08);
+	--color-border-strong: rgba(236, 235, 227, 0.22);
+	--color-border-disabled: rgba(236, 235, 227, 0.07);
+	--color-border-focus: #ffff11;
+	--color-border-range: #4c5749;
+	--color-border-focus-success: #7ee797;
+	--color-border-focus-danger: #ff9b94;
+	--color-border-success: rgba(126, 231, 151, 0.4);
+	--color-border-warning: rgba(245, 163, 82, 0.4);
+	--color-border-danger: rgba(255, 155, 148, 0.4);
+	--color-border-navigation-item-active: rgba(236, 235, 227, 0.2);
+	--color-drawing-accent: #8a9c81;
+
+	/* flat depth: hairlines replace drop shadows */
+	--color-shadow-ring: rgba(236, 235, 227, 0.14);
+	--color-shadow-inner-strong: #0b0d0b;
+	--color-shadow-inner-strong-hover: #121512;
+	--color-shadow-inner-subtle: #0b0d0b;
+	--color-shadow-ambient-strong: transparent;
+	--color-shadow-ambient-subtle: transparent;
+	--shadow-small: none;
+	--shadow-regular: none;
+
+	--color-inverse-background: #ecebe3;
+	--color-inverse-foreground: #0c110b;
+	--color-inverse-border: rgba(12, 17, 11, 0.16);
+	--color-inverse-shadow-inner: #d7e2cc;
+
+	/* code syntax: balanced multi-hue palette for fast scanning in files & diffs */
+	--color-syntax-foreground: #ecebe3;
+	--color-syntax-comment: #889085;
+	--color-syntax-string: #a3d997;
+	--color-syntax-keyword: #c8a6f7;
+	--color-syntax-function: #7cc8ff;
+	--color-syntax-constant: #f5a352;
+	--color-syntax-parameter: #f2d59b;
+	--color-syntax-punctuation: #a2aaa0;
+	--color-syntax-link: #7cc8ff;
+	--color-syntax-inserted: #7ee797;
+	--color-syntax-deleted: #ff9b94;
+	--color-syntax-changed: #f5a352;
+
+	/* ANSI terminal / Spindle CI log output */
+	--color-ansi-black: #2c322c;
+	--color-ansi-red: #ff9b94;
+	--color-ansi-green: #7ee797;
+	--color-ansi-yellow: #f5e27a;
+	--color-ansi-blue: #7cc8ff;
+	--color-ansi-magenta: #c8a6f7;
+	--color-ansi-cyan: #7fd4c8;
+	--color-ansi-white: #dcdbd3;
+	--color-ansi-bright-black: #889085;
+	--color-ansi-bright-red: #ffb4ae;
+	--color-ansi-bright-green: #a2f0b5;
+	--color-ansi-bright-yellow: #ffff11;
+	--color-ansi-bright-blue: #a4daff;
+	--color-ansi-bright-magenta: #dcc4fb;
+	--color-ansi-bright-cyan: #a6e6dd;
+	--color-ansi-bright-white: #f2f1eb;
+}
+
+/* diff viewer overrides: distinct gutter, legible line numbers, crisp +/- washes */
+:root:not([data-theme='light']) diffs-container,
+:root[data-theme='dark'] diffs-container,
+:root[data-palette-dark]:not([data-theme='light']) diffs-container {
+	--diffs-dark-bg: #121512;
+	--diffs-bg-gutter: #161a16;
+	--diffs-bg-gutter-wash: rgba(236, 235, 227, 0.03);
+	--diffs-bg-separator-override: #1e231e;
+	--diffs-fg-number-override: #889085;
+	--diffs-bg-addition-override: #162e20;
+	--diffs-bg-deletion-override: #35191d;
+	--diffs-addition-color-override: #7ee797;
+	--diffs-deletion-color-override: #ff9b94;
+	--diffs-editor-selection-bg: #253a4f;
+}
+
+:root:not([data-theme='light']) ::selection,
+:root[data-theme='dark'] ::selection {
+	background-color: #394336;
+	color: #f2f1eb;
+}
