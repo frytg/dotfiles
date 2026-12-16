@@ -51,6 +51,11 @@
 			"type": "http",
 			"url": "https://mcp.figma.com/mcp",
 			"disabled": false
+		},
+		"betterstack": {
+			"type": "http",
+			"url": "https://mcp.betterstack.com",
+			"disabled": false
 		}
 	}
 }
