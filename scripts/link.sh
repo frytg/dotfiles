@@ -80,6 +80,10 @@ for f in main.js mod.json factory-usage.js baseten-usage.js; do
 	cp "$(PWD)/herdr-app/mods/usage/$f" "$target"
 done
 
+# rex config: key bindings, modes, actions, and settings (see rex/README.md)
+mkdir -p ~/.config/rex
+ln -sf "$(PWD)/rex/init.lua" ~/.config/rex/init.lua
+
 # 1password ssh agent: which vaults the desktop agent offers
 mkdir -p ~/.config/1Password/ssh
 ln -sf "$(PWD)/1password/ssh/agent.toml" ~/.config/1Password/ssh/agent.toml
@@ -135,4 +139,7 @@ ln -sfh "$(PWD)" ~/.dotfiles
 mkdir -p "$HOME/.zsh_completions"
 if command -v kubectl >/dev/null 2>&1; then
   kubectl completion zsh > "$HOME/.zsh_completions/_kubectl" 2>/dev/null || true
+fi
+if command -v rex >/dev/null 2>&1; then
+  rex completion zsh > "$HOME/.zsh_completions/_rex" 2>/dev/null || true
 fi

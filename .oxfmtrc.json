@@ -19,7 +19,8 @@
 		".pi/agent/git/**",
 		".pi/agent/npm/**",
 		".pi/agent/settings.json",
-		"**/*.sops.*"
+		"**/*.sops.*",
+		"skills/rex/SKILL.md"
 	],
 	"sortImports": {
 		"groups": [

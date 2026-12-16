@@ -1,0 +1,3 @@
+-- Rex config: key bindings (rex.bind / rex.unbind), modes, actions, and settings.
+-- Docs: https://www.superlogical.com/rex/docs
+-- Validate with `rex config check`, apply without a restart with `rex config reload`.

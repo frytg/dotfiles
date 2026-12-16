@@ -39,6 +39,7 @@ Run `just` or `just --list` for all recipes under [`justfile`](./justfile) and [
 
 - [`AGENTS.md`](./AGENTS.md) and [`.agents/AGENTS.md`](./.agents/AGENTS.md) — repository rules and cross-project agent defaults
 - [`herdr-app/`](./herdr-app/README.md) — Herdr keys, settings, Dark Greeny theme, layout, and sidebar/tab mods (`just link` copies mods because Herdr does not hot-reload symlinks)
+- [`rex/`](./rex/README.md) — Rex `init.lua` (key bindings, actions, settings); the Rex skill and hook come from `rex skill setup`
 - [`factory/`](./factory/README.md) — shared Droid config; move an existing `~/.factory/settings.json` to `~/.factory/settings.local.json` before the first `just link` so shared defaults do not overwrite machine-specific settings, and keep `~/.factory/` itself local
 - [`.pi/`](./.pi/README.md) — pi coding agent config, extensions, and sops-encrypted env
 - [`skills/`](./skills/README.md) — portable Agent Skills and plugin manifests ([`plugin.json`](./plugin.json), [`.cursor-plugin/`](./.cursor-plugin/), [`.claude-plugin/`](./.claude-plugin/))

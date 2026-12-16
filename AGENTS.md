@@ -11,6 +11,7 @@ For cross-cutting rules (code style, secrets, commits, etc.) see [`.agents/AGENT
 - Commands: `commands/` holds slash-command prompts, linked into `~/.claude/commands`, `~/.cursor/commands`, and `~/.factory/commands` by `scripts/link.sh`.
   Keep them portable across all three harnesses (see [`docs/COMMANDS.md`](./docs/COMMANDS.md)).
 - Herdr: `herdr-app/` holds the window app config (keys, settings, theme, layout, mods), wired in `link.sh`.
+- Rex: `rex/init.lua` is linked to `~/.config/rex/init.lua` by `scripts/link.sh`. `skills/rex/SKILL.md` and the Rex hook in `claude/settings.json` are written by `rex skill setup`; rerun it rather than hand-editing them.
 - Tangled: `tangled/` holds the Deep Sage custom stylesheet for tangled.org (applied via Stylus or a browser CSS injector; not symlinked).
 - Droid: `factory/settings.json`, `factory/mcp.json`, `factory/statusline.sh`, and `.agents/AGENTS.md` are linked into `~/.factory/` by `scripts/link.sh`.
   Keep `~/.factory/` itself local because it also holds auth, sessions, and machine-specific settings.

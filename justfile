@@ -102,6 +102,13 @@ refresh-completions:
 	else \
 		echo "skipped: kubectl not on PATH"; \
 	fi
+	@if command -v rex >/dev/null 2>&1; then \
+		rex completion zsh > "$HOME/.zsh_completions/_rex" 2>/dev/null \
+			&& echo "ok: rebuilt ~/.zsh_completions/_rex" \
+			|| echo "warn: rex completion failed"; \
+	else \
+		echo "skipped: rex not on PATH"; \
+	fi
 	@echo "ok: removed ~/.zcompdump — compinit will rebuild it on next shell"
 
 [group('SYSTEM')]
