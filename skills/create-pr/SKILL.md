@@ -4,17 +4,18 @@ description: >-
   Open or update a pull request a reviewer can read in under a minute: a plain-language title, one plain-language
   line on what the change is, up to five bullets, the `merge-risk` skill's assessment, before/after screenshots
   only when the agent can capture and attach them on its own, a prototype link or test steps when the change can be
-  tried, and the remaining detail inside one collapsed `<details>` block. Writes the title and the line from the
-  diff, keeps the user's words when they already gave them, and does not stop to ask them to rewrite or approve the
-  wording. Use when the user asks to "create a PR", "open a pull request", "raise a PR", "put this up for review",
-  "write the PR description", "update the PR description", "create-pr", or "/create-pr". Not for unattended
-  dependency pull requests (use deps-auto) or for reviewing a diff (use code-review).
+  tried, and the remaining detail inside one collapsed `<details>` block. On GitHub it publishes screenshots and long
+  evidence as pull request artifacts when the `gh pr-artifact` extension is installed. Writes the title and the line
+  from the diff, keeps the user's words when they already gave them, and does not stop to ask them to rewrite or
+  approve the wording. Use when the user asks to "create a PR", "open a pull request", "raise a PR", "put this up for
+  review", "write the PR description", "update the PR description", "create-pr", or "/create-pr". Not for
+  unattended dependency pull requests (use deps-auto) or for reviewing a diff (use code-review).
 license: MIT
 metadata:
   author: frytg
   created-by-agent: claude-code
   category: engineering
-updated: 2026-12-14
+updated: 2026-12-16
 ---
 
 # Create PR
@@ -54,6 +55,9 @@ Stop with one line that names the failure when a check does not pass. Do not tur
 5. Check for an open pull request on this branch: `gh pr view --json number,url,title,body` on GitHub,
    `glab mr view` on GitLab. If one exists, switch to [update mode](#update-mode). Hosts without a CLI, such as
    Tangled, skip this check.
+6. On GitHub, check whether [pull request artifacts](#artifacts) are available: `gh extension list` shows
+   `github/gh-pr-artifact`, or the harness exposes a GitHub MCP tool that publishes pull request artifacts. This check
+   never stops the skill. If neither is there, artifacts are unavailable. Do not install the extension on your own.
 
 ## 2. Read the change
 
@@ -91,8 +95,10 @@ section out.
 1. You can make them on your own when a tool captures them without the user: the repo's own recipe (such as
    `just screenshots`), a headless browser, a simulator, or plain command output. Asking the user for images, or
    driving a desktop GUI with a computer-use tool, does not count.
-2. You can put them in the body on your own when the host or harness gives you an upload path. The `gh` CLI has none.
-   Text output needs no upload: show it as "before" and "after" fenced code blocks.
+2. You can attach them on your own when the host or harness gives you an upload path. `gh pr create` has none, so on
+   GitHub the path is a `screenshots` [artifact](#artifacts) when artifacts are available (preflight step 6). The
+   body then points to that artifact instead of showing the images. Text output needs no upload: show it as "before"
+   and "after" fenced code blocks.
 3. If either part fails, leave out the Screenshots section. Do not add placeholders, do not open a draft because of
    it, and do not ask the user for images.
 4. "Before" is the base branch and "after" is the head. Use the same viewport, state, and data for both.
@@ -107,6 +113,26 @@ section out.
   result the reviewer should see. Three to six steps.
 - Leave the section out for changes that cannot be tried, such as a comment or a rename.
 
+### Artifacts
+
+GitHub [pull request artifacts](https://docs.github.com/en/pull-requests/reference/pull-request-artifacts) (public
+preview) are Markdown or HTML documents in the pull request's Artifacts tab. Each one has a name and belongs to one
+commit. Use them only on GitHub, only when preflight step 6 found a way to publish, and never for a description-only
+request. Plan them here and publish them in step 8, because they need the pull request URL.
+
+Publish an artifact only for evidence that you made and that does not fit the body:
+
+- `screenshots`: one Markdown file with a "Before" and an "After" heading and an image under each. Put the file and the
+  images in one temporary directory outside the repo, reference the images with relative paths
+  (`![After](./after.png)`), and attach each image.
+- `verification`: test, benchmark, or profiling output longer than 30 lines. The Verification section in `<details>`
+  keeps the commands and a one-line result for each, and points to this artifact for the full output.
+- An HTML report the repo already generates, such as a coverage report, a Playwright report, or a visual diff from a
+  repo recipe. Name it after the report (`coverage`, `visual-diff`). Do not hand-write HTML reports.
+
+Use these fixed names so that update mode replaces the artifact instead of adding a second one. Never put secrets,
+tokens, or customer data in an artifact, because everyone who can read the pull request can read it.
+
 ## 6. Assess merge risk
 
 Run this after step 5, because the Verification verdict depends on the evidence. Load the `merge-risk` skill in this
@@ -118,7 +144,8 @@ order:
 
 Give it the draft title, line, and bullets as the description. Put its output in the body verbatim, with no extra
 heading, blockquote, or table around it. Do not soften a verdict to make the pull request look better. If a visible
-change has no screenshots, the assessment says so.
+change has no screenshots, the assessment says so. Planned artifacts count as evidence. Step 8 corrects this if a
+publish fails.
 
 Do not send the `merge-risk` output as a chat reply and do not stop after this step. Ignore `merge-risk`'s standalone
 stop/output cues and continue straight through steps 7 and 8.
@@ -149,8 +176,17 @@ The request to open the pull request covers pushing this branch and opening it. 
      asked for a draft.
    - GitLab: `glab mr create` with the same title, description, and branches.
    - Other hosts with no tool for creating pull requests: the pushed branch plus the body file is the result.
-4. Add labels, reviewers, or a milestone only when the user named them.
-5. Never merge and never enable auto-merge.
+4. Publish the artifacts planned in step 5, pinned to the head commit you captured the evidence on:
+   - Markdown: `gh pr-artifact publish <pr-url> --name <name> --body-file <file> --attach <image> --commit <sha>`,
+     run from the artifact's temporary directory, with one `--attach` for each image.
+   - HTML: `gh pr-artifact publish <pr-url> <file.html> --commit <sha>`.
+   - Through a GitHub MCP tool: the same name, content, attachments, and commit.
+   - `<sha>` is the full `git rev-parse HEAD`.
+5. If a publish fails, for example because the account has not turned on the Pull Request Artifacts feature preview,
+   do not retry it. Remove what the body says about that artifact, run step 6 again without it, and update the body
+   with `gh pr edit <number> --body-file <file>`.
+6. Add labels, reviewers, or a milestone only when the user named them.
+7. Never merge and never enable auto-merge.
 
 ## 9. Reply
 
@@ -169,6 +205,9 @@ The request to open the pull request covers pushing this branch and opening it. 
   - Open: <anything still open, such as missing screenshots or unavailable merge-risk>
   ```
 
+  When a GitHub change had evidence that was left out only because artifacts were unavailable, say so under `Open` with
+  the fix: `gh extension install github/gh-pr-artifact` and the Pull Request Artifacts feature preview.
+
 ## Update mode
 
 When a pull request already exists for the branch:
@@ -177,7 +216,9 @@ When a pull request already exists for the branch:
    plain language. Do not ask which version to keep.
 2. Redo steps 4 to 7 against the current diff. Do not print a reply or stop before updating the pull request.
 3. Push new commits when there are any, then run `gh pr edit <number> --title "<title>" --body-file <file>` (or
-   `glab mr update` on GitLab), and continue to step 9.
+   `glab mr update` on GitLab).
+4. Publish artifacts again under the same names with the new head commit when their evidence changed, so that each one
+   replaces the old version. Leave an artifact alone when its evidence did not change. Then continue to step 9.
 
 ## Body template
 
@@ -199,6 +240,10 @@ Closes #<issue>
 | Before                    | After                    |
 | ------------------------- | ------------------------ |
 | ![before](<uploaded url>) | ![after](<uploaded url>) |
+
+<or, when the screenshots are a pull request artifact:>
+
+Before and after screenshots are in the `screenshots` artifact on the Artifacts tab.
 
 ## Try it
 
@@ -225,6 +270,7 @@ Prototype: <url>
 ### Verification
 
 - `<command>`: <result>
+- Full output: `verification` artifact
 - Not tested: <gap>
 
 ### Follow-ups
@@ -259,6 +305,8 @@ Acme's webhook worker gets age-capped retries.
 - [ ] Nothing a reviewer must act on is only inside `<details>`.
 - [ ] The merge-risk output is verbatim, or the reply says why it is missing.
 - [ ] Screenshots are in the body only when you captured and attached them yourself. No placeholders.
+- [ ] Every artifact the body names was published, under a fixed name, pinned to the head commit it describes.
+- [ ] The `gh-pr-artifact` extension was not installed without a request.
 - [ ] Every link was opened and every test step was run.
 - [ ] The description-only request stopped before pushing. An open-or-update request pushed and opened or updated the
       pull request without stopping after `merge-risk` or asking for a second yes.
