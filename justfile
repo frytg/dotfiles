@@ -72,6 +72,12 @@ brew-uninstall:
 	-brew uninstall flyctl
 	-brew uninstall daytona
 	-brew untap daytonaio/cli
+	-brew uninstall pyenv
+	-gpgconf --kill gpg-agent
+	-brew uninstall gnupg pinentry
+	-brew uninstall ruby
+	-rm -f ~/.cache/zsh/gemdir
+	-mise uninstall --all conda:hurl
 
 # fix zsh compinit "insecure directories" prompt
 # Homebrew on macOS makes /opt/homebrew/share group-writable (drwxrwxr-x),

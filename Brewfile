@@ -56,11 +56,9 @@ brew "opentofu"
 brew "ouch"
 brew "pkl"
 brew "probe-rs" # Rust probe-rs
-brew "pyenv"
 brew "rage"
 brew "restic"
 brew "rsync"
-brew "ruby"
 brew "scw"
 brew "skyhook-io/tap/radar" # https://radarhq.io/docs/install
 brew "smartmontools" # smartctl for drive SMART status
