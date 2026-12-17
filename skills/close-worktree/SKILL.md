@@ -14,7 +14,7 @@ metadata:
   author: frytg
   created-by-agent: claude-code
   category: engineering
-updated: 2026-12-12
+updated: 2026-12-17
 ---
 
 # Close worktree
@@ -78,7 +78,10 @@ Stop and list what would be lost when any check fails. Do not stash, commit, or 
 3. The pull request for the branch is merged or closed. Skip this on a detached HEAD or when check 2 found no commits.
    - GitHub: `gh pr view <branch> --json state,url`. If it is still open, print its URL and ask once whether to clean
      up anyway. If there is no pull request, check 2 already decided.
-   - Tangled and other forges: run `git fetch origin`. The branch counts as merged when
+   - Tangled with a logged-in `tangled` CLI (`tangled auth status` passes): run `tangled pull view --repo <repo>
+     --no-patch` inside the worktree. It shows the pull request of the current branch and its state. Treat an open one
+     like GitHub above. If it finds no pull request, use the git check below.
+   - Tangled without the CLI, and other forges: run `git fetch origin`. The branch counts as merged when
      `git merge-base --is-ancestor HEAD origin/<base>` passes, or when `git cherry origin/<base> HEAD` prints only
      lines that start with `-`. Otherwise ask once whether its pull request is merged or closed, because a squash
      merge looks unmerged to git.

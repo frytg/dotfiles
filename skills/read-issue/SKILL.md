@@ -3,9 +3,9 @@ name: read-issue
 description: >-
   Read one issue from GitHub, Tangled, or any public tracker page and return it as a normalized brief: source, repo,
   number, title, state, author, labels, assignees, linked work, body, and comments oldest first, with every block
-  marked as the user's own text or outside text. GitHub goes through `gh`, Tangled through its AT Protocol records,
-  and any other public page through a local Firecrawl scrape. Read-only: never comments, labels, assigns, or closes.
-  Use when the user shares an issue URL or `owner/repo#12` and asks to "read the issue", "what does this issue say",
+  marked as the user's own text or outside text. GitHub goes through `gh`, Tangled through the `tangled` CLI, and
+  any other public page through a local Firecrawl scrape. Read-only: never comments, labels, assigns, or closes. Use
+  when the user shares an issue URL or `owner/repo#12` and asks to "read the issue", "what does this issue say",
   "summarize issue #12", "pull the issue in", "/read-issue", or when another skill such as `agent-task` needs an
   issue as input. Not for creating issues (use create-issue) or for other Tangled content (use tangled).
 license: MIT
@@ -13,7 +13,7 @@ metadata:
   author: frytg
   created-by-agent: claude-code
   category: engineering
-updated: 2026-12-14
+updated: 2026-12-17
 ---
 
 # Read issue
@@ -33,7 +33,7 @@ The skill only reads. It never writes to the tracker.
 ## Not for
 
 - Creating or editing issues. Use `create-issue`.
-- Files, pull requests, or repo metadata on Tangled. Use `tangled`.
+- Pull requests or repo metadata on Tangled. Use `tangled`.
 - Pull request reviews. A pull request URL is out of scope; say so and stop.
 
 ## 1. Resolve the reference
@@ -66,21 +66,22 @@ Find the source from the input:
 
 ### tangled
 
-1. Load the `tangled` skill through the harness's skill mechanism. If the harness lists none, read
-   `../tangled/SKILL.md` next to this skill. If neither exists, use **web** and say so under **Gaps**.
-2. Follow its workflow for an issue URL: resolve the repo DID (for `<repo-did>/issues/<n>`, you already have it; call
-   `org.tangled.repo.getRepoByRepoDid` for the canonical `<owner>/<repo>`), then read the `org.tangled.track.ticket`
-   record whose record key is the `<n>` in the URL, through the Bobbin API. Report `<n>` as the number.
-3. Fetch the comments with Bobbin's `org.tangled.feed.listComments` on the ticket's URI, oldest first. Don't read
-   `sh.tangled.*` records (`sh.tangled.repo`, `sh.tangled.repo.issue`, `sh.tangled.feed.comment`) from the author's
-   PDS: those are frozen pre-migration copies.
-4. Resolve each author's DID to a handle. Tangled has no signed-in user to compare against, so mark an author as
-   **you** only when the handle equals the repo owner in the URL and the user said that account is theirs. Otherwise
-   mark it **outside**.
-5. State, labels, and assignees are on the ticket view (`state`, `tangledLabels`, `assignees`). If a field is
-   missing, list it under **Gaps**. Do not guess.
-6. Issues and pull requests share one ticket collection, so an `/issues/<n>` URL can name a pull request. A ticket
-   with `targetBranch` set is a pull request: it is out of scope, so say so and stop.
+Read through the `tangled` CLI. Load the `tangled` skill (the CLI's own) for its headless environment and long flags.
+Reading a public repo needs no login.
+
+1. Run `tangled issue view <url> --comments --template json`. The issue URL names the repo, so it needs no `--repo`,
+   and the CLI accepts both URL forms, including `<repo-did>/issues/<n>`. Report `<n>` from the URL as the number. Take
+   the canonical `<owner>/<repo>` from `tangled repo view --repo <owner>/<repo or repo-did> --template json`
+   (`ownerHandle` and `name`); `--repo` takes the repo part of the URL, not the issue URL.
+2. Title and body are `value.title.text` and `value.body.text`. The opener is `author.handle`. State, labels,
+   assignees, and comments come from the same output. If a field is missing, list it under **Gaps**. Do not guess.
+3. If `tangled` warns that the ticket is a pull request (issues and pull requests share one ticket collection, and
+   a ticket with `value.targetBranch` is a pull request), it is out of scope, so say so and stop.
+4. Mark an author as **you** when their handle is one of the accounts `tangled auth status` lists. Mark every other
+   author **outside**.
+5. If the CLI is not installed, use **web** on the issue URL and name `just install-tangled` under **Gaps**. Then
+   mark an author as **you** only when the handle equals the repo owner in the URL and the user said that account is
+   theirs. Never read `sh.tangled.*` records from the author's PDS: those are frozen pre-migration copies.
 
 ### web
 

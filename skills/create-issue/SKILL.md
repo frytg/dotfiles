@@ -1,14 +1,15 @@
 ---
 name: create-issue
 description: >-
-  Turn a conversation, plan, or sketch into a publishable GitHub issue, optionally sliced into
-  tracer-bullet child issues linked with native sub-issue and blocking relationships. Use when the
+  Turn a conversation, plan, or sketch into a publishable GitHub or Tangled issue, optionally sliced
+  into tracer-bullet child issues linked with native sub-issue and blocking relationships (body
+  sections on Tangled). Use when the
   user asks to "create an issue", "open a ticket", "file this", "write a spec/PRD to GitHub",
   "break this into tickets", "slice this", or uses "create-issue", "to-spec", or "to-tickets"
   phrasing. Not for reading existing issues (use read-issue), standalone design docs (use rfc), or
   implementing an issue (use agent-task).
 license: MIT
-compatibility: Requires the gh CLI for GitHub publishing; falls back to local Markdown files when GitHub is not the target.
+compatibility: Requires the gh CLI for GitHub publishing and the tangled CLI for Tangled publishing; falls back to local Markdown files for other hosts.
 metadata:
   author: frytg
   category: engineering
@@ -32,7 +33,7 @@ user approval.
   "open a ticket", "file this", "write a spec/PRD to GitHub").
 - The user wants a larger change broken into vertically sliced, dependency-ordered tickets
   ("break this into tickets", "slice this", "to-tickets", "to-spec").
-- The user wants local Markdown issue drafts for a repo that is not hosted on GitHub.
+- The user wants local Markdown issue drafts for a repo that is not hosted on GitHub or Tangled.
 
 ## Not for
 
@@ -60,7 +61,9 @@ user approval.
 ### 1. Resolve target
 
 Need `owner/repo`: argument or URL the user gave, then `git remote get-url origin` if it points to
-`github.com`, otherwise ask once.
+`github.com` or `tangled.org`, otherwise ask once. A Tangled target needs `tangled auth status` to
+pass. If the `tangled` CLI is missing or logged out, use the local fallback and name
+`just install-tangled` or `tangled auth login <handle>` in the report.
 
 If the user provides an issue number or URL as source, fetch its body and comments and build from
 that plus the conversation.
@@ -128,10 +131,17 @@ Publish only after an explicit go ("create it", "publish", "LGTM", etc.).
   `issue_id`). Fall back to body-only `Parent` and `Blocked by` sections only when both CLI and
   REST linking fail. Return a compact index: number, title, URL, and blocked-by.
 
-- **Local fallback**: only when GitHub is not the target. Write under `${TMPDIR:-/tmp}/issues-<slug>/`
-  (`00-parent.md`, `01-...`) in dependency order using the same bodies (including `Parent` and
-  `Blocked by` sections since native links do not exist). Report the path. Never write draft files
-  into the repo unasked.
+- **Tangled**: create each issue with
+  `tangled issue create --repo <owner/repo> --title "<title>" --body - < <file>`, with the headless
+  environment and long flags from the `tangled` skill. The label and assignee rules above
+  apply to `--label` and `--assign`; check `tangled label list --repo <owner/repo>` before you pass a label. Tangled
+  has no sub-issues or blocking links, so create children in dependency order and give each one the
+  `Parent` and `Blocked by` sections, filled with the issue URLs the CLI printed for the parent and
+  blockers. Return the same compact index.
+- **Local fallback**: only when neither GitHub nor a logged-in Tangled CLI is the target. Write under
+  `${TMPDIR:-/tmp}/issues-<slug>/` (`00-parent.md`, `01-...`) in dependency order using the same bodies (including
+  `Parent` and `Blocked by` sections since native links do not exist). Report the path. Never write draft files into the
+  repo unasked.
 
 ### 7. Stop
 
@@ -191,7 +201,8 @@ they matter.
 - <edge or failure that matters>
 ```
 
-When native GitHub `--parent` and `--blocked-by` linking is unavailable (or for local drafts), add:
+When native GitHub `--parent` and `--blocked-by` linking is unavailable (always on Tangled, and for
+local drafts), add the sections below. On Tangled, write issue URLs instead of `#<n>`:
 
 ```markdown
 ## Parent

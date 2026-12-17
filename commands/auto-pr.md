@@ -21,11 +21,12 @@ body, and do not print intermediate step reports. Only step 7 writes the user-fa
 
 1. **Check first, change nothing.** Stop if a merge, rebase, cherry-pick, or revert is in progress, if there is no
    `origin` remote, or if the host's CLI is not logged in (`gh auth status` or `glab auth status`; skip this on other
-   hosts). Use the base branch the user named, or else the default branch. Run `git fetch origin <base>` and use
-   `origin/<base>` for every comparison in all steps, because the local base may hold the same unpushed commits as the
-   new branch. If there are no uncommitted changes and `git log origin/<base>..HEAD` is empty, say so and stop. If the
-   current branch is not the base and its pull request is already merged or closed, stop, because new commits there
-   would reuse a finished branch.
+   hosts). On Tangled, run `tangled auth status`. If the `tangled` CLI is missing or logged out, do not stop: continue
+   as a host with no pull request CLI. Use the base branch the user named, or else the default branch. Run
+   `git fetch origin <base>` and use `origin/<base>` for every comparison in all steps, because the local base may hold
+   the same unpushed commits as the new branch. If there are no uncommitted changes and `git log origin/<base>..HEAD` is
+   empty, say so and stop. If the current branch is not the base and its pull request is already merged or closed, stop,
+   because new commits there would reuse a finished branch.
 
 2. **Branch** with `mk-branch`, but only if the current branch is the base or default branch, or `HEAD` is detached.
    Otherwise, stay on the current branch, even if the text names another one, and mention that in the report. Branch
@@ -43,7 +44,8 @@ body, and do not print intermediate step reports. Only step 7 writes the user-fa
 5. **Open or update the pull request** with the `create-pr` skill. Follow its exact `Body template` and embed
    `merge-risk` verbatim inside the body. Do not stop after `merge-risk` or after drafting the body, and do not print
    the body as a separate reply. This step is only done after `git push` and `gh pr create` / `gh pr edit` (or
-   `glab mr create` / `glab mr update`, or writing the body file on hosts without a CLI) succeed. Files that step 3
+   `glab mr create` / `glab mr update`, or `tangled pull create` / `tangled pull resubmit` and `tangled pull edit`, or
+   writing the body file on hosts without a CLI) succeed. Files that step 3
    left out on purpose do not fail its clean-tree check, but any other uncommitted change does. Never add them to get a
    clean tree. Never push to the base branch, force-push, use `--no-verify`, merge, or enable auto-merge.
 
@@ -70,7 +72,7 @@ body, and do not print intermediate step reports. Only step 7 writes the user-fa
    - Sidetone: <Sidetone alert sent (<id>) | Sidetone push skipped: <reason>>
    ```
 
-   On a host with no pull request CLI (such as Tangled), replace the top line with
+   On a host with no pull request CLI (such as Tangled without a logged-in `tangled` CLI), replace the top line with
    `Pull request ready to open: <new pull request url>`, add `- Body file: <path>` after `Push:`, and print the title
    and full body below the report.
 

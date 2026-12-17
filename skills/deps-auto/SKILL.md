@@ -15,7 +15,7 @@ metadata:
   author: frytg
   created-by-agent: claude-code
   category: engineering
-updated: 2026-12-14
+updated: 2026-12-17
 ---
 
 # Automated dependency updates
@@ -55,13 +55,15 @@ Stop and report on the first failure. Do not work around it.
 1. The working tree is clean (`git status --porcelain` is empty). A dirty tree means someone else's work is in it.
 2. Fetch the base branch: `git fetch origin <base>`. Step 5 picks the work branch.
 3. For delivery `pr` or `push`: git has an author identity (`git config user.name` and `user.email` are set). Never change git config. In CI the automation must provide the identity.
-4. For delivery `pr`: the host CLI is authenticated. GitHub uses `gh auth status` (CI provides `GH_TOKEN`). GitLab uses `glab auth status`. For other hosts, see step 8.
+4. For delivery `pr`: the host CLI is authenticated. GitHub uses `gh auth status` (CI provides `GH_TOKEN`). GitLab uses `glab auth status`. Tangled uses `tangled auth status`; when the `tangled` CLI is missing or logged out, treat Tangled like the other hosts in step 8. For other hosts, see step 8.
 5. For delivery `pr`: no open pull request from an earlier run exists:
 
    ```bash
    gh pr list --state open --json headRefName,title,url \
      --jq '.[] | select((.headRefName | startswith("deps-auto/")) or (.title | startswith("chore(deps): dependency updates"))) | .url'
    ```
+
+   On Tangled, run `tangled pull list --repo <repo> --state open --limit 100 --template json` and look for the same title prefix. Use the long flags and headless environment from the `tangled` skill for every `tangled` command.
 
    If one exists, stop and report its URL. Do not stack a second one. Replace it only when the request says so: open the new pull request first, then close the old one with a comment that links the new one.
 
@@ -168,9 +170,10 @@ Skip for delivery `push`. Write the report (step 9) to a file in the scratchpad 
 
 - GitHub: `gh pr create --base <base> --head <branch> --title "chore(deps): dependency updates <YYYY-MM-DD>" --body-file <file>`. Add the `dependencies` label only if it already exists in the repo.
 - GitLab: `glab mr create` with the same title, description, and branches.
-- tangled.org and other hosts: if no tool for creating pull requests is available, the pushed branch is the result. Report the branch name and the URL where a human opens the pull request.
+- Tangled: `tangled pull create --repo <repo> --from <branch> --to <base> --title "chore(deps): dependency updates <YYYY-MM-DD>" --body - < <file>`. Add `--label dependencies` only if `tangled label list --repo <repo>` shows it.
+- Other hosts, and Tangled without a logged-in `tangled` CLI: the pushed branch is the result. Report the branch name and the URL where a human opens the pull request.
 
-Open as a draft when the repo has no tests, when any breaking update was applied, or when a Dockerfile update is not build-tested. Otherwise open it ready for review. Never merge and never enable auto-merge unless the request says so.
+Tangled has no draft pull requests. When the rule below asks for a draft there, open it anyway and put the reason at the top of the report. Open as a draft when the repo has no tests, when any breaking update was applied, or when a Dockerfile update is not build-tested. Otherwise open it ready for review. Never merge and never enable auto-merge unless the request says so.
 
 ## 9. Report
 

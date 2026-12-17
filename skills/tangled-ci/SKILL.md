@@ -8,13 +8,14 @@ description: >-
   Use when the user asks to "add CI", "update CI", "fix the pipeline", "add a lint/test/build/deploy workflow", "run
   this on every push", "add a nightly job", or "add a CI secret" in a repository hosted on tangled.org, mentions
   "spindle" or "Tangled pipelines", or edits any file under `.tangled/workflows/`. Not for migrating a repo or
-  first-time GitHub mirror setup (use migrate-to-tangled), reading Tangled content (use tangled), or GitHub Actions.
+  first-time GitHub mirror setup (use migrate-to-tangled), reading Tangled content (use tangled), or
+  GitHub Actions.
 license: MIT
 metadata:
   author: frytg
   created-by-agent: claude
   category: engineering
-updated: 2026-11-22
+updated: 2026-12-17
 ---
 
 # Tangled CI
@@ -39,7 +40,7 @@ Docs: [how CI works](https://tangled.org/docs/spindles/),
 ## Not for
 
 - Moving a repo to Tangled or setting up the GitHub mirror for the first time. Use `migrate-to-tangled`.
-- Reading files, issues, or pull requests from Tangled. Use `tangled`.
+- Issues, pull requests, or repo setup on Tangled. Use `tangled`, the CLI's own skill.
 - A repo that lives only on GitHub. If the repo has `.github/workflows/` and no Tangled remote, stop and say so.
 
 ## How a spindle runs workflows
@@ -70,10 +71,14 @@ These facts decide how you split and order work.
 5. **Write it** from the [template](#template) and the [house style](#house-style).
 6. **Check it locally.** No local spindle runner exists. Parse the file with a YAML parser that is already on the
    machine, then check every key against [Fields](#fields). Run the same `just` recipes locally to confirm they pass.
-7. **Hand over the browser steps.** Spindle selection and secrets are set in the web UI. List what the user must do
-   (see [Secrets](#secrets)). Never ask for a secret value in chat.
+7. **Hand over the setup steps.** List what the user must do: select a spindle under Settings → Pipelines (or
+   `tangled repo edit --repo <repo> --spindle <did-or-url>` when they know the spindle), and add each secret (see
+   [Secrets](#secrets)). Never ask for a secret value in chat.
 8. **Do not commit or push.** Tell the user that `git push` prints workflow compile errors, and that
    `git push -o verbose-ci` also lists skipped workflows.
+9. **Read the run** when the user pushes and asks how it went: `tangled pipeline status`, `list`, and `logs`, as the
+   `tangled` skill shows them. Start a `manual` run with `tangled pipeline trigger --repo <repo> --workflow <file>.yml`
+   only when the user asks for one.
 
 ## House style
 
@@ -268,8 +273,9 @@ variable with the same name.
    fi
    ```
 
-5. Tell the user to add it under the repository's **Settings → Pipelines → Secrets → Add secret**. A spindle must be
-   selected first. A value cannot be read back; to change it, delete it and add it again.
+5. Tell the user to add it themselves with `tangled secret add DEPLOY_TOKEN --repo <repo>`, which prompts without
+   echoing the value, or under the repository's **Settings → Pipelines → Secrets → Add secret**. The `tangled` skill
+   covers listing, deleting, and why `--value` is unsafe. A spindle must be selected first.
 
 Flag these to the user when they apply:
 
@@ -324,8 +330,8 @@ cache:
 - **Step fails on `nixos` although every command passed**: remove `-u` from the `set` line.
 - **Status `timeout`**: the run passed the 5-minute budget. Split the workflow, add a cache, or cut work.
 - **Secret is empty**: the run is untrusted, the name differs, or the secret sits on a different spindle.
-- **Pull request run stays blocked**: the author has no push access. A collaborator must approve it, and the approved
-  run still gets no secrets.
+- **Pull request run stays blocked**: the author has no push access. A collaborator must approve it
+  (`tangled pipeline approve --repo <repo> --pipeline <id>`), and the approved run still gets no secrets.
 - **Mirror push rejected from a shallow clone**: the push holds more new commits than `clone.depth`. Raise the depth.
 - **Cache never restores**: untrusted run, no operator cache storage, or `zstd` is missing in the image.
 
@@ -337,4 +343,4 @@ cache:
 - [ ] Steps call `just` recipes, and those recipes pass locally.
 - [ ] No secret value is in the file. Tool versions are pinned.
 - [ ] The `set` line matches the image.
-- [ ] The reply lists the browser steps (spindle, secrets) and the push hint. Nothing was committed or pushed.
+- [ ] The reply lists the setup steps (spindle, secrets) and the push hint. Nothing was committed or pushed.
