@@ -20,7 +20,8 @@
 		".pi/agent/npm/**",
 		".pi/agent/settings.json",
 		"**/*.sops.*",
-		"skills/rex/SKILL.md"
+		"skills/rex/SKILL.md",
+		"skills/tangled/SKILL.md"
 	],
 	"sortImports": {
 		"groups": [

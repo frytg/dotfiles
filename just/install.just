@@ -71,6 +71,12 @@ install-origin:
 	curl -fsSL https://downloads.cursor.com/origin/install.sh | sh
 	origin auth login
 
+# install or update the Tangled CLI (`tangled`) into ~/.local/bin, then check its login (see https://cli.tangled.org)
+[group('INSTALL')]
+install-tangled:
+	curl -fsSL https://cli.tangled.org/install.sh | sh
+	tangled auth status || echo 'not logged in yet: run `tangled auth login <handle>`'
+
 # install Vercel fx CLI
 [group('INSTALL')]
 install-fx:

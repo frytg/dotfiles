@@ -39,6 +39,7 @@ run:
 	bun install --global vlt
 	-gcloud components update --quiet
 	-hc update
+	@if command -v tangled >/dev/null 2>&1; then mkdir -p skills/tangled && cp "$(tangled skill path)" skills/tangled/SKILL.md; fi
 	just --yes decrypt-env .pi/.env.personal.sops.yaml
 	container system start
 	-just macos

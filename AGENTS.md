@@ -12,7 +12,7 @@ For cross-cutting rules (code style, secrets, commits, etc.) see [`.agents/AGENT
   Keep them portable across all three harnesses (see [`docs/COMMANDS.md`](./docs/COMMANDS.md)).
 - Herdr: `herdr-app/` holds the window app config (keys, settings, theme, layout, mods), wired in `link.sh`.
 - Rex: `rex/init.lua` is linked to `~/.config/rex/init.lua` by `scripts/link.sh`. `skills/rex/SKILL.md` and the Rex hook in `claude/settings.json` are written by `rex skill setup`; rerun it rather than hand-editing them.
-- Tangled: `tangled/` holds the Deep Sage custom stylesheet for tangled.org (applied via Stylus or a browser CSS injector; not symlinked).
+- Tangled: `tangled/` holds the Deep Sage custom stylesheet for tangled.org (applied via Stylus or a browser CSS injector; not symlinked). `skills/tangled/SKILL.md` is the `tangled` CLI's own skill, copied from `tangled skill path` by `just run`; rerun it rather than hand-editing the file. House Tangled guidance goes in `skills/tangled-ci/` or the skill that uses it.
 - Droid: `factory/settings.json`, `factory/mcp.json`, `factory/statusline.sh`, and `.agents/AGENTS.md` are linked into `~/.factory/` by `scripts/link.sh`.
   Keep `~/.factory/` itself local because it also holds auth, sessions, and machine-specific settings.
 - fx: `scripts/link.sh` links `fx/agents/` and `.agents/AGENTS.md` into `~/.fx/`. fx refuses a linked `settings.json`, so put shared preferences in `just fx-config` (see [`fx/README.md`](./fx/README.md)).

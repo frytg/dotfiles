@@ -1,275 +1,368 @@
 ---
 name: tangled
-description: Retrieve content from tangled.org, a federated git platform built on AT Protocol. Use when the user shares a tangled.org URL or asks to fetch/read/inspect content from any Tangled knot. Public repos read without auth — files come over plain HTTP at /raw/{ref}/{path} or the knot's XRPC; issues, PRs, comments, and labels are `org.tangled.*` records on the repo's own account on its knot, read through the Bobbin API at api.tangled.org.
-license: MIT
-metadata:
-  author: frytg
-  created-by-agent: pi
-  category: engineering
-updated: 2026-12-14
+description: Use the tangled CLI to create and set up Tangled repositories, log in, push over HTTPS, configure CI, and work with issues and pull requests. Use when the user mentions Tangled, tangled.org or tngl.sh, or asks to work with issues, pull requests, pipelines or secrets in a Tangled repository.
 ---
 
-# Tangled
+# tangled
 
-[Tangled](https://tangled.org) is a federated git forge built on AT Protocol. Git data lives on knots. Since the
-[forge release](https://tangled.org/blog/forge/) (October 2026), issues, pull requests, comments, reactions and labels
-live on the knot too, next to the code, as records in the **repository's own account**. They no longer live on the
-author's PDS. Read them through [Bobbin](https://tangled.org/docs/api/bobbin/), Tangled's read-only XRPC API at
-`https://api.tangled.org`. Every read in this skill is unauthenticated.
+This skill is for `tangled 0.1.0`. To get the latest skill, run `tangled skill path` and read the file it prints. Do this first if `tangled --version` prints a different version, or if you didn't get this file from `tangled skill path`.
 
-The reference docs are also served as Markdown: append `.md` to a docs path, for example
-`https://tangled.org/docs/reference/records.md`, `/docs/reference/identifiers.md`, `/docs/api/bobbin.md`,
-`/docs/api/knot.md`.
+`tangled` works with Tangled repositories, issues, pull requests and CI from the terminal.
 
-## Data model in one pass
+Run `tangled <command> --help` for every flag and more examples.
 
-- **Repository DID.** Every repo has its own `did:plc`, separate from the owner's. Its DID document names the knot as
-  both `#atproto_pds` (bare origin, e.g. `https://knot.example.com`) and `#tangled_knot` (which may carry a
-  `/repo/<id>` path suffix), so the knot acts as the repo's PDS. The repo DID never changes, even on rename or
-  transfer.
-- **Repo account records** (on the knot, URI starts with the repo DID): `org.tangled.repo.manifest/self` (metadata and
-  `declaration: {owner, name}`), `org.tangled.track.ticket` (issues and PRs), `org.tangled.review.patch` (PR
-  revisions), `org.tangled.feed.comment`, `org.tangled.feed.reaction`, `org.tangled.label.definition`,
-  `org.tangled.git.refs/self`.
-- **User PDS records** (URI starts with the person's DID): `org.tangled.repo.declaration/<slug>` (the owner's half of
-  the name claim, `{repo: <repoDid>}`), `org.tangled.actor.profile/self`, stars, follows, vouches, SSH keys, strings,
-  and `org.tangled.graph.attestation` (proof that a knot-written record is really theirs).
-- **Two-sided name claims.** A repository resolves under `{owner}/{slug}` only while `org.tangled.repo.declaration/<slug>`
-  on the owner's PDS and `org.tangled.repo.manifest/self` on the repo account agree. After renames, stale
-  `org.tangled.repo.declaration` records can remain on the owner's PDS pointing to the same repo DID; always trust the
-  manifest's `declaration.{owner, name}` for the canonical URL.
-- **Who wrote it.** A record on the repo account was written by the knot, so the URI authority is the repo, not the
-  author. The author is in `x-tngl-editor` (raw record) or `author` / `editor` (Bobbin views).
-- **Issues and PRs are one collection.** A ticket with `targetBranch` set is a pull request. State is in the ticket:
-  `open`, `closed`, or `completed` (merged).
-- **Legacy records.** Old `sh.tangled.*` records (`sh.tangled.repo`, `sh.tangled.repo.issue`, `sh.tangled.feed.comment`,
-  ...) still sit on users' PDSes, but they are frozen pre-migration copies. Never resolve or list repositories from
-  `sh.tangled.repo`, and don't read issues or comments from `sh.tangled.*`.
+## Write complete commands
 
-## URL anatomy
+Every command you run must say exactly what it acts on. Don't rely on defaults, guesses from the checkout, or shorthands:
 
-URLs on tangled.org come in two forms:
+- Use the long form of every flag, such as `--repo`, `--title`, `--body`, `--attach`, `--template`, `--user` and `--pipeline`. Never use short flags such as `-R`, `-t`, `-b`, `-a`, `-T`, `-u` or `-p`.
+- Use the full command names, such as `pull`, `list` and `delete`. Never use aliases such as `pr`, `ls` or `rm`.
+- Pass `--repo OWNER/NAME` to every command that works on a repository, even inside a checkout. To find `OWNER/NAME` for a checkout, run `tangled repo view --template json` once inside the checkout and join `ownerHandle` and `name` with a slash.
+- Pass the ID of the issue, pull request or pipeline, the branch, and the target branch, even when `tangled` could work them out.
+- Use the same long flags in `git` and `jj` commands.
 
-- **Name form:** `https://tangled.org/{owner}/{repo}/...`, where `{owner}` is a handle or account DID.
-- **Repo-DID form:** `https://tangled.org/{repo-did}` and `https://tangled.org/{repo-did}/...`, which 307-redirect to
-  the canonical `/{owner}/{repo}/...` path.
+The examples below use the repository `alice.tngl.sh/my-project`. Replace it with the real one.
 
-Common routes (replace `/{owner}/{repo}` with `/{repo-did}` for the DID form):
+## Run headless
 
-- `/{owner}/{repo}`: repo landing.
-- `/{owner}/{repo}/tree/{ref}/{path...}`: directory view.
-- `/{owner}/{repo}/blob/{ref}/{path...}`: file view. Supports `#L{n}` and `#L{n}-L{m}` line anchors.
-- `/{owner}/{repo}/raw/{ref}/{path...}`: raw file. Redirects to Bobbin, so always use `curl -L`.
-- `/{owner}/{repo}/issues/{key}` and `/{owner}/{repo}/pulls/{key}`: one ticket. `/issues/{key}` redirects to
-  `/pulls/{key}/latest` when the ticket is a PR, and the reverse.
-- `/{owner}/{repo}/issues`, `/pulls`, `/pulls/new`, `/branches`, `/commits/{ref}`: list and action pages.
+Always run `tangled` without prompts, editors, pagers, colors or terminal graphics. Set these in the environment of every command:
 
-`{key}` is the ticket's **record key**. Tickets migrated from the old appview kept small numeric keys (`1`, `2`, ...).
-New tickets get a TID (`3lzq4w5qk2c2a`). Either way, the URL segment is the rkey, so look it up directly. Don't sort by
-`createdAt` to map a number to a record.
-
-## Resolve the owner and repo
-
-Every API call below takes the **repo DID**, so resolve it first.
-
-### Owner + name to repo DID
-
-```bash
-API=https://api.tangled.org/xrpc
-OWNER=alice.example.com
-NAME=proj
-
-# 1. Handle to DID (any atproto resolver works; skip if the owner is already a DID)
-OWNER_DID=$(curl -s "https://slingshot.microcosm.blue/xrpc/com.atproto.identity.resolveHandle?handle=$OWNER" \
-	| jq -r .did)
-
-# 2. Owner + name to repo: the manifest URI's authority is the repo DID, `knot` is its host
-REPO=$(curl -s "$API/org.tangled.repo.getRepoByName?owner=$OWNER_DID&name=$NAME")
-REPO_DID=$(echo "$REPO" | jq -r '.uri | split("/")[2]')
-KNOT=$(echo "$REPO" | jq -r .knot)
+```sh
+export NO_COLOR=1
+export TANGLED_INTERACTIVE=never
+export TANGLED_HYPERLINKS=never
+export TANGLED_PAGER=cat
+export TANGLED_DIFF_PAGER=cat
+export TANGLED_CONFIG_ITEMS='ui.graphics=none'
+export GIT_TERMINAL_PROMPT=0
 ```
 
-`getRepoByName` also returns `defaultBranch` and the manifest in `value` (description, topics, spindle DID, fork
-source).
+- `TANGLED_INTERACTIVE=never` stops `tangled` from opening an editor. A command that needs text you didn't give fails and names the flag to pass instead, such as `--title` and `--body`.
+- `TANGLED_PAGER=cat` turns the pager off. Don't use `false`, because `tangled` would try to run it as the pager.
+- `TANGLED_CONFIG_ITEMS` takes `NAME=VALUE` config items, one per line. `ui.graphics=none` turns off terminal images.
+- Pass `--template json` when you need to parse the output.
+- Pass long bodies on stdin with `--body -` so that the shell doesn't mangle them.
 
-### Repo DID to canonical owner, name, and web URL
+Run `tangled config list --show-origin` to check which settings are in effect.
 
-Use this when you start from a repo-DID URL (`https://tangled.org/did:plc:repoxyz`) or a DID-form git remote
-(`git@tangled.org:did:plc:repoxyz`):
+## Create a repository
 
-```bash
-API=https://api.tangled.org/xrpc
-REPO_DID=did:plc:repoxyz
-
-REPO=$(curl -s "$API/org.tangled.repo.getRepoByRepoDid?repoDid=$REPO_DID")
-OWNER_DID=$(echo "$REPO" | jq -r .value.declaration.owner)
-NAME=$(echo "$REPO" | jq -r .value.declaration.name)
-KNOT=$(echo "$REPO" | jq -r .knot)
-OWNER_HANDLE=$(curl -s "https://plc.directory/$OWNER_DID" \
-	| jq -r '.alsoKnownAs[0] | sub("^at://"; "")')
-
-# Canonical web URL: https://tangled.org/$OWNER_HANDLE/$NAME
+```sh
+tangled repo create my-project --description "What it does" --knot knot1.tangled.sh --visibility public --default-branch main
 ```
 
-Never derive the canonical web URL from legacy `sh.tangled.repo` records, from an unverified
-`org.tangled.repo.declaration` slug, or from a knot's `git push` hook banner: stale declarations from earlier renames
-can still point at the same repo DID and produce 404 URLs.
+- `--knot` is the knot that hosts the repository. Without it, `tangled` uses `repo.default-knot`.
+- `--visibility private` limits access to the owner and the collaborators.
+- `--website`, `--topic` and `--spindle` set the rest of the manifest. You can change them later with `tangled repo edit`.
+- You must be logged in. See [Manage accounts](#manage-accounts).
 
-### List an owner's repositories
+`repo create` doesn't make a local checkout. Clone the new, empty repository:
 
-```bash
-curl -s "$API/org.tangled.repo.listRepos?subject=$OWNER_DID&limit=50"
+```sh
+git clone https://tangled.org/alice.tngl.sh/my-project
+cd my-project
 ```
 
-`listRepos` returns only active repositories where `org.tangled.repo.declaration` and `org.tangled.repo.manifest/self`
-agree. Each item's `uri` holds the repo DID and `value.declaration.name` holds the active name. List items may omit
-`knot`, so fetch `getRepoByRepoDid` or the repo's PLC document when you need the knot host.
+Clone it rather than running `git init` and `git remote add`. A knot can create the repository with SHA-256 object IDs, and `git init` makes a SHA-1 repository, so the first push fails with "the receiving end does not support this repository's hash algorithm". A clone always takes the hash algorithm of the remote. `tangled repo view --repo alice.tngl.sh/my-project --template json` prints the repository's as `objectFormat`, and `git rev-parse --show-object-format` prints the checkout's.
 
-## Read issues and pull requests
+To publish code that is already in a local repository, check that its hash algorithm matches the new repository before you add the remote. Git can't convert a SHA-1 history to SHA-256. If they differ, tell the user rather than rewriting their history.
 
-```bash
-# One ticket (issue or PR) with author handle, repo summary, labels, assignees
-curl -s "$API/org.tangled.track.getTicketView?uri=at://$REPO_DID/org.tangled.track.ticket/$KEY"
+The knot can take a few seconds to serve a new repository. If the clone or the first push fails with "not found", wait and try again.
 
-# List issues / PRs, newest first by default
-curl -s "$API/org.tangled.repo.listIssues?subject=$REPO_DID&state=open&limit=50"
-curl -s "$API/org.tangled.repo.listPulls?subject=$REPO_DID&status=open&limit=50"
+## Set up a repository
 
-# Comments on a ticket, oldest first
-curl -s "$API/org.tangled.feed.listComments?subject=at://$REPO_DID/org.tangled.track.ticket/$KEY&order=asc&limit=100"
+### Push over HTTPS
 
-# Counts
-curl -s "$API/org.tangled.repo.countIssues?subject=$REPO_DID&state=open"
+```sh
+tangled auth setup-git --repo alice.tngl.sh/my-project
+git push origin main
 ```
 
-Notes on the responses:
+`setup-git` sets `tangled` as the git credential helper for the repository's knot, in the `.git/config` of the current checkout only. On each push, the helper gets a fresh token from your PDS and gives it to the knot. Nothing is written to your global git config.
 
-- `getTicketView` returns `title.text`, `body.text`, `state`, `author.handle`, `tangledLabels`, `assignees`,
-  `createdAt`, and `targetBranch` for PRs. The `author` is whoever opened the ticket, not whoever last edited or
-  closed it.
-- List items carry `author` (DID), `state`, `commentCount`, and the raw record in `value`. Title and body are
-  `value.title.text` and `value.body.text`.
-- `listIssues` filters `state` by `open` or `closed`. `listPulls` filters `status` by `open`, `closed`, or `merged`.
-  Both accept `author` (a DID) and `order` (`asc` or `desc`).
-- Comments carry `editor` (author DID), `body.text`, `createdAt`, and an optional `replyTo`.
-- Paginate with the returned `cursor` until it is absent. `limit` goes up to 1000. `total` gives the full count.
-- Label definitions: `org.tangled.label.listDefinitions?subject=$REPO_DID`.
-- PR revisions are `org.tangled.review.patch` records (`{ticket, base, head, source}` commit IDs), one per
-  resubmission. For the diff itself, read the PR page or fetch the branch with git.
+- Run it once per checkout, from inside the checkout, after you clone and log in.
+- Pushes act as the current account. To pin one account to this checkout, run `tangled auth setup-git --repo alice.tngl.sh/my-project --user alice.tngl.sh`. This also makes every `tangled` command in the checkout act as that account.
+- A push that fails with "could not read Username" means that the checkout has no helper. Run `tangled auth setup-git --repo alice.tngl.sh/my-project`.
+- A push that fails with 403 means that the account can't push to the repository. Ask the owner to add it as a collaborator.
 
-Search across tickets: `org.tangled.search.query?repo=$REPO_DID&kind=issue&q=<text>` (`kind` is `issue` or `pull`).
+### Configure CI with a spindle
 
-### Fallback: the knot as PDS
+A spindle runs the workflows in `.tangled/workflows/*.yml`. Give the repository a spindle first. Only the owner can do this:
 
-When Bobbin is down or lagging (it rebuilds its index from scratch on restart), read the records straight from the
-knot. It answers the standard `com.atproto.repo.*` methods for the repo account.
-
-Without Bobbin, `getRepoByName` is not available, so find the repo DID and knot from the source records. The owner's
-PDS holds `org.tangled.repo.declaration/<slug>` (slug is the lowercased repo name), and the repo DID's PLC document
-names the knot:
-
-```bash
-# Owner DID (from "Resolve the owner and repo") to owner PDS
-OWNER_PDS=$(curl -s "https://plc.directory/$OWNER_DID" \
-	| jq -r '.service[] | select(.id=="#atproto_pds") | .serviceEndpoint')
-
-# Declaration record to repo DID (never read legacy sh.tangled.repo)
-SLUG=$(echo "$NAME" | tr '[:upper:]' '[:lower:]')
-REPO_DID=$(curl -s "$OWNER_PDS/xrpc/com.atproto.repo.getRecord?repo=$OWNER_DID&collection=org.tangled.repo.declaration&rkey=$SLUG" \
-	| jq -r .value.repo)
-
-# Repo DID's PLC document to bare knot host (#atproto_pds is the origin; #tangled_knot may carry a /repo/<id> path)
-KNOT=$(curl -s "https://plc.directory/$REPO_DID" \
-	| jq -r '([.service[] | select(.id=="#atproto_pds") | .serviceEndpoint][0] // [.service[] | select(.id=="#tangled_knot") | .serviceEndpoint][0]) | sub("^https?://"; "") | split("/")[0]')
+```sh
+tangled repo edit --repo alice.tngl.sh/my-project --spindle did:web:spindle.example.com
 ```
 
-Then read the records (including `org.tangled.repo.manifest/self` to verify the canonical owner and name, or to resolve
-a repo DID back to `{owner}/{name}` without Bobbin):
+If you don't know which spindle to use, ask the user. Don't search for one.
 
-```bash
-curl -s "https://$KNOT/xrpc/com.atproto.repo.getRecord?repo=$REPO_DID&collection=org.tangled.repo.manifest&rkey=self"
-curl -s "https://$KNOT/xrpc/com.atproto.repo.getRecord?repo=$REPO_DID&collection=org.tangled.track.ticket&rkey=$KEY"
-curl -s "https://$KNOT/xrpc/com.atproto.repo.listRecords?repo=$REPO_DID&collection=org.tangled.feed.comment&limit=100"
-curl -s "https://$KNOT/xrpc/com.atproto.repo.describeRepo?repo=$REPO_DID"   # lists the collections
+A minimal workflow, in `.tangled/workflows/check.yml`:
+
+```yaml
+when:
+  - event: ["push", "pull_request"]
+    branch: main
+
+engine: microvm
+image: nixos
+
+dependencies:
+  - go
+
+steps:
+  - name: test
+    command: go test ./...
 ```
 
-To list an owner's repos without Bobbin, list `org.tangled.repo.declaration` on `$OWNER_PDS` (never `sh.tangled.repo`),
-then keep only slugs whose target repo's `org.tangled.repo.manifest/self` matches `declaration.owner == $OWNER_DID` and
-lowercased `declaration.name == <slug>`.
+Push it to start the first run. If a workflow has an error, `git push` prints it. Add `--push-option=verbose-ci` to the push to also see the skipped workflows.
 
-Raw records have no derived fields: no `commentCount`, no author handle, and comments come unfiltered, so match
-`value.subject.uri` against the ticket URI yourself. If Bobbin is up but returns no `knot` for the repo, use the
-PLC lookup above for `KNOT`.
+```sh
+# The pipelines of one commit or branch
+tangled pipeline list --repo alice.tngl.sh/my-project --revision fix-crash --limit 10
 
-`atproto.md` also reads these records (`https://atproto.md/at://$REPO_DID/org.tangled.track.ticket/$KEY`), because it
-follows the repo DID to the knot. Prefer Bobbin for anything that needs joins or filters.
+# The pipelines that pushes started
+tangled pipeline list --repo alice.tngl.sh/my-project --trigger push --limit 10
 
-## Read files
+# The latest pipeline on a branch; exits with status 1 if a workflow failed
+tangled pipeline status --repo alice.tngl.sh/my-project --branch main --exit-status
 
-```bash
-# Raw file: tangled.org redirects to Bobbin, so -L is required
-curl -sL "https://tangled.org/$OWNER/$NAME/raw/main/README.md"
+# Follow a pipeline until it finishes; exits with status 1 if a workflow failed
+tangled pipeline logs --repo alice.tngl.sh/my-project --pipeline PIPELINE_ID --exit-status
 
-# Straight from the knot: file, directory listing, commits
-curl -s "https://$KNOT/xrpc/org.tangled.git.getBlob?repo=$REPO_DID&ref=main&path=README.md"
-curl -s "https://$KNOT/xrpc/org.tangled.git.getTree?repo=$REPO_DID&ref=main&path=src"
-curl -s "https://$KNOT/xrpc/org.tangled.git.listCommits?repo=$REPO_DID&ref=main&limit=10"
+# Run the failed workflows of a pipeline again
+tangled pipeline retry PIPELINE_ID --repo alice.tngl.sh/my-project --failed
 ```
 
-`ref` takes a branch, tag, or commit ID. `getBlob` and `getTree` default it to `HEAD`, but `listCommits` requires it
-and returns `InvalidRequest` without it. `getTree` returns `entries` with name, mode, size, and
-each entry's last commit. The knot also has `getBranch`, `listBranches`, `listTags`, `getDiff`, `getBlame`, and
-`getArchive`. See `https://tangled.org/docs/api/knot.md`.
+- Take `PIPELINE_ID` from `pipeline list`. Pass `--template json` to read it reliably.
+- `pipeline logs --exit-status` lets you wait for CI and check the result in one command.
 
-New repos use SHA-256 object IDs (64 hex characters). Repos migrated from the old Go knot keep SHA-1 (40). Don't assume
-a fixed hash length.
+### Add CI secrets
 
-## Git clone
+Every step of every workflow gets each secret as an environment variable named after its key. Log in as the owner or a collaborator.
 
-Clone from the knot that hosts the repo. A knot serves each repo by owner and name, or by repo DID:
-
-```bash
-git clone git@tangled.org:alice.example.com/proj
-git clone git@$KNOT:did:plc:repoxyz
-git clone https://$KNOT/did:plc:repoxyz
+```sh
+printf %s "$TOKEN" | tangled secret add DEPLOY_TOKEN --repo alice.tngl.sh/my-project
+tangled secret list --repo alice.tngl.sh/my-project
+tangled secret delete DEPLOY_TOKEN --repo alice.tngl.sh/my-project
 ```
 
-- A trailing `.git` works on the name form but **not** on the DID form.
-- The DID form survives renames. The name form follows the current slug.
-- Self-hosted knots may listen for SSH on port 2222: `ssh://git@knot.example.com:2222/did:plc:repoxyz`.
+- Pass the value on stdin, not with `--value`, because other programs on the machine can read command arguments.
+- No one can read a value back. To change a secret, delete it and add it again.
+- `secret add` fails with "has no spindle in its manifest" until the repository has a spindle.
 
-For anything beyond a few files, clone and read the working copy instead of fetching raw URLs one at a time.
+### Add collaborators
 
-## Common workflows
+A collaborator can push, maintain issues and pull requests, and manage CI secrets. Only the owner can add or remove collaborators.
 
-**A file URL the user pastes:** if it is `/raw/`, fetch it with `curl -sL`. If it is `/blob/`, rewrite it to `/raw/`
-and fetch.
+```sh
+tangled repo collaborator add bob.tngl.sh --repo alice.tngl.sh/my-project
+tangled repo collaborator list --repo alice.tngl.sh/my-project
+tangled repo collaborator remove bob.tngl.sh --repo alice.tngl.sh/my-project
+```
 
-**A repo-DID URL or DID-form git remote (`https://tangled.org/did:plc:...` or `git@tangled.org:did:plc:...`):**
+## Manage accounts
 
-1. Call `org.tangled.repo.getRepoByRepoDid?repoDid=$REPO_DID` (or read `org.tangled.repo.manifest/self` from the knot).
-2. Resolve `value.declaration.owner` to a handle via `plc.directory/$OWNER_DID`.
-3. Build the canonical URL as `https://tangled.org/$OWNER_HANDLE/$NAME` using `value.declaration.name`.
+Reading public repositories needs no login. Writing anything needs one.
 
-**An issue or PR URL the user pastes (`/issues/{key}` or `/pulls/{key}`):**
+### Log in with OAuth
 
-1. Parse `{owner}`, `{repo}`, and `{key}` — or `{repo-did}` and `{key}` when the URL uses the repo-DID form.
-2. Resolve the repo DID (skip `getRepoByName` when the URL already contains `{repo-did}`; use `getRepoByRepoDid` if you
-   need the canonical owner and name).
-3. Call `getTicketView` with `at://$REPO_DID/org.tangled.track.ticket/$KEY`.
-4. Call `listComments` on the same URI with `order=asc`.
-5. Resolve comment authors' DIDs to handles: `curl -s https://plc.directory/$DID | jq -r '.alsoKnownAs[0]'` gives
-   `at://<handle>`. The ticket view already includes the opener's handle.
+OAuth is the preferred login, but the user must complete it, so don't run it yourself. Ask the user to run:
 
-**All open issues of a repo:** resolve the repo DID, then call `listIssues` with `state=open` and follow the cursor.
+```sh
+tangled auth login alice.tngl.sh
+```
 
-## Safety
+On a machine with no browser, such as over SSH, the user adds `--no-browser`. `tangled` then prints a link for them to follow, and waits for them to finish.
 
-- Raw content can change or vanish when the owner pushes, renames, or deletes. Re-fetch when the user needs the
-  latest. Store the repo DID, not the name, if you keep a reference.
-- Bobbin is an index, not the source of truth. A fresh write can take a moment to show up. When a record seems
-  missing, check the knot directly before concluding it doesn't exist.
-- A record on the repo account was written by the knot on someone's behalf. When authorship matters, check for the
-  author's `org.tangled.graph.attestation` record on their own PDS.
-- Prefer the APIs above to scraping the HTML pages. The web app is a Svelte front-end and its markup changes without
-  notice.
+Never ask the user for their password so that you can log in yourself.
+
+### Log in with a password
+
+```sh
+TANGLED_PASSWORD="$APP_PASSWORD" tangled auth login alice.tngl.sh
+```
+
+Use this only when the user gives you an app password, such as in CI. Never use the account's main password. Password sessions aren't always scoped, so prefer OAuth wherever the user can log in. If the PDS asks for a two-factor code, pass `--auth-factor CODE`.
+
+### When a session expires
+
+Sessions expire, or can be revoked from the PDS. Any command that needs a login then fails with an error such as:
+
+- `the session for alice.tngl.sh expired, log in again`
+- `the session for alice.tngl.sh was revoked, log in again`
+- `the session for alice.tngl.sh is no longer valid, log in again`
+- `the saved session is gone; run tangled auth login again`
+- `the OAuth session could not be restored (...); run tangled auth login again`
+
+A `git push` through the credential helper fails too. Run `tangled auth status` to see which accounts are still `valid`.
+
+Don't retry the command, and don't try to work around the error. Stop and ask the user to log in again with the handle from the error:
+
+```sh
+tangled auth login alice.tngl.sh
+```
+
+When they have logged in, run the failed command again.
+
+### Several accounts
+
+```sh
+tangled auth status
+tangled auth switch bob.tngl.sh
+tangled issue list --repo alice.tngl.sh/my-project --user bob.tngl.sh
+tangled auth logout --user bob.tngl.sh
+```
+
+- Each login makes that account the default, unless you pass `--no-switch`.
+- `--user` (or `TANGLED_USER`) acts as another account for one command.
+- An account pinned with `tangled auth setup-git --user` wins over the default inside that checkout.
+- `TANGLED_STATE_DIR` keeps logins in another directory, for example to isolate a CI job.
+
+## Manage tickets
+
+Issues and pull requests are both tickets, and share one sequence of numbers. Commands that take a ticket accept a number like `42`, a record key, a Tangled URL or an AT URI.
+
+### Issues
+
+```sh
+tangled issue list --repo alice.tngl.sh/my-project --state open --limit 30
+tangled issue view 42 --repo alice.tngl.sh/my-project --comments
+tangled issue create --repo alice.tngl.sh/my-project --title "It crashes on push" --body - < body.md
+tangled issue create --repo alice.tngl.sh/my-project --title "It crashes on push" --body "steps: ..." --label bug --assign me
+tangled comment create 42 --repo alice.tngl.sh/my-project --body "I see this too"
+tangled issue close 42 --repo alice.tngl.sh/my-project
+```
+
+### Attach images and videos (no other files)
+
+You can attach only images and MP4 videos. `tangled` checks each file's contents, not its extension, and refuses anything else, such as logs, text, PDFs or archives. To share other content:
+
+- put short text, such as a log excerpt or a stack trace, in the body inside a fenced code block;
+- commit longer files to the repository, or to the branch of the pull request, and link to them.
+
+`issue create`, `issue edit`, `pull create`, `pull edit`, `comment create` and `comment edit` take `--attach FILE`. `tangled` uploads each file to your PDS and puts it in the body. Repeat the flag to attach several files.
+
+- To place a file in the body, write `![alt text](FILE)` where it should go, with the same path that you pass to `--attach`. `tangled` replaces the reference with the uploaded file. Videos use the same syntax.
+- Attached files that the body doesn't refer to go at the end of the body, in the order of the `--attach` flags.
+
+```sh
+tangled issue create --repo alice.tngl.sh/my-project \
+  --title "The menu overlaps the header" \
+  --body "Before: ![the broken menu](shots/before.png)" \
+  --attach shots/before.png
+
+tangled comment create 42 --repo alice.tngl.sh/my-project \
+  --body "Here's a recording: ![](demo.mp4)" \
+  --attach demo.mp4
+
+# Both files go at the end of the body
+tangled pull create --repo alice.tngl.sh/my-project --from fix-crash --to main --fill \
+  --attach before.png --attach after.png
+```
+
+- Paths in `![alt](FILE)` are relative to the current directory, not to a body file you pass with `--body -`. If a path has spaces, write `![alt](<my shot.png>)` or `![alt](my%20shot.png)`.
+- An empty alt text, as in `![](demo.mp4)`, becomes the file name.
+- References inside code blocks or inline code, plain links such as `[text](FILE)`, and URLs stay as they are.
+- If the body refers to a local file that you didn't attach, `tangled` leaves the reference as it is and prints a hint to add `--attach`. Don't ignore that hint, because the reference won't show the file to anyone else.
+
+### How pull requests work
+
+A pull request is a series of immutable versions. Each version is a fixed set of commits: from where your branch meets the target branch, up to the tip of your branch. Nothing changes an existing version. To change a pull request, you submit a new version.
+
+So:
+
+- **To open a pull request:** make a branch, commit your changes on it, push the branch, then submit it.
+- **To update a pull request:** rewrite the commits on the branch, force-push the branch, then resubmit the pull request.
+
+Edit the existing commits when you update a pull request. Don't add "address review" commits on top. Each version then stays a clean set of commits, the interdiff between two versions shows exactly what changed, and reviewers can follow the history version by version.
+
+### Open a pull request
+
+Find the target branch first. It is usually the repository's default branch, which `tangled repo view --repo alice.tngl.sh/my-project --template json` prints as `defaultBranch`.
+
+```sh
+git switch --create fix-crash
+git commit --all --message "Fix the crash on push"
+git push --set-upstream origin fix-crash
+tangled pull create --repo alice.tngl.sh/my-project --from fix-crash --to main \
+  --title "Fix the crash on push" --body - < description.md
+```
+
+- `pull create` proposes the branch as it is on the knot, so push it first.
+- `--fill` takes the title and body from the last commit, instead of `--title` and `--body`.
+- It refuses a second open pull request from the same branch.
+- It prints a link to the new pull request that ends in its number. Use that number in every later command.
+
+### Update a pull request
+
+Rewrite the commits, force-push, then resubmit:
+
+```sh
+# Fold a fix into the commit it belongs to
+git commit --fixup=COMMIT
+GIT_SEQUENCE_EDITOR=: git rebase --interactive --autosquash main
+
+# Or amend the last commit
+git commit --amend --no-edit
+
+git push --force-with-lease origin fix-crash
+tangled pull resubmit 17 --repo alice.tngl.sh/my-project
+```
+
+In a jj checkout:
+
+```sh
+jj squash --into COMMIT --use-destination-message
+jj git push --bookmark fix-crash
+tangled pull resubmit 17 --repo alice.tngl.sh/my-project
+```
+
+- `pull resubmit` doesn't push. It submits what is already on the knot, and warns you if your local branch and the knot's differ.
+- To bring the pull request up to date with the target branch, rebase the branch onto it, then force-push and resubmit in the same way.
+- `--after VERSION` submits only if the latest version is still `VERSION`, counting from 0. Use it so that you don't overwrite a version that someone else submitted.
+- If the new version changes what the description says, update it too: `tangled pull edit 17 --repo alice.tngl.sh/my-project --body - < description.md`.
+
+### Review a pull request
+
+```sh
+tangled pull list --repo alice.tngl.sh/my-project --state open --limit 30
+tangled pull view 17 --repo alice.tngl.sh/my-project --comments --no-patch
+tangled pull view 17 --repo alice.tngl.sh/my-project
+tangled pull view 17 --repo alice.tngl.sh/my-project --template json
+tangled comment create 17 --repo alice.tngl.sh/my-project --body "this breaks the build" --revision COMMIT
+```
+
+- `pull view` without `--no-patch` shows the diff of the latest version, from where its branch meets the target branch, as `git diff` prints it.
+- With `--template json`, the diff is under `diff`: `diff.text` is the diff, and `diff.base` and `diff.head` are the base and head commits of the latest version.
+- `--revision` pins a comment to one commit of the pull request: a full hash, or a revision in this checkout.
+
+### Merge a pull request
+
+When you can push to the repository, merge the pull request locally with git, push the target branch, then mark the pull request as merged. Don't merge with `tangled pull merge --merge`, `--rebase` or `--squash`: a local merge lets you resolve conflicts and run the tests before anything reaches the target branch.
+
+Merge exactly the latest version of the pull request, which ends at its head commit. Read the head commit from the JSON of `pull view`:
+
+```sh
+HEAD_COMMIT=$(tangled pull view 17 --repo alice.tngl.sh/my-project --template json | jq --raw-output .diff.head)
+```
+
+Bring the target branch up to date, fetch the head commit, and merge it:
+
+```sh
+git switch main
+git pull --ff-only origin main
+git fetch origin "$HEAD_COMMIT"
+git merge --no-ff --message "Merge pull request #17: Fix the crash on push" "$HEAD_COMMIT"
+```
+
+- Fetch the commit by its hash, not the branch by its name. The branch can have moved past the latest version since it was submitted.
+- If the pull request comes from a fork, the head commit is in the fork. `pull view` shows its source as `OWNER/NAME:BRANCH`. Fetch from the fork instead: `git fetch https://tangled.org/OWNER/NAME "$HEAD_COMMIT"`.
+
+Then run the tests, push, and mark the pull request as merged:
+
+```sh
+git push origin main
+tangled pull merge 17 --repo alice.tngl.sh/my-project --manual
+```
+
+- `--manual` only marks the pull request as merged. It doesn't check the target branch, so push first, and run it only after the push succeeds.
+- If the push is rejected because the target branch moved, pull again, merge again, and push again. Never force-push the target branch.
