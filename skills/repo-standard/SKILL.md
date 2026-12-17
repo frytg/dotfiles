@@ -164,8 +164,10 @@ runtime's runner.
   Budget: under 2 seconds.
 - `should` The format and lint steps are top-level `steps`, not steps inside one hook. Then `hk check` and `hk fix` run
   them by hand, and `pre-commit` shares them.
-- `should` `pre-commit` scans the staged content for secrets with `gitleaks`, pinned in `mise.toml`. This is the
-  mechanical check behind "no plaintext secret is tracked".
+- `should` `pre-commit` scans the staged content for secrets with `betterleaks`, pinned in `mise.toml`. This is the
+  mechanical check behind "no plaintext secret is tracked". The hook pipes `git diff --cached` into
+  `betterleaks stdin --git-diff` with `--validate=false --analyze=false`, so no detected secret goes to a provider API.
+  A `gitleaks` hook or pin is a finding.
 - `should` A `commit-msg` hook runs hk's `check_conventional_commit` builtin. It accepts `build`, `chore`, `ci`,
   `docs`, `feat`, `fix`, `perf`, `refactor`, `revert`, `style`, and `test`. Other spellings, such as `refact`, are
   findings in the recent history.
@@ -184,7 +186,7 @@ Template: [hk.pkl](references/templates.md#hkpkl).
   `just install`.
 - `should` CI installs tools in locked mode, so a version that is not in `mise.lock` fails the job.
   `jdx/mise-action` does this when `mise.lock` exists. Other runners and container builds set `MISE_LOCKED=1`.
-- `should` CI skips tools it does not use (`MISE_DISABLE_TOOLS: sops,hk,pkl,gitleaks`).
+- `should` CI skips tools it does not use (`MISE_DISABLE_TOOLS: sops,hk,pkl,betterleaks`).
 - `should` Every job has a timeout. A new push cancels the branch's run in progress, except on `main`.
 - `should` Actions are pinned to a full commit SHA, with the version in a trailing comment. A tag can be moved to
   other code; a SHA cannot.

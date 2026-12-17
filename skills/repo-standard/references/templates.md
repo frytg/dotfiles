@@ -21,8 +21,8 @@ sops = "3.13.3"
 # git hooks: https://hk.jdx.dev
 hk = "2.13.0"
 pkl = "0.33.0"
-# secret scan in the pre-commit hook
-gitleaks = "8.30.1"
+# secret scan in the pre-commit hook (v2 or later: the hook needs `stdin --git-diff`)
+betterleaks = "2.0.2"
 ```
 
 ## bunfig.toml
@@ -152,7 +152,11 @@ hooks {
 		stash = "git"
 		steps {
 			["secrets"] {
-				check = "gitleaks git --pre-commit --staged --redact --no-banner"
+				check = """
+					set -o pipefail
+					git diff --cached --no-ext-diff --no-textconv --no-color --src-prefix=a/ --dst-prefix=b/ |
+						betterleaks stdin --git-diff --redact --no-banner --validate=false --analyze=false
+					"""
 			}
 		}
 	}
@@ -198,7 +202,7 @@ permissions:
   contents: read
 
 env:
-  MISE_DISABLE_TOOLS: sops,hk,pkl,gitleaks
+  MISE_DISABLE_TOOLS: sops,hk,pkl,betterleaks
 
 jobs:
   lint:
