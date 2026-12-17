@@ -7,6 +7,7 @@ import 'just/fx.just' # apply shared fx preferences (see fx/README.md)
 import 'just/firecrawl.just' # firecrawl-local: install, serve, scrape, crawl, map (see docs/FIRECRAWL.md)
 import 'just/beszel.just' # beszel monitoring agent, opt-in per machine (see docs/BESZEL.md)
 import 'just/mise.just' # mise tooling
+import 'just/hooks.just' # git hooks via hk (pre-commit secret scan)
 import 'just/server.just' # headless server provisioning from a fresh clone (no homebrew, no macos)
 import 'just/sandbox.just' # ephemeral sandbox management (namespace/nsc)
 import 'just/age.just' # age key recipes (create, derive pubkey, push to 1password)

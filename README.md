@@ -9,7 +9,8 @@ The primary repository lives on [tangled.org](https://tangled.org/frytg.digital/
 ## Setup
 
 1. Install the prerequisite Mac apps in [`docs/APPS.md`](./docs/APPS.md), starting with 1Password, Xcode, and Tailscale.
-2. Bootstrap packages, symlinks, Node, CLI updates, and macOS defaults:
+2. Bootstrap packages, symlinks, Node, git hooks, CLI updates, and macOS defaults. The pre-commit hook from
+   [`hk.pkl`](./hk.pkl) scans staged changes for secrets with [betterleaks](https://github.com/betterleaks/betterleaks):
 
    ```bash
    just install

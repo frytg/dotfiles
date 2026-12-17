@@ -2,6 +2,95 @@
 
 lockfile_version = 3
 
+[[tools.betterleaks]]
+version = "2.0.2"
+backend = "aqua:betterleaks/betterleaks"
+specifiers = ["2.0.2"]
+
+[tools.betterleaks."platforms.linux-arm64"]
+checksum = "sha256:7176fc928c202e9073caebe390f36f69e868405752d9fa97fc09271f7f5149f3"
+url = "https://github.com/betterleaks/betterleaks/releases/download/v2.0.2/betterleaks_2.0.2_linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/betterleaks/betterleaks/releases/assets/887027094"
+provenance = "cosign"
+
+[tools.betterleaks."platforms.linux-arm64-musl"]
+checksum = "sha256:7176fc928c202e9073caebe390f36f69e868405752d9fa97fc09271f7f5149f3"
+url = "https://github.com/betterleaks/betterleaks/releases/download/v2.0.2/betterleaks_2.0.2_linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/betterleaks/betterleaks/releases/assets/887027094"
+provenance = "cosign"
+
+[tools.betterleaks."platforms.linux-x64"]
+checksum = "sha256:881659245b702fb12b56ebc7feaac00be47db328e532804f7cc4ebd59c1ca68a"
+url = "https://github.com/betterleaks/betterleaks/releases/download/v2.0.2/betterleaks_2.0.2_linux_x64.tar.gz"
+url_api = "https://api.github.com/repos/betterleaks/betterleaks/releases/assets/887026975"
+provenance = "cosign"
+
+[tools.betterleaks."platforms.linux-x64-musl"]
+checksum = "sha256:881659245b702fb12b56ebc7feaac00be47db328e532804f7cc4ebd59c1ca68a"
+url = "https://github.com/betterleaks/betterleaks/releases/download/v2.0.2/betterleaks_2.0.2_linux_x64.tar.gz"
+url_api = "https://api.github.com/repos/betterleaks/betterleaks/releases/assets/887026975"
+provenance = "cosign"
+
+[tools.betterleaks."platforms.macos-arm64"]
+checksum = "sha256:cc5d5729f1e36ea7646854a19cf48257f56b4905af91410991144cf71d8ffb89"
+url = "https://github.com/betterleaks/betterleaks/releases/download/v2.0.2/betterleaks_2.0.2_darwin_arm64.tar.gz"
+url_api = "https://api.github.com/repos/betterleaks/betterleaks/releases/assets/887027100"
+provenance = "cosign"
+
+[tools.betterleaks."platforms.macos-x64"]
+checksum = "sha256:4d011b4e30f569199e475104b4b0020826bd37e17abd9937b62fcde5324cdfc2"
+url = "https://github.com/betterleaks/betterleaks/releases/download/v2.0.2/betterleaks_2.0.2_darwin_x64.tar.gz"
+url_api = "https://api.github.com/repos/betterleaks/betterleaks/releases/assets/887026969"
+provenance = "cosign"
+
+[tools.betterleaks."platforms.windows-x64"]
+checksum = "sha256:2c0e7f609da7a0872ed5bba4b86dbf14644abd4e4dd2369a7d9b28826aa6ad20"
+url = "https://github.com/betterleaks/betterleaks/releases/download/v2.0.2/betterleaks_2.0.2_windows_x64.zip"
+url_api = "https://api.github.com/repos/betterleaks/betterleaks/releases/assets/887026976"
+provenance = "cosign"
+
+[[tools.hk]]
+version = "2.16.0"
+backend = "packslip:github.com/jdx/hk"
+specifiers = ["2.16.0"]
+unsupported_platforms = ["macos-x64"]
+
+[tools.hk."platforms.linux-arm64"]
+checksum = "sha256:9085cf9a8eaaf9b29044490c61f496042fda8d154520c738e169d98b1f04bdd1"
+url = "https://github.com/jdx/hk/releases/download/v2.16.0/hk-aarch64-unknown-linux-gnu.tar.gz"
+signer = "sigstore-oidc:https://github.com/jdx/hk/.github/workflows/release.yml"
+repository_ids = { repository = "922514152" }
+
+[tools.hk."platforms.linux-arm64-musl"]
+checksum = "sha256:70d743e389f82e235af8a82ce6713fd476df2cf1e87f3f9205e3766bc916e2c2"
+url = "https://github.com/jdx/hk/releases/download/v2.16.0/hk-aarch64-unknown-linux-musl.tar.gz"
+signer = "sigstore-oidc:https://github.com/jdx/hk/.github/workflows/release.yml"
+repository_ids = { repository = "922514152" }
+
+[tools.hk."platforms.linux-x64"]
+checksum = "sha256:d6c0cc24138dadf16ac63f815316db3a7d596868f49b6ac11cde2f7c9add1a33"
+url = "https://github.com/jdx/hk/releases/download/v2.16.0/hk-x86_64-unknown-linux-gnu.tar.gz"
+signer = "sigstore-oidc:https://github.com/jdx/hk/.github/workflows/release.yml"
+repository_ids = { repository = "922514152" }
+
+[tools.hk."platforms.linux-x64-musl"]
+checksum = "sha256:07c6788856b0edac082560da781104e12352521b3d020e5cde52cf40306ccd43"
+url = "https://github.com/jdx/hk/releases/download/v2.16.0/hk-x86_64-unknown-linux-musl.tar.gz"
+signer = "sigstore-oidc:https://github.com/jdx/hk/.github/workflows/release.yml"
+repository_ids = { repository = "922514152" }
+
+[tools.hk."platforms.macos-arm64"]
+checksum = "sha256:490bf2fe9746f50843066825d7b3e0d0cd66b7d9f84d3bcba74fb3d66e271aaf"
+url = "https://github.com/jdx/hk/releases/download/v2.16.0/hk-aarch64-apple-darwin.tar.gz"
+signer = "sigstore-oidc:https://github.com/jdx/hk/.github/workflows/release.yml"
+repository_ids = { repository = "922514152" }
+
+[tools.hk."platforms.windows-x64"]
+checksum = "sha256:5b2f5ec85f960d9c25ee066a54b18351fa92e46cb6ed46f4fad21d68caa10bd0"
+url = "https://github.com/jdx/hk/releases/download/v2.16.0/hk-x86_64-pc-windows-msvc.zip"
+signer = "sigstore-oidc:https://github.com/jdx/hk/.github/workflows/release.yml"
+repository_ids = { repository = "922514152" }
+
 [[tools.node]]
 version = "26.15.0"
 backend = "core:node"
@@ -46,3 +135,45 @@ version = "1.97.0"
 aube = { path = ".mise/locks/npm-oxlint/1.97.0", digest = "sha256:5f5b2fc2d70c16fe9b75f4de3d008dd4a11d155b11eaf2242ab108d662055811" }
 backend = "npm:oxlint"
 specifiers = ["latest"]
+
+[[tools.pkl]]
+version = "0.33.1"
+backend = "aqua:apple/pkl"
+specifiers = ["0.33.1"]
+unsupported_platforms = ["macos-x64"]
+
+[tools.pkl."platforms.linux-arm64"]
+checksum = "sha256:4a752096dab13d7432e1f0a4f1219833df95e1e36ce0b8d424b0edb2cd5436f9"
+checksum_source = "mise-versions"
+url = "https://github.com/apple/pkl/releases/download/0.33.1/pkl-linux-aarch64"
+url_api = "https://api.github.com/repos/apple/pkl/releases/assets/764390162"
+
+[tools.pkl."platforms.linux-arm64-musl"]
+checksum = "sha256:4a752096dab13d7432e1f0a4f1219833df95e1e36ce0b8d424b0edb2cd5436f9"
+checksum_source = "mise-versions"
+url = "https://github.com/apple/pkl/releases/download/0.33.1/pkl-linux-aarch64"
+url_api = "https://api.github.com/repos/apple/pkl/releases/assets/764390162"
+
+[tools.pkl."platforms.linux-x64"]
+checksum = "sha256:acbca9bb4f31139d09e295d03c9fb25f77edf5a74af4e772b56b32dc6dc17c44"
+checksum_source = "mise-versions"
+url = "https://github.com/apple/pkl/releases/download/0.33.1/pkl-linux-amd64"
+url_api = "https://api.github.com/repos/apple/pkl/releases/assets/764390166"
+
+[tools.pkl."platforms.linux-x64-musl"]
+checksum = "sha256:acbca9bb4f31139d09e295d03c9fb25f77edf5a74af4e772b56b32dc6dc17c44"
+checksum_source = "mise-versions"
+url = "https://github.com/apple/pkl/releases/download/0.33.1/pkl-linux-amd64"
+url_api = "https://api.github.com/repos/apple/pkl/releases/assets/764390166"
+
+[tools.pkl."platforms.macos-arm64"]
+checksum = "sha256:6f93ddf6524a5771bd4b6ebde11010c6dfee8e3a8906ffebaa8f52f8a0ba16b7"
+checksum_source = "mise-versions"
+url = "https://github.com/apple/pkl/releases/download/0.33.1/pkl-macos-aarch64"
+url_api = "https://api.github.com/repos/apple/pkl/releases/assets/764390310"
+
+[tools.pkl."platforms.windows-x64"]
+checksum = "sha256:b1da686befc4ce4d92fe81bd2892e7457a505328313380010c4791c7f68d7432"
+checksum_source = "mise-versions"
+url = "https://github.com/apple/pkl/releases/download/0.33.1/pkl-windows-amd64.exe"
+url_api = "https://api.github.com/repos/apple/pkl/releases/assets/764390372"

@@ -1,0 +1,16 @@
+amends "package://github.com/jdx/hk/releases/download/v2.16.0/hk@2.16.0#/Config.pkl"
+
+hooks {
+	["pre-commit"] {
+		steps {
+			// Scans only the staged additions. Validation and analysis stay off, so no secret leaves the machine.
+			["secrets"] {
+				check = """
+					set -o pipefail
+					git diff --cached --no-ext-diff --no-textconv --no-color --src-prefix=a/ --dst-prefix=b/ |
+						betterleaks stdin --git-diff --redact --no-banner --validate=false --analyze=false
+					"""
+			}
+		}
+	}
+}

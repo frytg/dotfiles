@@ -33,6 +33,7 @@ run:
 	-claude upgrade
 	-droid update
 	mise install
+	just hooks-install
 	just mise-update
 	-bun upgrade
 	bun install --global vlt

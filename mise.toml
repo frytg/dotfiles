@@ -17,3 +17,9 @@ node = "26.15.0"
 # Package manager — https://aube.jdx.dev
 "npm:oxlint" = { version = "latest" }
 "npm:oxfmt" = { version = "latest" }
+# git hooks: https://hk.jdx.dev
+hk = "2.16.0"
+pkl = "0.33.1"
+# secret scan in the pre-commit hook. Exact pins skip minimum_release_age, so 2.0.2 is used before the
+# 3-day cooldown ends: v1 has no `stdin --git-diff`, which the hook in hk.pkl needs.
+betterleaks = "2.0.2"
