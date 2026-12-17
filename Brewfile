@@ -14,6 +14,7 @@ tap "namespacelabs/namespace", trusted: true
 tap "nats-io/nats-tools", trusted: true
 tap "probe-rs/probe-rs", trusted: true
 tap "skyhook-io/tap", trusted: true
+tap "tangled/tap", "https://tangled.org/tangled.org/homebrew-tap", trusted: true
 tap "hashicorp/tap", trusted: true
 
 # --- Formulas ---
@@ -63,6 +64,7 @@ brew "scw"
 brew "skyhook-io/tap/radar" # https://radarhq.io/docs/install
 brew "smartmontools" # smartctl for drive SMART status
 brew "sops"
+brew "tangled/tap/tangled" # https://cli.tangled.org
 brew "terraform" # hashicorp/tap
 brew "valkey"
 brew "yq"
