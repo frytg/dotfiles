@@ -52,11 +52,12 @@ Stop with one line that names the failure when a check does not pass. Do not tur
 3. The working tree is clean. If it is not, list the files and stop. Never commit on your own. Files that a parent
    command (such as `auto-pr`) intentionally left uncommitted do not fail this check.
 4. The host is known from `git remote get-url origin`. GitHub needs `gh auth status` to pass. GitLab needs
-   `glab auth status`. Tangled (`tangled.org`) needs `tangled auth status` to pass. When the `tangled` CLI is missing
-   or logged out, do not stop: treat Tangled as a host without a pull request CLI, and name `just install-tangled` or
-   `tangled auth login <handle>` in the reply. When it passes, load the `tangled` skill (the CLI's own) for its
-   headless environment and long flags, and pass `--repo <owner>/<repo>` (`ownerHandle` and `name` from
-   `tangled repo view --template json`) to every `tangled` command below.
+   `glab auth status`. Tangled (`tangled.org`) needs `tangled auth status` to pass. When the `tangled` CLI is missing or
+   logged out, do not stop: treat Tangled as a host without a pull request CLI, and name installing the `tangled` CLI
+   ([Homebrew tap](https://tangled.org/tangled.org/homebrew-tap)) or `tangled auth login <handle>` in the reply. When it
+   passes, load the `tangled` skill (the CLI's own) for its headless environment and long flags, and pass
+   `--repo <owner>/<repo>` (`ownerHandle` and `name` from `tangled repo view --template json`) to every `tangled`
+   command below.
 5. Check for an open pull request on this branch: `gh pr view --json number,url,title,body` on GitHub, `glab mr view` on
    GitLab, `tangled pull view --repo <repo> --no-patch` on Tangled (it finds the pull request of the current branch). If
    one exists, switch to [update mode](#update-mode). Hosts without a CLI skip this check.

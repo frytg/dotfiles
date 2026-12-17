@@ -79,9 +79,10 @@ Reading a public repo needs no login.
    a ticket with `value.targetBranch` is a pull request), it is out of scope, so say so and stop.
 4. Mark an author as **you** when their handle is one of the accounts `tangled auth status` lists. Mark every other
    author **outside**.
-5. If the CLI is not installed, use **web** on the issue URL and name `just install-tangled` under **Gaps**. Then
-   mark an author as **you** only when the handle equals the repo owner in the URL and the user said that account is
-   theirs. Never read `sh.tangled.*` records from the author's PDS: those are frozen pre-migration copies.
+5. If the CLI is not installed, use **web** on the issue URL and name installing the `tangled` CLI
+   ([Homebrew tap](https://tangled.org/tangled.org/homebrew-tap)) under **Gaps**. Then mark an author as **you** only
+   when the handle equals the repo owner in the URL and the user said that account is theirs. Never read `sh.tangled.*`
+   records from the author's PDS: those are frozen pre-migration copies.
 
 ### web
 

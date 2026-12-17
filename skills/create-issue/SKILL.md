@@ -60,10 +60,10 @@ user approval.
 
 ### 1. Resolve target
 
-Need `owner/repo`: argument or URL the user gave, then `git remote get-url origin` if it points to
-`github.com` or `tangled.org`, otherwise ask once. A Tangled target needs `tangled auth status` to
-pass. If the `tangled` CLI is missing or logged out, use the local fallback and name
-`just install-tangled` or `tangled auth login <handle>` in the report.
+Need `owner/repo`: argument or URL the user gave, then `git remote get-url origin` if it points to `github.com` or
+`tangled.org`, otherwise ask once. A Tangled target needs `tangled auth status` to pass. If the `tangled` CLI is missing
+or logged out, use the local fallback and name installing the `tangled` CLI
+([Homebrew tap](https://tangled.org/tangled.org/homebrew-tap)) or `tangled auth login <handle>` in the report.
 
 If the user provides an issue number or URL as source, fetch its body and comments and build from
 that plus the conversation.

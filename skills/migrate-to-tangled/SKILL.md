@@ -38,7 +38,7 @@ tangled auth status
 gh auth status
 ```
 
-If `git-sync` is missing, install it (`brew install git-sync`, or `go install github.com/simulot/git-sync@latest`). The blog post's install link is the project's authoritative source. If `tangled` is missing, suggest `just install-tangled` from the dotfiles (or the [install script](https://cli.tangled.org/install.html)). If `gh` is missing or logged out, step 4e uses the browser.
+If `git-sync` is missing, install it (`brew install git-sync`, or `go install github.com/simulot/git-sync@latest`). The blog post's install link is the project's authoritative source. If `tangled` is missing, suggest `brew tap tangled/tap https://tangled.org/tangled.org/homebrew-tap && brew install tangled/tap/tangled` (or the [install script](https://cli.tangled.org/install.html)). If `gh` is missing or logged out, step 4e uses the browser.
 
 ## 1. Tangled identity + SSH key (browser)
 
