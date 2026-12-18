@@ -91,8 +91,9 @@ The [agent-launch mod](mods/agent-launch/main.js) sits above the presets box. It
 space that runs fx, pi, claude or droid (`tab.new` with the agent as `argv`). The `agents` prop on the `launch` block
 in the [layout](layouts/dan.json) replaces the list; each entry has a `name`, an `argv` and an `icon` path in Herdr's
 home. Claude and pi use Herdr's shipped icons. Herdr has none for fx or droid, so the mod ships `fx.png` (the fx.sh
-favicon) and `droid.png` (the Factory app icon). Like the presets box, it resizes its block to fit and folds from its
-header. `just link` copies it into Herdr's home.
+favicon) and `droid.png` (the Factory app icon). [`programs.json`](programs.json) gives Herdr's `droid`
+and `fx` programs the same icons, so their tabs, pane headers and agent rows show them too. Like the presets box, it
+resizes its block to fit and folds from its header. `just link` copies it into Herdr's home and links `programs.json`.
 
 ## Presets box
 

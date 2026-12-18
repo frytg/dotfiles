@@ -59,6 +59,7 @@ mkdir -p ~/.config/herdr-app/themes ~/.config/herdr-app/layouts ~/.config/herdr-
 	~/.config/herdr-app/mods/my-status ~/.config/herdr-app/mods/presets ~/.config/herdr-app/mods/agent-launch
 ln -sf "$(PWD)/herdr-app/keys.json" ~/.config/herdr-app/keys.json
 ln -sf "$(PWD)/herdr-app/settings.json" ~/.config/herdr-app/settings.json
+ln -sf "$(PWD)/herdr-app/programs.json" ~/.config/herdr-app/programs.json
 ln -sf "$(PWD)/herdr-app/themes/dark-greeny.json" ~/.config/herdr-app/themes/dark-greeny.json
 ln -sf "$(PWD)/herdr-app/layouts/dan.json" ~/.config/herdr-app/layouts/dan.json
 for f in main.js mod.json changes.svg; do

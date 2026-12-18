@@ -1,0 +1,14 @@
+{
+	"programs": {
+		"droid": {
+			"name": "Droid",
+			"icon": "mods/agent-launch/droid.png",
+			"tint": false
+		},
+		"fx": {
+			"name": "fx",
+			"icon": "mods/agent-launch/fx.png",
+			"tint": false
+		}
+	}
+}
