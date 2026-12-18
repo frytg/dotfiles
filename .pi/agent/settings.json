@@ -1,5 +1,5 @@
 {
-  "lastChangelogVersion": "1.6.1",
+  "lastChangelogVersion": "1.10.0",
   "theme": "dark",
   "httpIdleTimeoutMs": 300000,
   "defaultProvider": "xai",
@@ -75,7 +75,7 @@
     "mistral/mistral-large-4"
   ],
   "extensionChangelogVersions": {
-    "{\"source\":\"npm:@gotgenes/pi-permission-system\",\"scope\":\"user\"}": "42.2.1"
+    "{\"source\":\"npm:@gotgenes/pi-permission-system\",\"scope\":\"user\"}": "53.0.0"
   },
   "notices": {
     "cacheMisses": false,
