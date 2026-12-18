@@ -56,7 +56,7 @@ ln -sfn "$(PWD)/.zed/themes" ~/.config/zed/themes
 # herdr-app config (the app rewrites everything else in this folder)
 mkdir -p ~/.config/herdr-app/themes ~/.config/herdr-app/layouts ~/.config/herdr-app/mods/git-changes ~/.config/herdr-app/mods/usage \
 	~/.config/herdr-app/mods/my-spaces ~/.config/herdr-app/mods/my-agents ~/.config/herdr-app/mods/my-tabs \
-	~/.config/herdr-app/mods/my-status ~/.config/herdr-app/mods/presets
+	~/.config/herdr-app/mods/my-status ~/.config/herdr-app/mods/presets ~/.config/herdr-app/mods/agent-launch
 ln -sf "$(PWD)/herdr-app/keys.json" ~/.config/herdr-app/keys.json
 ln -sf "$(PWD)/herdr-app/settings.json" ~/.config/herdr-app/settings.json
 ln -sf "$(PWD)/herdr-app/themes/dark-greeny.json" ~/.config/herdr-app/themes/dark-greeny.json
@@ -71,6 +71,12 @@ for m in my-spaces my-agents my-tabs my-status presets; do
 		if [[ -L "$target" ]]; then rm "$target"; fi
 		cp "$(PWD)/herdr-app/mods/$m/$f" "$target"
 	done
+done
+# The agent launcher ships its own icons for agents Herdr has none for.
+for f in main.js mod.json droid.png fx.png; do
+	target="$HOME/.config/herdr-app/mods/agent-launch/$f"
+	if [[ -L "$target" ]]; then rm "$target"; fi
+	cp "$(PWD)/herdr-app/mods/agent-launch/$f" "$target"
 done
 # Copy the whole usage mod so imports and reloads use files inside Herdr's home.
 for f in main.js mod.json factory-usage.js baseten-usage.js; do

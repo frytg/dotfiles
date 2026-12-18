@@ -203,6 +203,16 @@
 													}
 												},
 												{
+													"id": "launch",
+													"type": "block",
+													"content": {
+														"mod": "agent-launch"
+													},
+													"size": {
+														"px": 100
+													}
+												},
+												{
 													"id": "presets",
 													"type": "block",
 													"content": {

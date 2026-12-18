@@ -35,9 +35,9 @@ The sidebar is a rounded card on the black window, like the panes: an 8 px black
 lines up with the panes. The macOS window buttons sit in its top row.
 
 The [layout](layouts/dan.json) splits the sidebar into two columns under the brand bar: spaces and usage on the left,
-agents and presets on the right. Drag the line between them to change the split. The outer node keeps the id
-`sidebar`, because the shipped mods read its width to decide on the compact rail. On the rail, the spaces column takes
-the full width and the agents column shrinks to nothing.
+agents, the agent launcher and presets on the right. Drag the line between them to change the split. The
+outer node keeps the id `sidebar`, because the shipped mods read its width to decide on the compact rail. On the rail,
+the spaces column takes the full width and the agents column shrinks to nothing.
 
 Both lists are clones of the shipped mods, so they don't get Herdr's updates. Compare them after an app update.
 `just link` copies them into Herdr's home, because Herdr doesn't hot-reload a mod through a symlink. Run it after
@@ -84,6 +84,15 @@ Pane headers run the shipped `sheet-pane` mod (name, folder · branch, split, zo
 `program_background`, so a full-screen program's color reaches the header. Panes round with `corners`, not `radius`,
 because the header color only paints on square or `corners` frames. Panes you're not in fade by `veil`, and Pane gaps
 under Settings › Look sets the space between split panes.
+
+## Agent launcher box
+
+The [agent-launch mod](mods/agent-launch/main.js) sits above the presets box. Its buttons open a new tab in the shown
+space that runs fx, pi, claude or droid (`tab.new` with the agent as `argv`). The `agents` prop on the `launch` block
+in the [layout](layouts/dan.json) replaces the list; each entry has a `name`, an `argv` and an `icon` path in Herdr's
+home. Claude and pi use Herdr's shipped icons. Herdr has none for fx or droid, so the mod ships `fx.png` (the fx.sh
+favicon) and `droid.png` (the Factory app icon). Like the presets box, it resizes its block to fit and folds from its
+header. `just link` copies it into Herdr's home.
 
 ## Presets box
 
