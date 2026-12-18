@@ -1,16 +1,15 @@
 ---
 name: create-pr
 description: >-
-  Open or update a pull request a reviewer can read in under a minute: a plain-language title, one plain-language
-  line on what the change is, up to five bullets, the `merge-risk` skill's assessment, before/after screenshots
-  only when the agent can capture and attach them on its own, a prototype link or test steps when the change can be
-  tried, and the remaining detail inside one collapsed `<details>` block. On GitHub it publishes screenshots and long
-  evidence as pull request artifacts when the `gh pr-artifact` extension is installed. On Tangled it opens the pull
-  request with the `tangled` CLI and uploads screenshots with `--attach`. Writes the title and the line
-  from the diff, keeps the user's words when they already gave them, and does not stop to ask them to rewrite or
-  approve the wording. Use when the user asks to "create a PR", "open a pull request", "raise a PR", "put this up for
-  review", "write the PR description", "update the PR description", "create-pr", or "/create-pr". Not for
-  unattended dependency pull requests (use deps-auto) or for reviewing a diff (use code-review).
+  Open or update a pull request a reviewer can read in under a minute: a plain-language title, one line on what the
+  change is, up to five bullets, the `merge-risk` skill's assessment, before/after screenshots only when the agent can
+  capture and attach them itself, a prototype link or test steps when it can be tried, and the rest inside one
+  collapsed `<details>` block. On GitHub it publishes screenshots and long evidence as pull request artifacts when the
+  `gh pr-artifact` extension is installed. On Tangled it opens the pull request with the `tangled` CLI and uploads
+  screenshots with `--attach`. Writes the title and the line from the diff, keeps the user's words when given, and
+  doesn't ask them to approve the wording. Use when the user asks to "create a PR", "open a pull request", "raise a
+  PR", "put this up for review", "write the PR description", "update the PR description", "create-pr", or
+  "/create-pr". Not for unattended dependency pull requests (use deps-auto) or for reviewing a diff (use code-review).
 license: MIT
 metadata:
   author: frytg
