@@ -123,7 +123,7 @@ After editing, run `just link` to refresh the mod.
   CLI auth, or desktop state database, the same order Orca uses. It calls the undocumented
   `cursor.com/api/usage-summary`, and for `unified_` plans `api/dashboard/get-current-period-usage`.
   The token stays in memory. If no token works or the API changes, the Cursor row stays hidden.
-- Factory: every five minutes the mod calls the undocumented `api.factory.ai/api/billing/limits` with an existing
+- Factory: every 12 minutes the mod calls the undocumented `api.factory.ai/api/billing/limits` with an existing
   API key. Standard rolling quotas show as 5h, 7d and 30d; legacy Standard/Premium billing isn't supported.
   Parsing follows
   [CodexBar's Factory provider](https://github.com/steipete/CodexBar/blob/main/docs/factory.md).
@@ -136,7 +136,7 @@ After editing, run `just link` to refresh the mod.
   Billing needs organization-wide permission, so a team key shows `Baseten: no billing access`. Use an Organization
   Admin's personal key, which expires within 90 days. Missing keys and failed refreshes behave like Factory's.
   The generic program icon represents Baseten.
-- Vercel AI Gateway (via `fx`): every five minutes the mod runs `fx credits --json`
+- Vercel AI Gateway (via `fx`): every 12 minutes the mod runs `fx credits --json`
   ([fx-usage.js](mods/usage/fx-usage.js)) and shows the remaining credit balance in dollars (no bar, because prepaid
   credits have no monthly quota). If the team has an active Token Pass, it also shows the remaining pass credit with its
   reset countdown, plus the 5-hour pacing window when reported. If `fx` isn't installed or isn't signed in to AI

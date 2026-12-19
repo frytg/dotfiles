@@ -15,8 +15,8 @@ const CURSOR_CLI_AUTH = '.cursor/auth.json'
 const CURSOR_ORIGIN = 'https://cursor.com'
 const CLAUDE_POLL_MS = 60 * 1000
 const CURSOR_POLL_MS = 12 * 60 * 1000
-const FACTORY_POLL_MS = 5 * 60 * 1000
-const FX_POLL_MS = 5 * 60 * 1000
+const FACTORY_POLL_MS = 12 * 60 * 1000
+const FX_POLL_MS = 12 * 60 * 1000
 // Baseten updates usage hourly.
 const BASETEN_POLL_MS = 15 * 60 * 1000
 // From here the bar turns the blocked color.
