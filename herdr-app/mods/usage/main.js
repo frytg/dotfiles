@@ -1,4 +1,4 @@
-// Claude Code, Cursor and Factory plan usage plus Baseten spend, between the agents list and the footer.
+// Claude Code, Cursor and Factory plan usage plus Baseten spend and Vercel credits (via fx), between the agents list and the footer.
 
 import { Buffer } from 'buffer'
 import { v_flex, h_flex } from 'gpui-base'
@@ -6,6 +6,7 @@ import { View, div, image, svg } from 'gpui-kit'
 import { theme, layout, run, exec, home, readTextFile } from 'herdr'
 import { readBasetenKey, readBaseten } from './baseten-usage.js'
 import { readFactoryKey, readFactory } from './factory-usage.js'
+import { readFxCredits } from './fx-usage.js'
 
 // Written by claude/statusline.sh on every Claude Code status line refresh.
 const CLAUDE_CACHE = '.cache/claude-usage.json'
@@ -15,6 +16,7 @@ const CURSOR_ORIGIN = 'https://cursor.com'
 const CLAUDE_POLL_MS = 60 * 1000
 const CURSOR_POLL_MS = 12 * 60 * 1000
 const FACTORY_POLL_MS = 5 * 60 * 1000
+const FX_POLL_MS = 5 * 60 * 1000
 // Baseten updates usage hourly.
 const BASETEN_POLL_MS = 15 * 60 * 1000
 // From here the bar turns the blocked color.
@@ -53,6 +55,15 @@ const money = (n) => (n < 100 ? `$${n.toFixed(2)}` : n < 1000 ? `$${Math.round(n
  * @returns {string} The compact reading.
  */
 const short = (m) => `${m.amount ?? pct(m.w.used)}${m.stale ? '*' : ''}`
+
+/**
+ * Resolve a meter's icon name to a path inside Herdr's home.
+ * @param {string} icon Either a shipped icon name or a relative path.
+ * @returns {string} Path passed to `image()`.
+ */
+const iconPath = (icon) => (icon.includes('/') ? icon : `icons/${icon}.svg`)
+
+const readFx = () => readFxCredits(exec)
 
 // Providers read with a 1Password API key. `denied` names a key that authenticates but lacks access.
 const KEYED = {
@@ -184,6 +195,7 @@ export default class Usage extends View {
 	init(_props, cx) {
 		this.claude = null
 		this.cursor = null
+		this.fx = null
 		// Per keyed provider: last reading, its time, a pending flag, and a status note.
 		this.keyed = Object.fromEntries(
 			Object.keys(KEYED).map((name) => [name, { value: null, updatedAt: null, pending: false, status: 'loading' }])
@@ -195,9 +207,11 @@ export default class Usage extends View {
 		}
 		this.poll(cx, 'claude', readClaude)
 		this.poll(cx, 'cursor', readCursor)
+		this.poll(cx, 'fx', readFx)
 		for (const name of Object.keys(KEYED)) this.pollKeyed(cx, name)
 		cx.timer.every(CLAUDE_POLL_MS, (tickCx) => this.poll(tickCx, 'claude', readClaude))
 		cx.timer.every(CURSOR_POLL_MS, (tickCx) => this.poll(tickCx, 'cursor', readCursor))
+		cx.timer.every(FX_POLL_MS, (tickCx) => this.poll(tickCx, 'fx', readFx))
 		for (const [name, p] of Object.entries(KEYED)) cx.timer.every(p.pollMs, (tickCx) => this.pollKeyed(tickCx, name))
 	}
 
@@ -273,7 +287,7 @@ export default class Usage extends View {
 				h_flex()
 					.gap(8)
 					.items_center()
-					.child(image(`icons/${icon}.svg`).size(14).flex_none())
+					.child(image(iconPath(icon)).size(14).flex_none())
 					.child(
 						div()
 							.flex_1()
@@ -341,6 +355,26 @@ export default class Usage extends View {
 				amount: money(baseten.value.spend),
 				stale: this.keyedStale('baseten'),
 			},
+			this.fx?.balance != null && {
+				id: 'fx-credits',
+				icon: 'mods/agent-launch/fx.png',
+				name: 'Vercel credits',
+				w: {},
+				amount: money(this.fx.balance),
+			},
+			this.fx?.tokenPass && {
+				id: 'fx-token-pass',
+				icon: 'mods/agent-launch/fx.png',
+				name: 'Vercel pass',
+				w: { resets_at: this.fx.tokenPass.resets_at },
+				amount: money(this.fx.tokenPass.remaining),
+			},
+			this.fx?.tokenPass?.window && {
+				id: 'fx-token-pass-5h',
+				icon: 'mods/agent-launch/fx.png',
+				name: 'Vercel pass 5h',
+				w: this.fx.tokenPass.window,
+			},
 		].filter(Boolean)
 		const root = v_flex().size_full().min_h(0).bg(t.chrome).border_t(1).border_color(t.border).text_size(12.5)
 		// Natural height, never stretched by the block, so its size is what the block should be.
@@ -360,7 +394,7 @@ export default class Usage extends View {
 							.id(m.id)
 							.items_center()
 							.gap(2)
-							.child(image(`icons/${m.icon}.svg`).size(14))
+							.child(image(iconPath(m.icon)).size(14))
 							.child(div().text_size(10).text_color(t.dim).child(short(m)))
 					)
 				)

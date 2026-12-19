@@ -109,7 +109,7 @@ it into Herdr's home.
 
 The [usage mod](mods/usage/main.js) is a box under the spaces list in the sidebar's first column.
 It shows Claude Code (5h and 7d), Cursor, and Factory (5h, 7d and 30d) plan usage as meters with their reset times,
-plus Baseten's month-to-date spend in dollars. On the compact rail it shows only icons, percentages and amounts. The box resizes its `usage` layout block to fit its content,
+plus Baseten's month-to-date spend and Vercel AI Gateway credits (via `fx`) in dollars. On the compact rail it shows only icons, percentages and amounts. The box resizes its `usage` layout block to fit its content,
 so the layout's `px` is only the starting height. Click the header to fold it down to one line with the percentages.
 
 The usage mod's files are copied together, so imports and reloads use files inside Herdr's home.
@@ -136,6 +136,11 @@ After editing, run `just link` to refresh the mod.
   Billing needs organization-wide permission, so a team key shows `Baseten: no billing access`. Use an Organization
   Admin's personal key, which expires within 90 days. Missing keys and failed refreshes behave like Factory's.
   The generic program icon represents Baseten.
+- Vercel AI Gateway (via `fx`): every five minutes the mod runs `fx credits --json`
+  ([fx-usage.js](mods/usage/fx-usage.js)) and shows the remaining credit balance in dollars (no bar, because prepaid
+  credits have no monthly quota). If the team has an active Token Pass, it also shows the remaining pass credit with its
+  reset countdown, plus the 5-hour pacing window when reported. If `fx` isn't installed or isn't signed in to AI
+  Gateway, the rows stay hidden. Uses `mods/agent-launch/fx.png`.
 
 ### API keys
 
