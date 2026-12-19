@@ -1,13 +1,17 @@
 ---
 name: peer-clarify
-description: Peer-level clarification of a plan, decision, or idea until shared understanding is explicit. Use when the user wants to pressure-test thinking before acting, unstick an ambiguous scope, or uses phrases like peer-clarify, clarify this, pressure-test, walk me through the decisions, or "don't implement yet — quiz me".
+description: >-
+  Peer-level clarification of a plan, decision, or idea until shared understanding is explicit. Use when the user
+  wants to pressure-test thinking before acting, unstick an ambiguous scope, or uses phrases like peer-clarify,
+  clarify this, pressure-test, walk me through the decisions, or "don't implement yet — quiz me". Not for direction or
+  "are we building the right thing" checks (use first-principles) or 10x rewrites of a task (use be-delusional).
 license: MIT
 metadata:
   author: frytg
   created-by-agent: pi
   category: productivity
   inspiration: mattpocock/skills grilling
-updated: 2026-12-12
+  updated: '2026-12-19'
 ---
 
 # Peer clarify

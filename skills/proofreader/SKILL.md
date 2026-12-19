@@ -1,11 +1,16 @@
 ---
 name: proofreader
-description: Proofread a file or pasted text and return a numbered list of suggestions covering spelling, style, grammar, and punctuation (including commas). Each item starts with the source line number followed by the suggested fix; the changed word(s) or phrase(s) are wrapped in **bold**. Skips capitalization flags — see my-voice. Never edits the source.
+description: >-
+  Proofread a file or pasted text and return a numbered list of suggestions covering spelling, style, grammar, and
+  punctuation (including commas). Each item starts with the source line number followed by the suggested fix; the
+  changed word(s) or phrase(s) are wrapped in **bold**. Skips capitalization flags — see my-voice. Never edits the
+  source. Use when the user says "proofread", "proofread this file", "check spelling", "check grammar", "check
+  spelling and grammar", or "fix commas".
 metadata:
   author: frytg
   created-by-agent: fx
   category: writing
-updated: 2026-12-12
+  updated: '2026-12-19'
 ---
 
 # Proofreader
@@ -37,8 +42,9 @@ item per suggestion. Use a category tag so Dan can filter:
   - `L<line>: extra space before/after **<word>**` — for double spaces or
     stray whitespace adjacent to a token.
 - `[style]` — word choice, tone, voice, or my-voice mismatches.
-  - `L<line>: prefer **<suggested>** over **<current>** (per my-voice)` —
-    clipped form, filler word, jargon, etc.
+  - `L<line>: prefer **<suggested>** over **<current>**` — clipped form,
+    filler word, jargon, etc. Add `(per my-voice)` only when a my-voice rule
+    backs the change (rule 7).
   - `L<line>: rephrase — <short suggestion>` — when a single word swap
     doesn't capture it (e.g. "this is a bit awkward, consider X").
 - `[grammar]` — agreement, tense, article, pronoun, modifier placement,
@@ -85,10 +91,11 @@ After the numbered list, a single line:
    their contents from every category.
 6. **Skip frontmatter.** YAML/TOML frontmatter at the top of a markdown
    file is config, not prose — don't flag it.
-7. **Reference my-voice for tone.** When a flagged word is also one the
-   my-voice skill would render differently (e.g. clipped forms, filler
-   words like "just", "really", "very"), prefer the suggestion that matches
-   my-voice and tag it `(per my-voice)`.
+7. **Reference my-voice for tone.** When a flagged phrase is one the
+   my-voice skill would render differently (e.g. clipped forms, em-dash
+   contrast pivots), prefer the suggestion that matches my-voice and tag it
+   `(per my-voice)`. Filler words (rule 10) are a plain style note, not a
+   my-voice rule, so they get no tag.
 8. **Comma rules to apply.** Common cases worth flagging:
    - Missing comma before `and`/`but`/`or`/`nor`/`so`/`yet` joining two
      independent clauses.
@@ -140,7 +147,7 @@ After the numbered list, a single line:
 
 ## Example
 
-Input (line 3 has the issues):
+Input (lines 3 and 4 have the issues):
 
 ```text
 line 1: this is fine
@@ -153,8 +160,5 @@ Report:
 
 1. `L3: [spell] replace **teh** with **the**`
 2. `L3: [spell] replace **soem** with **some**`
-3. `L4: [comma] add comma after **thing** — closing a non-restrictive clause introduced by "that"`
-4. `L4: [style] prefer **A small thing** over **Just a small thing** (per my-voice)`
-
-(Original comma before "that" is also unnecessary — flag whichever is
-clearer; one numbered item per real issue.)
+3. `L4: [comma] remove comma after **thing** — "that" starts a restrictive clause`
+4. `L4: [style] rephrase — drop the filler word **Just**`

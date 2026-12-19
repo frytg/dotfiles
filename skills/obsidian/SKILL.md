@@ -6,19 +6,21 @@ metadata:
   author: frytg
   created-by-agent: pi
   category: writing
-updated: 2026-11-27
+  updated: '2026-12-19'
 ---
 
 # Obsidian
 
-Work with an Obsidian vault. The vault is a directory of plain Markdown files, so file tools handle most I/O; the official `obsidian` CLI covers the rest.
+Work with an Obsidian vault. The vault is a directory of plain Markdown files, so file tools handle most I/O; the
+official `obsidian` CLI covers the rest. This skill routes between them. For CLI syntax, targeting, and the full
+safety rules, load `obsidian-cli`.
 
 ## Requirements
 
 - Obsidian 1.12.7+ installed (older releases don't have the CLI).
 - **Settings → General → Command line interface** enabled.
 - `obsidian` on `PATH`. macOS: `/usr/local/bin/obsidian` → the binary inside the app bundle. Linux: copied to `~/.local/bin/obsidian`.
-- The **Obsidian app must be running** for CLI use — it talks to the app over a local socket. File tools do not require the app.
+- The CLI needs the app running (see `obsidian-cli`). File tools do not.
 
 Quick check:
 
@@ -36,14 +38,18 @@ Resolve the active vault's path with the CLI — it's the source of truth for fi
 VAULT=$(obsidian vault info=path)
 ```
 
-Use `$VAULT` for absolute paths to read/edit/write. The CLI requires the app to be running.
+Use `$VAULT` for absolute paths to read/edit/write.
 
 - **Check `<vault>/AGENTS.md` first.** Vaults may carry a root-level `AGENTS.md` (or similarly named conventions file) with vault-specific guidance — folder structure, naming conventions, frontmatter rules, what's off-limits. Read it before assuming defaults; treat it as a higher-priority overlay on the rules below.
-- **Multiple vaults.** Run `obsidian vaults` to see registered names. `vault=<name>` targets a specific vault, but only as the first parameter (`obsidian vault=Other search query=x`); anywhere else it is ignored. For a non-active vault's path: `obsidian vault=<name> vault info=path`. With file tools there is no ambiguity — the path is the path.
+- **Vault and skill rules beat generic syntax defaults.** The vault's `AGENTS.md` and the writing skill's own rules
+  (for example `meeting-notes` or `dots-save-article`) override `obsidian-markdown`'s generic frontmatter and H1
+  defaults.
+- **Multiple vaults.** Run `obsidian vaults` to see registered names; `obsidian-cli` covers `vault=` targeting. With
+  file tools there is no ambiguity — the path is the path.
 - **Vault info fields.** `obsidian vault` prints the full info (name, path, file count, folder count, size). Use `info=<field>` to pull a single one — `path`, `name`, `files`, `folders`, `size`.
 - **Vault layout on disk:**
   - Notes: `*.md`.
-  - Config: `.obsidian/`. **Don't edit** unless asked — it's plugin state, app settings, workspace layout, and gets silently overwritten.
+  - Config: `.obsidian/` (see Safety).
   - Canvases: `*.canvas` (JSON).
   - Attachments: vault-configured folder (often `_Assets/`).
 - **Filenames may include emoji and other non-ASCII characters.** Quote paths in shell and don't split on whitespace; modern tools (`rg`, `find`, the file tools) handle UTF-8 by default.
@@ -71,7 +77,7 @@ Use it when the operation depends on the app's index, plugins, or link graph:
 - **Search and discovery:** `search`, `files`, `folders`, `tags`, `tag`, `properties`, `backlinks`, `links`, `orphans`, `deadends`, `unresolved`. These read the index — no equivalent at the file level.
 - **Daily note path:** `daily:path` to get today's path, then read/write it with file tools.
 - **Structured properties** (arrays, dates, objects): `property:set` keeps YAML well-formed. Editing frontmatter directly with `edit` is fine for scalars but error-prone for arrays — `tags: [a, b]` vs `tags:\n  - a\n  - b` — and the CLI normalises.
-- **Move / rename:** `move` rewrites `[[wikilinks]]` pointing at the file. A plain `mv` leaves them broken and `unresolved` lists them forever.
+- **Move / rename:** `move`, `rename` (see Safety).
 - **App-side state:** `eval` (JS in the app context), `command` (any Obsidian command by ID), `plugin:*`, `theme:*`, `dev:*`.
 
 **Bash + `rg`/`sed`/`jq` — for bulk operations across many files.**
@@ -140,12 +146,6 @@ edit "$VAULT/$DAILY"  oldText="...last line"  newText="...last line\n\n## Reflec
 obsidian unresolved verbose counts
 ```
 
-**Move a file and rewrite its wikilinks.** CLI required — file ops don't know about the link graph.
-
-```bash
-obsidian move path="Inbox/Old.md" to="Projects/New.md"
-```
-
 **Bulk-rename a tag across the vault.** Bash + `rg` for the discovery and confirmation loop, file tool for the edits.
 
 ```bash
@@ -163,10 +163,11 @@ rg '#old-tag' "$VAULT" --glob '*.md' | wc -l  # confirm zero
 
 ## Safety
 
-- **Never `delete` without explicit ask.** `delete` moves to the Obsidian trash; `permanent` skips it, so never pass `permanent` unless asked.
-- **Prefer `obsidian move` over `mv`.** The CLI rewrites `[[wikilinks]]`; `mv` leaves them broken and `unresolved` will list them forever.
+`obsidian-cli` holds the full CLI safety rules. These are the costly mistakes:
+
+- **Never pass `permanent` to `delete`** unless the user asks; without it, `delete` moves the file to the Obsidian
+  trash.
+- **Use `obsidian move`, not `mv`,** because `move` rewrites `[[wikilinks]]` and `mv` leaves them broken.
 - **Don't edit `.obsidian/`** unless the user asks. Plugin state, workspace layout, and app settings live there — manual edits are silently overwritten.
-- **CLI requires the app to be running.** If commands hang or return empty results, check that Obsidian is open with the vault loaded. File tools do not have this constraint.
 - **Multiple vaults = silent wrong-target risk for the CLI.** When in doubt, pass `vault=<name>` explicitly, or use file tools with absolute paths.
 - **Templating and metadata plugins may rewrite on save.** A direct edit can be touched up by a plugin (Linter, Templater) when the file next opens. If formatting matters, edit via the file tool and let the app do its pass on next save.
-- **No third-party `obsidian-cli`** (the Homebrew tap, the npm package). They diverge from the official command set and will not match the patterns in this skill.

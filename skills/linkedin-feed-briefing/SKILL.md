@@ -1,15 +1,20 @@
 ---
 name: linkedin-feed-briefing
-description: Pull recent posts from the user's LinkedIn feed and write a one-page BLUF briefing in their voice. Tool-agnostic — works with any persistent browser automation (Playwright MCP, Browserbase, etc.) with a Firecrawl/Exa fallback for public-only summaries. Use when the user asks for a LinkedIn briefing, feed summary, "what's on my feed."
+description: >-
+  Pull recent posts from the user's LinkedIn feed and write a one-page BLUF briefing, worded per the my-voice skill.
+  Drives `agent-browser` with a persistent, logged-in profile, falls back to firecrawl-local for a public-only view,
+  and works with another persistent browser tool when the harness has one. Use when the user asks for a LinkedIn
+  briefing, feed summary, "what's on my feed."
 metadata:
   category: social
   auth-required: true (LinkedIn session)
-updated: 2026-11-27
+  updated: '2026-12-19'
 ---
 
 # LinkedIn Feed Briefing
 
-Pull the recent posts from the user's LinkedIn feed and turn them into a one-page BLUF briefing in their voice. The flow is the same regardless of browser tool — the post-extraction logic is the point, not the driver.
+Pull the recent posts from the user's LinkedIn feed and turn them into a one-page BLUF briefing, worded per the
+`my-voice` skill. The post-extraction logic is the point, not the driver.
 
 ## When to use
 
@@ -18,7 +23,9 @@ Pull the recent posts from the user's LinkedIn feed and turn them into a one-pag
 
 ## Reality check
 
-- LinkedIn fights automation aggressively. A **persistent, logged-in browser session** is the only reliable path. Anonymous scraping via Firecrawl/Exa returns shallow, stale, and often blocked results — use it only as a smoke test or when the user has explicitly opted out of signing in.
+- LinkedIn fights automation aggressively. A **persistent, logged-in browser session** is the only reliable path.
+  Anonymous scraping via `firecrawl-local` returns shallow, stale, and often blocked results — use it only as a smoke
+  test or when the user has explicitly opted out of signing in.
 - Login is a one-time gate. Plan for it; don't try to brute it.
 - WebKit fingerprints trip LinkedIn's bot checks more often than Chromium. If sign-in fails repeatedly, surface it to the user instead of retrying.
 
@@ -26,16 +33,12 @@ Pull the recent posts from the user's LinkedIn feed and turn them into a one-pag
 
 ### 1. Pick a tool
 
-Reach for whichever persistent browser tool is available. Examples:
-
-| Tool                                   | Notes                                                                                                                                                                             |
-| -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Playwright MCP** (`@playwright/mcp`) | Chromium; persistent context via `browser_install`/`browser_profile`; same `browser_navigate` / `browser_click` shape.                                                            |
-| **Browserbase / Steel / Anchor**       | Hosted Chromium with profile cookies; usually exposed via `browser_session_create` + `browser_navigate`.                                                                          |
-| **Firecrawl `scrape`**                 | No login. Returns a markdown snapshot of the public feed view — useful for one-off check-ins, not the full session-authenticated feed. Falls back here when login is unavailable. |
-| **Exa `search`**                       | Last resort: query for `site:linkedin.com "<author>" "<keyword>"` to surface individual posts. Loses ordering, dedup, and recency guarantees.                                     |
-
-Pick the first row that is loaded. Prefer anything that exposes a real browser with a logged-in session; fall back to Firecrawl/Exa only when nothing else works.
+- **Default: `agent-browser` with a persistent profile.** Load the `agent-browser` skill, then pass a profile
+  directory (`--profile <path>`) so the LinkedIn login survives between runs.
+- **Public-only view: `firecrawl-local`.** No login, so it returns a shallow snapshot of public posts. Use it only
+  when the user opts out of signing in or no browser works.
+- **Fallback:** if the harness has another persistent, logged-in browser tool and `agent-browser` is missing, use
+  that one with the same flow.
 
 ### 2. Navigate
 
@@ -48,7 +51,8 @@ url: https://www.linkedin.com/feed/
 If the response says login is required (auth wall, `LOGIN_REQUIRED` style error, or a redirect to `/login` or `/checkpoint`):
 
 1. Tell the user: "I need to sign in to LinkedIn. Opening a window for you."
-2. Open a browser window the user can interact with (Playwright MCP: open the page and pause; hosted browsers usually have a "take over" mode).
+2. Open a browser window the user can interact with (`agent-browser --headed` with the same profile; other tools
+   usually have a "take over" mode).
 3. Wait for the user to confirm in chat that they're done signing in.
 4. Retry the navigate.
 
@@ -62,7 +66,8 @@ The shape is the same in every browser tool:
 2. After each pass, snapshot the visible posts.
 3. Stop when you hit the requested count or the posts stop being "recent" (>3 days or older).
 
-Use the tool's batch / action primitive (Playwright MCP: `browser_evaluate` of `window.scrollBy`; hosted browsers: usually a `scroll` or `act` action). Wait for `networkidle` or `domstable` between passes so lazy-loaded posts render.
+Use the tool's scroll primitive (`agent-browser`: see its core guide; other tools: usually a `scroll` or `act`
+action). Wait for `networkidle` or `domstable` between passes so lazy-loaded posts render.
 
 Capture per post:
 
@@ -74,12 +79,14 @@ Capture per post:
 
 Dedupe by author + headline. Keep the canonical permalink for every post; render plain text and flag it if a permalink is missing — never invent a URL.
 
-### 4. Write the briefing (BLUF, your voice)
+### 4. Write the briefing
 
-Deliver in the body of the reply:
+Structure follows the `bluf` skill; wording follows the `my-voice` skill. Deliver in the body of the reply:
 
 ```markdown
-**Bottom line:** the 1–2 posts that matter, in one sentence. Hyperlink the posts that matter.
+# [What the feed says, in 3-7 words]
+
+**BLUF:** the 1–2 posts that matter, in one sentence. Hyperlink the posts that matter.
 
 ## Top posts
 
@@ -102,7 +109,7 @@ Rules — these are tool-independent:
 - One line per post. No padding.
 - Pull takeaways, don't paste posts.
 - Skip algorithm fluff, engagement bait, reposts of reposts, and "I'm humbled to announce" posts.
-- Hyperlink the post that matters most in the "Bottom line" too.
+- Hyperlink the post that matters most in the BLUF line too.
 - If a permalink is missing, render as plain text and say so.
 - End with a single "If you only read one: …" line.
 
@@ -110,7 +117,8 @@ Rules — these are tool-independent:
 
 - **Depth**: more scroll passes = more posts. Default 3. Cap at ~10 unless the user asks for more.
 - **Window**: filter captured posts by stated time. Default "recent" = up to ~3 days.
-- **No-login mode**: when falling back to Firecrawl/Exa, drop the "Threads to watch" section if there's not enough signal, and say "public-only view" up top so the user knows what they're getting.
+- **No-login mode**: when falling back to `firecrawl-local`, drop the "Threads to watch" section if there's not enough
+  signal, and say "public-only view" up top so the user knows what they're getting.
 
 ## What can go wrong
 

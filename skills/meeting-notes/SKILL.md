@@ -6,13 +6,13 @@ metadata:
   author: frytg
   created-by-agent: pi
   category: productivity
-  inspirations:
-    - anthropics/skills (BLUF — headline discipline)
-    - SkillMedev/skills (UNASSIGNED / TBD discipline, verb-first actions)
-    - mohitagw15856/pm-claude-skills (scoring rubric)
-    - andreaswasita/copilot-cowork-dojo (owner verification against attendee list)
-    - iankiku/forwward-teams ("every line earns its place" principle)
-updated: 2026-10-23
+  inspirations: >-
+    anthropics/skills (BLUF — headline discipline);
+    SkillMedev/skills (UNASSIGNED / TBD discipline, verb-first actions);
+    mohitagw15856/pm-claude-skills (scoring rubric);
+    andreaswasita/copilot-cowork-dojo (owner verification against attendee list);
+    iankiku/forwward-teams ("every line earns its place" principle)
+  updated: '2026-12-19'
 ---
 
 # Meeting notes
@@ -35,32 +35,6 @@ Name people when the name carries the work or the update. An owner, an answerer,
 - A client-facing narrative. Those want prose, not a recap.
 - A board pack with financial detail. Use a deck or memo skill.
 
-## Where the notes go
-
-Two shapes. Pick the one the destination already uses. Do not invent a third.
-
-**Pattern A, default.** One master file per recurring project, named like `<Project> Meetings.md`. Each meeting is one `## YYYY-MM-DD <topic>` section. Newest first. Insert the new section above the previous dated heading. Do not restructure the file's preamble.
-
-**Pattern B.** One file per meeting, for events, conferences, and one-offs. File name `YYYY-MM-DD <topic>.md`. Follow the vault `AGENTS.md` for the folder. No H1; the filename is the title.
-
-If a project master already exists, use it. If unsure, check the project folder, then the events folder. Never create a new master file without asking.
-
-Frontmatter, only on a new file:
-
-```yaml
----
-tags:
-  - <project>
-  - <team>
-docs:
-  - <url to the external master>
----
-```
-
-Tags are a dash-list. Omit `docs:` when there is no external master. Do not invent `date:`, `attendees:`, or `source:`. Do not rename an existing `docs:` key after the host. Do not rewrite frontmatter on an existing master file.
-
-If the file already has a contacts block (`## Key-User`, `## Teilnehmer`, or `## Contacts`), add new named stakeholders there, one line per person, email inline when known. Do not add a contacts block to a file that does not have one. Do not repeat those names inside the meeting body.
-
 ## Extract first
 
 Read the source three times, then write once.
@@ -79,6 +53,9 @@ If the source is too thin to extract from, say so. Return what is extractable. D
 Date defaults to today when unknown. Note that assumption in chat, not as a second block in the file.
 
 ## Output
+
+Placement: by default, a `## YYYY-MM-DD <topic>` section, newest first, in the project's existing master file. For the
+file patterns, frontmatter, and contacts block, read [references/vault-placement.md](references/vault-placement.md).
 
 One English block. That block is the whole entry. Do not add a German restatement. Do not add a `### summary` under another list. Do not add a formal hand-out unless the user asks for one.
 
@@ -130,33 +107,20 @@ A topic that fits two still gets one. Pick the most load-bearing.
 - **Open.** Question, answerer, by-when. `UNASSIGNED` and `TBD` when the room did not name them.
 - **Verify names** against people actually in the source before writing. A guessed owner is the usual defect.
 
-## Anti-patterns
-
-- A German list and an English summary of the same meeting. One block.
-- A `### summary` under notes that already say the same thing.
-- A topic line that is 1–3 sentences. The label is short. Facts go underneath.
-- Blank lines between bullet lines.
-- Who-said-what, in order. Extract the outcome.
-- Actions owned by "the team". One name, or `UNASSIGNED`.
-- A date that was not stated. `TBD`.
-- A debated item promoted to `decision:`.
-- A recommendation the room did not make.
-- A new master file, or a new contacts block, the file did not already have.
-- Dropping a reported update because it has no decision and no action.
-- Padding the recap with dialogue so it matches the transcript.
-
 ## Before sending
 
 - [ ] One English block. No second summary. No German copy.
 - [ ] Call is short sentences, one per line, and it carries the call.
-- [ ] Topic lines are labels. Sub-bullets are one fact each.
+- [ ] Topic lines are labels, not 1–3 sentences. Sub-bullets are one fact each.
 - [ ] No blank lines between bullet lines. Sub-bullets are tab-indented.
+- [ ] Outcomes, not who-said-what in order. No dialogue padding to match the transcript.
 - [ ] Reported updates are in the notes, even when nobody has to decide or act.
-- [ ] Every action has one owner, or `UNASSIGNED`, and a date, or `TBD`.
-- [ ] Every decision has a why, if one was stated.
+- [ ] Every action has one owner, never "the team", or `UNASSIGNED`, and a stated date, or `TBD`.
+- [ ] Every decision was settled in the room and has a why, if one was stated. No recommendation the room did not make.
 - [ ] Every open has an answerer and a by-when, or `UNASSIGNED` / `TBD`.
 - [ ] Names were in the source. No guessed owners.
-- [ ] Heading is `## YYYY-MM-DD <topic>`, in the existing master file, newest first.
+- [ ] Heading is `## YYYY-MM-DD <topic>`, in the existing master file, newest first. No new master file or contacts
+      block the file did not already have.
 - [ ] Within 24 hours of the meeting.
 
 ## Example

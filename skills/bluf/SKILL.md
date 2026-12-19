@@ -1,9 +1,13 @@
 ---
 name: bluf
-description: Generate decision-ready summaries in BLUF (Bottom Line Up Front) format. Use when the user asks for a summary, brief, status report, executive summary, recap, or "what does X say" where the reader needs the answer first and the supporting context second.
+description: >-
+  Generate decision-ready summaries in BLUF (Bottom Line Up Front) format. Use when the user asks for a summary,
+  brief, status report, executive summary, recap, or "what does X say" where the reader needs the answer first and the
+  supporting context second. Not for meeting transcripts (use meeting-notes), podcast links (use
+  podcast-bluf-summary), or model comparisons (use compare-ai-model).
 metadata:
   category: writing
-updated: 2026-12-12
+  updated: '2026-12-19'
 ---
 
 # BLUF — Bottom Line Up Front
@@ -12,7 +16,7 @@ State the answer in the first sentence, then provide only the context the reader
 
 ## When to use
 
-- Summarizing notes, meeting notes, weekly reviews, status updates, incident reports, threads, articles.
+- Summarizing notes, weekly reviews, status updates, incident reports, threads, articles.
 - Producing a decision brief — "should we do X?"
 - Recap emails to a manager or team.
 - Anytime the user says _summarize_, _brief me_, _BLUF_, _bottom line_, _status_, _recap_.
@@ -20,6 +24,7 @@ State the answer in the first sentence, then provide only the context the reader
 ## Not for
 
 - TL;DR lists for skimming (use a plain summary or bullet list).
+- Meeting transcripts or meeting notes. Use `meeting-notes`, which writes a decision log in its own format.
 - Inputs where the conclusion isn't yet clear — flag the ambiguity and ask, don't pick a side.
 
 ## Output structure
@@ -46,15 +51,22 @@ State the answer in the first sentence, then provide only the context the reader
 4. **Cut anything that doesn't change a decision.** If a detail doesn't affect what the reader will do next, omit it.
 5. **Be specific.** Names, numbers, dates, links. "Things are going well" is useless.
 6. **Use the writer's voice when it's good.** When summarizing someone else's note, preserve their terms and framing — don't re-paraphrase into corporate mush.
-7. **Mark uncertainty.** "Appears to", "unclear", or list the interpretations — don't pick one and pretend.
-8. **One BLUF per output.** Depth comes from sections, not nested conclusions.
-9. **Bullets vs. numbered lists.** Under `## Decisions needed` (or any section presenting options for the reader to approve, deny, or comment on), use a numbered list. Under `## Status` / `## Risks` / etc., use plain bullets and skip emoji — the section header carries the topic. When bullets stand alone (chat, IM, status-quickie with no sections), prefix each line with the topic and one matching emoji — pick by content, not decoration. Cap at seven bullets per output; switch to sections if more is needed. Skip emoji in formal reports regardless.
+7. **Structure follows this skill, wording follows `my-voice`.** When writing in the user's voice, take the layout and
+   length from here and the word choice and punctuation from `my-voice`.
+8. **Mark uncertainty.** "Appears to", "unclear", or list the interpretations — don't pick one and pretend.
+9. **One BLUF per output.** Depth comes from sections, not nested conclusions.
+10. **Bullets vs. numbered lists.** Under `## Decisions needed` (or any section presenting options for the reader to
+    approve, deny, or comment on), use a numbered list. Under `## Status` / `## Risks` / etc., use plain bullets and
+    skip emoji — the section header carries the topic. When bullets stand alone (chat, IM, status-quickie with no
+    sections), prefix each line with the topic and one matching emoji — pick by content, not decoration. Cap at seven
+    bullets per output; switch to sections if more is needed. Skip emoji in formal reports regardless.
 
 ## Length
 
 - BLUF paragraph: 2-4 sentences, ~50-100 words.
 - Total output: 150-400 words typical, 600 max.
 - If you can't fit it in 400 words, the input probably wants an analysis, not a BLUF — say so.
+- Other skills that produce a BLUF use this range unless they state a tighter cap and why.
 
 ## What to avoid
 

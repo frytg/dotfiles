@@ -14,7 +14,7 @@ metadata:
   author: frytg
   created-by-agent: claude-code
   category: engineering
-updated: 2026-11-21
+  updated: '2026-12-19'
 ---
 
 # Compare AI models
@@ -99,8 +99,8 @@ Rules for collecting:
 
 ### 4. Write the overview
 
-Apply the `bluf` skill for structure and the `my-voice` skill for tone. Where they conflict, `bluf` wins on
-structure and `my-voice` wins on wording. Keep model IDs, numbers, and links exact.
+Follow the `bluf` skill, including its split between structure and `my-voice` wording. Keep model IDs, numbers, and
+links exact.
 
 ```markdown
 # [The pick, in 3-7 words]
@@ -132,7 +132,8 @@ Sources fetched <YYYY-MM-DD>: [OpenRouter](url) · [Vals AI](url) · [Artificial
 
 Format rules:
 
-1. Target 150 to 300 words. Go to 400 only with three or four models.
+1. Target 150 to 300 words, tighter than `bluf`'s 400, because the "Numbers" list already carries the detail and
+   the pick must read at a glance. Go to 400 only with three or four models.
 2. Use the same fields in the same order for every model under "Numbers", so the lines scan as a column.
 3. Use a table only when the user asks for one or when four models are compared across four or more metrics.
 4. Drop "Watch out" or "Gaps" when it would be empty.

@@ -5,15 +5,16 @@ description: >-
   compact `@eN` element refs. Loads the version-matched usage guide from the CLI itself before running any command.
   Use when the user asks to "open a website", "click a button", "fill out a form", "log in to a site", "take a
   screenshot", "test this web app", "dogfood", "QA this page", "automate the browser", or wants to drive an Electron
-  app (VS Code, Slack, Notion, ...) through the browser.
+  app (VS Code, Slack, Notion, ...) through the browser. Not for native desktop apps or the user's running browser
+  window (use cua-driver) or read-only page extraction (use firecrawl-local).
 license: MIT
 metadata:
   author: frytg
   created-by-agent: claude
   category: engineering
-  inspirations:
-    - https://github.com/vercel-labs/agent-browser/blob/main/skills/agent-browser/SKILL.md
-updated: 2026-11-16
+  inspirations: >-
+    https://github.com/vercel-labs/agent-browser/blob/main/skills/agent-browser/SKILL.md
+  updated: '2026-12-19'
 ---
 
 # agent-browser

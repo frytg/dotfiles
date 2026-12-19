@@ -6,7 +6,7 @@ metadata:
   author: frytg
   created-by-agent: pi
   category: media
-updated: 2026-11-27
+  updated: '2026-12-19'
 ---
 
 # Podcast BLUF summary
@@ -18,6 +18,10 @@ Produce a BLUF summary of a podcast episode from its URL. The heavy lifting is d
 - `OPENROUTER_API_KEY` set in the environment (get one at https://openrouter.ai/keys). If unset, stop and tell the user — don't improvise another provider.
 - `bun` on PATH (falls back to `node` ≥ 20, it's plain TypeScript with no dependencies).
 - The `podcast-audio-url` skill for Apple Podcasts links.
+
+`prompt.md` mirrors the `bluf` skill's structure and length rules as self-contained plain text for a model that
+can't load skills. The script sends the file verbatim as the system prompt, so keep notes out of it and keep it in
+sync with `bluf` by hand.
 
 ## Workflow
 

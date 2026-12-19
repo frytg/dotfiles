@@ -24,4 +24,4 @@ Rules:
 - Be specific: names, numbers, claims. "They discussed AI" is useless; what did they claim about it?
 - Mark uncertainty. If the audio is unclear or a name sounds ambiguous, say "unclear" instead of guessing.
 - Do not restate the episode chronologically. Importance order only.
-- Total length 200–500 words.
+- BLUF paragraph about 50–100 words. Total length 150–400 words, 600 at most.
