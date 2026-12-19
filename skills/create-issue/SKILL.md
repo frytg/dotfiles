@@ -14,7 +14,7 @@ metadata:
   author: frytg
   category: engineering
   inspiration: mattpocock/skills to-spec + to-tickets
-  updated: '2026-12-17'
+  updated: '2026-12-19'
 ---
 
 # Create issue
@@ -61,9 +61,10 @@ user approval.
 ### 1. Resolve target
 
 Need `owner/repo`: argument or URL the user gave, then `git remote get-url origin` if it points to `github.com` or
-`tangled.org`, otherwise ask once. A Tangled target needs `tangled auth status` to pass. If the `tangled` CLI is missing
-or logged out, use the local fallback and name installing the `tangled` CLI
-([Homebrew tap](https://tangled.org/tangled.org/homebrew-tap)) or `tangled auth login <handle>` in the report.
+`tangled.org`, otherwise ask once. For a Tangled target, load the `tangled` skill and follow its "Write complete
+commands" rule. If `tangled auth status` fails or the CLI is missing, use the local fallback and name installing the
+`tangled` CLI ([Homebrew tap](https://tangled.org/tangled.org/homebrew-tap)) or `tangled auth login <handle>` in the
+report.
 
 If the user provides an issue number or URL as source, fetch its body and comments and build from
 that plus the conversation.
@@ -132,8 +133,7 @@ Publish only after an explicit go ("create it", "publish", "LGTM", etc.).
   REST linking fail. Return a compact index: number, title, URL, and blocked-by.
 
 - **Tangled**: create each issue with
-  `tangled issue create --repo <owner/repo> --title "<title>" --body - < <file>`, with the headless
-  environment and long flags from the `tangled` skill. The label and assignee rules above
+  `tangled issue create --repo <owner/repo> --title "<title>" --body - < <file>`. The label and assignee rules above
   apply to `--label` and `--assign`; check `tangled label list --repo <owner/repo>` before you pass a label. Tangled
   has no sub-issues or blocking links, so create children in dependency order and give each one the
   `Parent` and `Blocked by` sections, filled with the issue URLs the CLI printed for the parent and

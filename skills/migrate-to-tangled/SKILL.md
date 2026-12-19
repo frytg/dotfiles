@@ -1,19 +1,23 @@
 ---
 name: migrate-to-tangled
-description: Migrate a GitHub repository to Tangled and optionally mirror it back to GitHub via a Spindle workflow. Use when the user asks to move a repo to Tangled, mirror a GitHub repo to Tangled, set up a Tangled mirror that pushes back to GitHub, or replicate their workflow onto a federation-based git host.
+description: >-
+  Migrate a GitHub repository to Tangled and optionally mirror it back to GitHub via a Spindle workflow. Use when the
+  user asks to move a repo to Tangled, mirror a GitHub repo to Tangled, set up a Tangled mirror that pushes back to
+  GitHub, or replicate their workflow onto a federation-based git host. Not for day-to-day Tangled CLI work such as
+  issues, pull requests, or a new empty repo (use tangled), or for writing and fixing CI workflows (use tangled-ci).
 license: MIT
 metadata:
   author: frytg
   created-by-agent: pi
   category: engineering
-updated: 2026-12-17
+  updated: '2026-12-19'
 ---
 
 # Migrate to Tangled
 
 Tangled is a federated git host built on AT Protocol. Repos are public by default, and private repos (owner and collaborators only) exist; identity is your AT Proto handle. This skill migrates a single repo end-to-end and optionally stands up a GitHub-mirror Spindle so the old repo stays readable on GitHub until you redirect traffic.
 
-Signup, the CLI's OAuth login, and the SSH key happen in the browser. With the [`tangled` CLI](https://cli.tangled.org) logged in, repo creation, the spindle, secrets, and pipeline runs are CLI work, and `gh` covers the GitHub deploy key. Git history copy, remote rewiring, key generation, and the Spindle workflow file are CLI/file work too. Load the `tangled` skill (the CLI's own) for its headless environment and long flags before the first `tangled` command. Without the CLI, each step names its browser fallback.
+Signup, the CLI's OAuth login, and the SSH key happen in the browser. With the [`tangled` CLI](https://cli.tangled.org) logged in, repo creation, the spindle, secrets, and pipeline runs are CLI work, and `gh` covers the GitHub deploy key. Git history copy, remote rewiring, key generation, and the Spindle workflow file are CLI/file work too. Before the first `tangled` command, load the `tangled` skill and follow its "Write complete commands" rule. Without the CLI, each step names its browser fallback.
 
 Each step below is tagged **[agent]** (run via tools) or **[user]** (the user does it, in the browser or in their own terminal). Confirm with the user before any operation that mutates remotes or pushes.
 
@@ -81,14 +85,8 @@ tangled repo create <REPO> --default-branch <DEFAULT_BRANCH> --description "<one
 tangled repo view --repo <HANDLE>/<REPO> --template json   # did, knot, objectFormat
 ```
 
-**[agent]** Check the hash algorithm before any history moves. A knot can create the repository with SHA-256 object IDs, git history from GitHub is SHA-1, and git cannot convert one to the other:
-
-```bash
-git -C <LOCAL_REPO> rev-parse --show-object-format   # sha1 for every GitHub repo
-tangled repo view --repo <HANDLE>/<REPO> --template json | jq -r .objectFormat
-```
-
-If they differ, stop and tell the user. Do not rewrite their history to make it fit.
+**[agent]** Before any history moves, run the hash-algorithm check from the `tangled` skill's "Create a repository"
+section. GitHub history is SHA-1, so stop and tell the user when `objectFormat` differs.
 
 **[user]** Without the CLI: go to **https://tangled.org/repo/new**, set the repo name, leave it **empty** (no README, no `.gitignore` — the migration will bring everything; creating them here causes an immediate non-fast-forward when migrating onto it).
 
@@ -146,55 +144,12 @@ Only if the user wants the GitHub repo to keep receiving commits as long as it's
 
 ### 4a. Write the workflow file
 
-Create `.tangled/workflows/github-mirror.yml`. Replace the placeholders `<owner>`, `<repo>`, `<display name>`, `<bot email>`; do not commit any secrets.
+Copy [references/github-mirror.yml](references/github-mirror.yml) to `.tangled/workflows/github-mirror.yml`. It
+follows the `tangled-ci` skill's house style. Replace these placeholders, and never put a secret in the file:
 
-```yaml
-# Mirror pushes from Tangled to GitHub
-# Required secret: GITHUB_DEPLOY_KEY (private SSH key; add in repo Settings → Secrets)
-when:
-  - event: ['push', 'manual']
-    branch: ['main']
-
-engine: microvm
-image: nixos
-
-clone:
-  depth: 10
-
-dependencies:
-  - git
-  - openssh
-
-registry:
-  nixpkgs: github:nixos/nixpkgs/nixos-unstable
-
-environment:
-  GIT_REMOTE_REPO: 'git@github.com:<owner>/<repo>.git'
-
-steps:
-  - name: 'Mirror to GitHub'
-    command: |
-      # No -u: the step runs in a login shell, and NixOS /etc/bash_logout reads an unset variable on exit.
-      set -eo pipefail
-
-      if [ -z "${GITHUB_DEPLOY_KEY:-}" ]; then
-        echo "GITHUB_DEPLOY_KEY not set — skipping"
-        exit 0
-      fi
-
-      mkdir -p "$HOME/.ssh"
-      chmod 700 "$HOME/.ssh"
-      touch "$HOME/.ssh/known_hosts"
-
-      eval "$(ssh-agent -s)" > /dev/null
-      ssh-add - <<< "${GITHUB_DEPLOY_KEY}"
-      ssh-keyscan -t rsa,ed25519 github.com >> "$HOME/.ssh/known_hosts"
-
-      git config user.name "<display name>"
-      git config user.email "<bot email>"
-      git remote add mirror "${GIT_REMOTE_REPO}"
-      git push --force mirror "HEAD:refs/heads/${TANGLED_REF_NAME:-main}"
-```
+- `<owner>` and `<repo>`: the destination GitHub repository.
+- `<display name>` and `<bot email>`: the git identity the mirror step sets.
+- `main` in `branch`: the default branch, when it differs.
 
 Commit and push to the default branch.
 
@@ -227,7 +182,7 @@ tangled secret list --repo <HANDLE>/<REPO>
 
 The CLI strips the trailing newline; the workflow's `<<<` adds it back for `ssh-add`.
 
-**[user]** Without the CLI: Tangled repo → **Settings → Secrets** → add secret `GITHUB_DEPLOY_KEY`, paste the **entire** private key contents (including `-----BEGIN OPENSSH PRIVATE KEY-----` and the matching footer), save. No quoting or trimming.
+**[user]** Without the CLI: Tangled repo → **Settings → Pipelines → Secrets** → add secret `GITHUB_DEPLOY_KEY`, paste the **entire** private key contents (including `-----BEGIN OPENSSH PRIVATE KEY-----` and the matching footer), save. No quoting or trimming.
 
 ### 4e. Register the deploy key on GitHub
 
@@ -285,4 +240,4 @@ Optional follow-ups to raise with the user:
 - A private source repo stays private: create the Tangled repo with `--visibility private` (step 2) unless the user explicitly chooses public. A public repo exposes the full history, including deleted files.
 - Confirm with the user before any `git remote set-url`, `git push`, or commit; the global agent rule is "never push on your own."
 - The private deploy key exists on local disk briefly. Don't sync it into a backup, dotfiles repo, or anywhere that would retain it.
-- Tangled's web UI labels move; if "Settings → Pipelines" or "Settings → Secrets" looks different, look for the same conceptual mapping (pipelines enable the runner, secrets store per-repo values).
+- Tangled's web UI labels move; if "Settings → Pipelines" or "Settings → Pipelines → Secrets" looks different, look for the same conceptual mapping (pipelines enable the runner, secrets store per-repo values).

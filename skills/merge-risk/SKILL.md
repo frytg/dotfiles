@@ -1,14 +1,19 @@
 ---
 name: 'merge-risk'
-description: 'Use when assessing the risk of merging a PR'
+description: >-
+  Rate how risky it is to merge a pull request or branch, and return one short Markdown block: a low, medium, or high
+  headline with the one reason that decides the level, one line per weak category (Impact, Verification, Rollback
+  cost, Error detection, Alignment) with at most two gaps each, and one line that names the categories that pass. The
+  level comes from fixed category weights, so missing screenshots, tests, monitoring, or an easy rollback move it, not
+  diff size. `create-pr` embeds the block in the pull request body and `code-review` closes with it. Use when the user
+  asks "is this safe to merge", "merge risk", "how risky is this PR", or wants a risk verdict on a diff. Not for a
+  full defect review (use code-review).
 metadata:
   license: MIT
   source: https://github.com/warpdotdev/common-skills/blob/main/.agents/skills/merge-risk/SKILL.md
-  credits:
-    skill: pr
-    author: Matt Pocock
-    url: 'https://github.com/mattpocock/skills/blob/main/skills/engineering/pr/SKILL.md'
-updated: 2026-12-08
+  credits: 'Based on the pr skill by Matt Pocock'
+  credits-url: 'https://github.com/mattpocock/skills/blob/main/skills/engineering/pr/SKILL.md'
+  updated: '2026-12-19'
 ---
 
 Output format:

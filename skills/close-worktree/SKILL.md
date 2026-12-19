@@ -14,7 +14,7 @@ metadata:
   author: frytg
   created-by-agent: claude-code
   category: engineering
-updated: 2026-12-17
+  updated: '2026-12-19'
 ---
 
 # Close worktree
@@ -46,8 +46,10 @@ keep the branch and skip the pull request check.
 3. Note the worktree path (`git rev-parse --show-toplevel`), the branch (`git branch --show-current`, empty on a
    detached HEAD), and the main checkout (the parent folder of `git rev-parse --path-format=absolute
    --git-common-dir`).
-4. Find the base branch with `gh repo view --json defaultBranchRef` when `origin` is on GitHub. Otherwise use
-   `git symbolic-ref refs/remotes/origin/HEAD`.
+4. Find the base branch with `gh repo view --json defaultBranchRef` on GitHub, or `defaultBranch` from
+   `tangled repo view --repo <owner>/<repo> --template json` on Tangled. Otherwise use
+   `git symbolic-ref --short refs/remotes/origin/HEAD` without the `origin/` prefix, or the branch that
+   `git ls-remote --symref origin HEAD` names when that ref is missing.
 5. Find the owner of the worktree from its path. It decides what step 4 closes:
    - `~/.herdr/worktrees/<repo>/<name>/`: a herdr worktree space, which is also where the board app puts `agent-task`
      runs. Find the space in `herdr-app ls` whose `folder` is the worktree path. Inside herdr, the `herdr.space` label

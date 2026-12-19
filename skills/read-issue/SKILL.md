@@ -13,7 +13,7 @@ metadata:
   author: frytg
   created-by-agent: claude-code
   category: engineering
-updated: 2026-12-17
+  updated: '2026-12-19'
 ---
 
 # Read issue
@@ -66,13 +66,13 @@ Find the source from the input:
 
 ### tangled
 
-Read through the `tangled` CLI. Load the `tangled` skill (the CLI's own) for its headless environment and long flags.
-Reading a public repo needs no login.
+Read through the `tangled` CLI. Load the `tangled` skill and follow its "Write complete commands" rule. Reading a
+public repo needs no login.
 
 1. Run `tangled issue view <url> --comments --template json`. The issue URL names the repo, so it needs no `--repo`,
    and the CLI accepts both URL forms, including `<repo-did>/issues/<n>`. Report `<n>` from the URL as the number. Take
-   the canonical `<owner>/<repo>` from `tangled repo view --repo <owner>/<repo or repo-did> --template json`
-   (`ownerHandle` and `name`); `--repo` takes the repo part of the URL, not the issue URL.
+   the canonical `<owner>/<repo>` from `tangled repo view` as that rule describes, with `--repo` set to the repo part
+   of the URL (`<owner>/<repo>` or `<repo-did>`), not the issue URL.
 2. Title and body are `value.title.text` and `value.body.text`. The opener is `author.handle`. State, labels,
    assignees, and comments come from the same output. If a field is missing, list it under **Gaps**. Do not guess.
 3. If `tangled` warns that the ticket is a pull request (issues and pull requests share one ticket collection, and

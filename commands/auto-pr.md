@@ -21,12 +21,12 @@ body, and do not print intermediate step reports. Only step 7 writes the user-fa
 
 1. **Check first, change nothing.** Stop if a merge, rebase, cherry-pick, or revert is in progress, if there is no
    `origin` remote, or if the host's CLI is not logged in (`gh auth status` or `glab auth status`; skip this on other
-   hosts). On Tangled, run `tangled auth status`. If the `tangled` CLI is missing or logged out, do not stop: continue
-   as a host with no pull request CLI. Use the base branch the user named, or else the default branch. Run
-   `git fetch origin <base>` and use `origin/<base>` for every comparison in all steps, because the local base may hold
-   the same unpushed commits as the new branch. If there are no uncommitted changes and `git log origin/<base>..HEAD` is
-   empty, say so and stop. If the current branch is not the base and its pull request is already merged or closed, stop,
-   because new commits there would reuse a finished branch.
+   hosts). On Tangled, load the `tangled` skill and follow its "Write complete commands" rule. If `tangled auth status`
+   fails or the CLI is missing, do not stop: continue as a host with no pull request CLI. Use the base branch the user
+   named, or else the default branch. Run `git fetch origin <base>` and use `origin/<base>` for every comparison in
+   all steps, because the local base may hold the same unpushed commits as the new branch. If there are no uncommitted
+   changes and `git log origin/<base>..HEAD` is empty, say so and stop. If the current branch is not the base and its
+   pull request is already merged or closed, stop, because new commits there would reuse a finished branch.
 
 2. **Branch** with `mk-branch`, but only if the current branch is the base or default branch, or `HEAD` is detached.
    Otherwise, stay on the current branch, even if the text names another one, and mention that in the report. Branch
@@ -45,9 +45,11 @@ body, and do not print intermediate step reports. Only step 7 writes the user-fa
    `merge-risk` verbatim inside the body. Do not stop after `merge-risk` or after drafting the body, and do not print
    the body as a separate reply. This step is only done after `git push` and `gh pr create` / `gh pr edit` (or
    `glab mr create` / `glab mr update`, or `tangled pull create` / `tangled pull resubmit` and `tangled pull edit`, or
-   writing the body file on hosts without a CLI) succeed. Files that step 3
-   left out on purpose do not fail its clean-tree check, but any other uncommitted change does. Never add them to get a
-   clean tree. Never push to the base branch, force-push, use `--no-verify`, merge, or enable auto-merge.
+   writing the body file on hosts without a CLI) succeed. Files that step 3 left out on purpose do not fail its
+   clean-tree check, but any other uncommitted change does. Never add them to get a clean tree. Never push to the base
+   branch, force-push, use `--no-verify`, merge, or enable auto-merge. The one exception to the force-push rule: when
+   `create-pr` update mode updates a Tangled pull request, it may run `git push --force-with-lease` on that pull
+   request's own branch.
 
 6. **Notify** the user once with an alert from the `sidetone-notify` skill, so it sounds and taps the Watch, whether
    the pull request opened or updated, or a step stopped the run. Send the pull request number, title, and URL, or the

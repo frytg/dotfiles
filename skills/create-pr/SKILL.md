@@ -4,18 +4,18 @@ description: >-
   Open or update a pull request a reviewer can read in under a minute: a plain-language title, one line on what the
   change is, up to five bullets, the `merge-risk` skill's assessment, before/after screenshots only when the agent can
   capture and attach them itself, a prototype link or test steps when it can be tried, and the rest inside one
-  collapsed `<details>` block. On GitHub it publishes screenshots and long evidence as pull request artifacts when the
-  `gh pr-artifact` extension is installed. On Tangled it opens the pull request with the `tangled` CLI and uploads
-  screenshots with `--attach`. Writes the title and the line from the diff, keeps the user's words when given, and
-  doesn't ask them to approve the wording. Use when the user asks to "create a PR", "open a pull request", "raise a
-  PR", "put this up for review", "write the PR description", "update the PR description", "create-pr", or
-  "/create-pr". Not for unattended dependency pull requests (use deps-auto) or for reviewing a diff (use code-review).
+  collapsed `<details>` block. Uploads screenshots with the host CLI's `--attach` (`gh`, `glab`, `tangled`) and
+  publishes long GitHub evidence as pull request artifacts when `gh pr-artifact` is installed. Writes the title and the
+  line from the diff, keeps the user's words when given, and doesn't ask them to approve the wording. Use when the
+  user asks to "create a PR", "open a pull request", "raise a PR", "put this up for review", "write the PR
+  description", "update the PR description", "create-pr", or "/create-pr". Not for uncommitted work (use auto-pr),
+  unattended dependency pull requests (use deps-auto), or reviewing a diff (use code-review).
 license: MIT
 metadata:
   author: frytg
   created-by-agent: claude-code
   category: engineering
-updated: 2026-12-17
+  updated: '2026-12-19'
 ---
 
 # Create PR
@@ -38,31 +38,37 @@ them check the wording.
 
 - Unattended dependency updates. Those use `deps-auto`.
 - Reviewing the change. Use `code-review` first when the diff has not been reviewed.
-- Committing. Uncommitted work stays uncommitted. See step 1.
+- Committing. Uncommitted work stays uncommitted (see step 1). `auto-pr` commits it and then runs this skill.
 
 ## 1. Preflight
 
 Stop with one line that names the failure when a check does not pass. Do not turn the failure into a question.
 
-1. The current branch is not the base branch. Find the base with `gh repo view --json defaultBranchRef`, or
-   `git symbolic-ref refs/remotes/origin/HEAD` on other hosts.
+1. The current branch is not the base branch. Find the base with `gh repo view --json defaultBranchRef` on GitHub, or
+   `defaultBranch` from `tangled repo view --repo <owner>/<repo> --template json` on Tangled. Otherwise use
+   `git symbolic-ref --short refs/remotes/origin/HEAD` without the `origin/` prefix, or the branch that
+   `git ls-remote --symref origin HEAD` names when that ref is missing.
 2. The branch has commits ahead of the base: `git log --oneline origin/<base>..HEAD` is not empty (fall back to
    `<base>..HEAD` if `origin/<base>` does not exist). Use that same base ref for `git log` and `git diff` in step 2.
 3. The working tree is clean. If it is not, list the files and stop. Never commit on your own. Files that a parent
    command (such as `auto-pr`) intentionally left uncommitted do not fail this check.
 4. The host is known from `git remote get-url origin`. GitHub needs `gh auth status` to pass. GitLab needs
-   `glab auth status`. Tangled (`tangled.org`) needs `tangled auth status` to pass. When the `tangled` CLI is missing or
-   logged out, do not stop: treat Tangled as a host without a pull request CLI, and name installing the `tangled` CLI
-   ([Homebrew tap](https://tangled.org/tangled.org/homebrew-tap)) or `tangled auth login <handle>` in the reply. When it
-   passes, load the `tangled` skill (the CLI's own) for its headless environment and long flags, and pass
-   `--repo <owner>/<repo>` (`ownerHandle` and `name` from `tangled repo view --template json`) to every `tangled`
-   command below.
-5. Check for an open pull request on this branch: `gh pr view --json number,url,title,body` on GitHub, `glab mr view` on
-   GitLab, `tangled pull view --repo <repo> --no-patch` on Tangled (it finds the pull request of the current branch). If
-   one exists, switch to [update mode](#update-mode). Hosts without a CLI skip this check.
-6. On GitHub, check whether [pull request artifacts](#artifacts) are available: `gh extension list` shows
-   `github/gh-pr-artifact`, or the harness exposes a GitHub MCP tool that publishes pull request artifacts. This check
-   never stops the skill. If neither is there, artifacts are unavailable. Do not install the extension on your own.
+   `glab auth status`. Tangled (`tangled.org`): load the `tangled` skill and follow its "Write complete commands" rule,
+   which sets the `--repo <repo>` of every `tangled` command below. When `tangled auth status` fails or the CLI is
+   missing, do not stop: treat Tangled as a host without a pull request CLI, and name installing the `tangled` CLI
+   ([Homebrew tap](https://tangled.org/tangled.org/homebrew-tap)) or `tangled auth login <handle>` in the reply.
+5. Check for a pull request on this branch: `gh pr view --json number,url,title,body,state` on GitHub,
+   `glab mr view --output json` (its `state`) on GitLab, `tangled pull view --repo <repo> --no-patch` on Tangled (it
+   finds only the open pull request of the current branch). When Tangled finds none, also run
+   `tangled pull list --repo <repo> --state closed --template json` (closed includes merged) and look for one whose
+   source branch is this branch. If it is open, switch to [update mode](#update-mode). If it is merged or closed, stop
+   with one line, because new commits there would reuse a finished branch. Hosts without a CLI skip this check.
+6. When the diff changes something a person sees, run every capture and upload probe in
+   [references/attachments.md](references/attachments.md#probe-every-path-first). On GitHub, also check whether
+   [pull request artifacts](#artifacts) are available: `gh extension list` shows `github/gh-pr-artifact`, or the
+   harness exposes a GitHub MCP tool that publishes pull request artifacts. These checks never stop the skill. A
+   missing extension does not mean uploads are unavailable, because `gh` has its own `--attach`. Do not install
+   anything on your own.
 
 ## 2. Read the change
 
@@ -97,18 +103,19 @@ Add bullets only when the line does not carry the change alone. Zero bullets is 
 generated image. Add them only when you can make them and put them in the body on your own. Otherwise leave the
 section out.
 
-1. You can make them on your own when a tool captures them without the user: the repo's own recipe (such as
-   `just screenshots`), a headless browser, a simulator, or plain command output. Asking the user for images, or
-   driving a desktop GUI with a computer-use tool, does not count.
-2. You can attach them on your own when the host or harness gives you an upload path. `gh pr create` has none, so on
-   GitHub the path is a `screenshots` [artifact](#artifacts) when artifacts are available (preflight step 6). The body
-   then points to that artifact instead of showing the images. On Tangled, `--attach <file>` on `tangled pull create`
-   and `tangled pull edit` uploads each image into the body; the `tangled` skill has the reference rules. Text output
-   needs no upload: show it as "before" and "after" fenced code blocks.
-3. If either part fails, leave out the Screenshots section. Do not add placeholders, do not open a draft because of
-   it, and do not ask the user for images.
-4. "Before" is the base branch and "after" is the head. Use the same viewport, state, and data for both.
-5. Never commit screenshots to the branch only to show them in the body. Never reuse a screenshot from before the last
+1. You can make them on your own when a capture probe from preflight step 6 passed: the repo's own recipe (such as
+   `just screenshots`), `agent-browser`, a simulator, or plain command output. Asking the user for images, or driving a
+   desktop GUI with a computer-use tool, does not count.
+2. You can attach them on your own when an upload probe passed: `--attach` on `gh pr create` and `gh pr edit`, on
+   `glab mr create` and `glab mr update`, or on `tangled pull create` and `tangled pull edit`. On GitHub without
+   `--attach`, the fallback is a `screenshots` [artifact](#artifacts). Text output needs no upload: show it as
+   "before" and "after" fenced code blocks.
+3. Capture and attach them as [references/attachments.md](references/attachments.md) describes: the same state for
+   both images, the base branch from a separate worktree, and the host's reference rules.
+4. If either part fails after every probe, leave out the Screenshots section. Do not add placeholders, do not open a
+   draft because of it, and do not ask the user for images.
+5. "Before" is the base branch and "after" is the head. Use the same viewport, state, and data for both.
+6. Never commit screenshots to the branch only to show them in the body. Never reuse a screenshot from before the last
    visible change.
 
 **Try it** applies when a reviewer can run or click the change.
@@ -128,9 +135,9 @@ request. Plan them here and publish them in step 8, because they need the pull r
 
 Publish an artifact only for evidence that you made and that does not fit the body:
 
-- `screenshots`: one Markdown file with a "Before" and an "After" heading and an image under each. Put the file and the
-  images in one temporary directory outside the repo, reference the images with relative paths
-  (`![After](./after.png)`), and attach each image.
+- `screenshots`: only when `gh pr create` has no `--attach`. One Markdown file with a "Before" and an "After" heading
+  and an image under each. Put the file and the images in one temporary directory outside the repo, reference the
+  images with relative paths (`![After](./after.png)`), and attach each image.
 - `verification`: test, benchmark, or profiling output longer than 30 lines. The Verification section in `<details>`
   keeps the commands and a one-line result for each, and points to this artifact for the full output.
 - An HTML report the repo already generates, such as a coverage report, a Playwright report, or a visual diff from a
@@ -176,16 +183,25 @@ print the body before this step finishes. Do not ask for a go-ahead.
 The request to open the pull request covers pushing this branch and opening it. It covers nothing else.
 
 1. Write the body to a temporary file outside the repo, following [Body template](#body-template) in exact order.
-2. Push with `git push -u origin <branch>`. Never force-push. Never push to the base branch.
+2. Push with `git push --set-upstream origin <branch>`. Never force-push. Never push to the base branch.
 3. Open the pull request:
-   - GitHub: `gh pr create --base <base> --title "<title>" --body-file <file>`. Add `--draft` only when the user
-     asked for a draft.
-   - GitLab: `glab mr create` with the same title, description, and branches.
+   - GitHub: `gh pr create --base <base> --title "<title>" --body-file <file>`, with one `--attach <image>` for each
+     screenshot. Add `--draft` only when the user asked for a draft.
+   - GitLab: `glab mr create` with the same title, description, and branches, and one `--attach <image>` for each
+     screenshot.
    - Tangled: `tangled pull create --repo <repo> --from <branch> --to <base> --title "<title>" --body - < <file>`, with
      one `--attach <image>` for each screenshot. Tangled has no draft pull requests: when the user asked for a draft,
      open it anyway and say so under `Open`.
+   - When some uploads fail, the pull request still opens. Do not open it again. Follow the partial-failure steps in
+     [references/attachments.md](references/attachments.md#upload-on-github).
    - Other hosts with no tool for creating pull requests, and Tangled without a logged-in `tangled` CLI: the pushed
-     branch plus the body file is the result.
+     branch plus the body file is the result. On Tangled, the pull request opens at
+     `https://tangled.org/<owner>/<repo>/pulls/new`, from the branch into the base. For a repo-DID `origin`
+     (`git@tangled.org:did:plc:...`), resolve `<owner>/<repo>` with
+     `tangled repo view --repo <repo-did> --template json`, which needs no login, and never from legacy
+     `sh.tangled.repo` records or the knot's `git push` banner. Without the CLI, use
+     `https://tangled.org/<repo-did>/pulls/new`, which redirects. Use the repo's own host when `origin` names another
+     one. Never open the pull request through the web page or by writing AT Protocol records.
 4. Publish the artifacts planned in step 5, pinned to the head commit you captured the evidence on:
    - Markdown: `gh pr-artifact publish <pr-url> --name <name> --body-file <file> --attach <image> --commit <sha>`,
      run from the artifact's temporary directory, with one `--attach` for each image.
@@ -215,8 +231,9 @@ The request to open the pull request covers pushing this branch and opening it. 
   - Open: <anything still open, such as missing screenshots or unavailable merge-risk>
   ```
 
-  When a GitHub change had evidence that was left out only because artifacts were unavailable, say so under `Open` with
-  the fix: `gh extension install github/gh-pr-artifact` and the Pull Request Artifacts feature preview.
+  When evidence was left out only because no upload path was available, say so under `Open` with the fix: upgrade
+  `gh` to a version with `--attach`, or `gh extension install github/gh-pr-artifact` and the Pull Request Artifacts
+  feature preview for long output.
 
 ## Update mode
 
@@ -226,7 +243,9 @@ When a pull request already exists for the branch:
    plain language. Do not ask which version to keep.
 2. Redo steps 4 to 7 against the current diff. Do not print a reply or stop before updating the pull request.
 3. Push new commits when there are any, then run `gh pr edit <number> --title "<title>" --body-file <file>` (or
-   `glab mr update` on GitLab). On Tangled, in this order:
+   `glab mr update` with the full `--description` on GitLab), with one `--attach` for each new screenshot. When the
+   visible change did not move, keep the uploaded URLs from the current body instead of uploading again. On Tangled,
+   in this order:
    1. Push. A Tangled pull request is a series of versions, so the branch's commits may have been rewritten since the
       last push (fixups folded in, as the `tangled` skill recommends). When they were, push with
       `git push --force-with-lease origin <branch>`, never plain `--force` and never to the base branch. If the lease
@@ -254,11 +273,12 @@ Closes #<issue>
 
 ## Screenshots
 
-| Before                    | After                    |
-| ------------------------- | ------------------------ |
-| ![before](<uploaded url>) | ![after](<uploaded url>) |
+| Before                  | After                 |
+| ----------------------- | --------------------- |
+| ![Before](./before.png) | ![After](./after.png) |
 
-<or, when the screenshots are a pull request artifact:>
+<local paths that `--attach` rewrites; on GitLab, one line that says the images are at the end of the description;
+or, when the screenshots are a pull request artifact:>
 
 Before and after screenshots are in the `screenshots` artifact on the Artifacts tab.
 
@@ -322,6 +342,7 @@ Acme's webhook worker gets age-capped retries.
 - [ ] Nothing a reviewer must act on is only inside `<details>`.
 - [ ] The merge-risk output is verbatim, or the reply says why it is missing.
 - [ ] Screenshots are in the body only when you captured and attached them yourself. No placeholders.
+- [ ] A visible change without screenshots ran every probe in `references/attachments.md` first.
 - [ ] Every artifact the body names was published, under a fixed name, pinned to the head commit it describes.
 - [ ] The `gh-pr-artifact` extension was not installed without a request.
 - [ ] Every link was opened and every test step was run.

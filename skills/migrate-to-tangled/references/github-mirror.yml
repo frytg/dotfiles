@@ -1,0 +1,50 @@
+# Spindle docs: https://tangled.org/docs/spindles/
+# Mirror every push to main to GitHub, so the old repository stays current.
+# Required secret: GITHUB_DEPLOY_KEY (private SSH key of a GitHub deploy key with write access).
+# Assign a spindle under repo Settings → Pipelines, then add the secret under Settings → Pipelines → Secrets.
+# clone.depth must cover the most commits one push adds, or GitHub rejects the push from the shallow clone.
+
+when:
+  - event: ['push', 'manual']
+    branch: ['main']
+
+engine: microvm
+image: nixos
+
+clone:
+  depth: 10
+
+dependencies:
+  - git
+  - openssh
+
+registry:
+  nixpkgs: github:nixos/nixpkgs/nixos-unstable
+
+environment:
+  GIT_REMOTE_REPO: 'git@github.com:<owner>/<repo>.git'
+  MIRROR_USER_NAME: '<display name>'
+  MIRROR_USER_EMAIL: '<bot email>'
+
+steps:
+  - name: 'Mirror to GitHub'
+    command: |
+      set -eo pipefail
+
+      if [ -z "${GITHUB_DEPLOY_KEY:-}" ]; then
+        echo "GITHUB_DEPLOY_KEY not set — skipping"
+        exit 0
+      fi
+
+      mkdir -p "$HOME/.ssh"
+      chmod 700 "$HOME/.ssh"
+      touch "$HOME/.ssh/known_hosts"
+
+      eval "$(ssh-agent -s)" > /dev/null
+      ssh-add - <<< "${GITHUB_DEPLOY_KEY}"
+      ssh-keyscan -t rsa,ed25519 github.com >> "$HOME/.ssh/known_hosts"
+
+      git config user.name "${MIRROR_USER_NAME}"
+      git config user.email "${MIRROR_USER_EMAIL}"
+      git remote add mirror "${GIT_REMOTE_REPO}"
+      git push --force mirror "HEAD:refs/heads/${TANGLED_REF_NAME:-main}"
