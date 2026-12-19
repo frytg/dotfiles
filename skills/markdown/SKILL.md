@@ -1,9 +1,14 @@
 ---
 name: markdown
-description: Lint and write Markdown that renders correctly across CommonMark, GFM, GitHub, Hugo, MkDocs, and most static-site generators. Use when editing any .md file or auditing documentation. Covers spacing around block elements, line length and safe wrapping, list and emphasis conventions, and final-newline requirements.
+description: >-
+  Lint and write Markdown that renders correctly across CommonMark, GFM, GitHub, Hugo, MkDocs, and most static-site
+  generators. Use when editing any .md file or auditing documentation. Covers spacing around block elements, line
+  length and safe wrapping, list and emphasis conventions, and final-newline requirements. Not for what a doc says or
+  how it is structured (use repo-docs), RFCs and design docs (use rfc), or Obsidian notes with wikilinks, callouts,
+  and properties (use obsidian-markdown).
 metadata:
   category: writing
-updated: 2026-11-27
+  updated: '2026-12-19'
 ---
 
 # Markdown — concise lint rules
@@ -23,11 +28,13 @@ Brief rules for Markdown that renders consistently across CommonMark, GFM, GitHu
    formatter config. Use 120 when neither sets one.
 2. **Break at sentence or clause boundaries, not mid-phrase.** A later edit then touches one line instead of
    reflowing the paragraph, so diffs stay small.
-3. **Never wrap what breaks when split.** Leave table rows, headings, URLs and link targets, fenced code, and YAML
-   frontmatter values (such as a skill `description`) on one line. A long line beats broken markup.
-4. **Indent continuation lines to the item's text** inside list items. Without the indent, the line can drop out of
+3. **Never wrap what breaks when split.** Leave table rows, headings, URLs and link targets, and fenced code on one
+   line. A long line beats broken markup.
+4. **Wrap YAML frontmatter only inside folded block scalars.** A value written as `key: >-` may wrap across indented
+   lines, because YAML folds them back into one line. A plain single-line scalar (`key: value`) stays on one line.
+5. **Indent continuation lines to the item's text** inside list items. Without the indent, the line can drop out of
    the list.
-5. **Only wrap lines you touch.** Reflowing a whole existing file is an unrelated change that hides the real diff.
+6. **Only wrap lines you touch.** Reflowing a whole existing file is an unrelated change that hides the real diff.
 
 ## Headings
 
@@ -47,7 +54,8 @@ Brief rules for Markdown that renders consistently across CommonMark, GFM, GitHu
 
 1. **Always set the language on fenced code blocks** (` ```ts `, not ` ``` `). Untyped fences skip syntax highlighting, lose copy-button semantics on docs sites, and break some extractors.
 2. **Pick one fence style** (` ``` `) and stay with it. Don't mix ` ``` ` and `~~~`.
-3. **Indent inside lists: 2 extra spaces** beyond the list marker. The fence must align with the first character after the marker.
+3. **Indent fences inside lists to the item's text.** The fence aligns with the first character after the marker:
+   2 spaces under `- `, 3 spaces under `1. `.
 
 ## Inline
 

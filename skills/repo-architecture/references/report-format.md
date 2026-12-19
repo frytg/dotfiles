@@ -72,17 +72,14 @@ Repo name, date, scope, compact legend. No introductory essay — straight into 
 
 ## Candidate sections
 
-Diagrams and short fields carry the weight. Prose is sparse and uses the vocabulary from `SKILL.md` without ceremony.
+Diagrams and short fields carry the weight. Each candidate carries the fields listed in `SKILL.md`, in the scaffold's
+order, under a short title that names the deepening ("Collapse the Order intake pipeline"). Formatting:
 
-Each candidate:
-
-1. **Title** — short, names the deepening ("Collapse the Order intake pipeline").
-2. **Strength + seam kind** — badges as plain bold text (Markdown has no color; reserve visual weight for Mermaid).
-3. **Files** — monospaced paths.
-4. **Before / after** — two Mermaid blocks, labeled. Pair them; don't merge into one overloaded chart unless the delta is a single rename.
-5. **Problem / Solution** — one sentence each.
-6. **Wins** — bullets, ≤~10 words each, glossary-grounded.
-7. **ADR callout** — blockquote only when relevant.
+- Strength and seam kind as plain bold text. Markdown has no color, so save visual weight for Mermaid.
+- Files as monospaced paths.
+- Before and after as two labeled Mermaid blocks. Don't merge them into one chart unless the delta is a single rename.
+- Problem and solution in one sentence each. Wins as bullets of about 10 words.
+- The ADR callout as a blockquote, only when relevant.
 
 No paragraphs of explanation. If the diagram needs a paragraph to land, redraw the diagram.
 
@@ -152,9 +149,7 @@ flowchart TB
 ## Writing rules for the report
 
 - Prefer lists over tables (house style). A tiny metadata line is fine; don't build dashboard grids.
-- Domain terms from the project glossary when present; architecture terms from `SKILL.md` always.
-- Use exactly: module, interface, implementation, depth, deep, shallow, seam, adapter, leverage, locality.
-- Never substitute: component / service / unit (for module), API / signature (for interface), boundary (for seam).
+- Domain terms from the project glossary when present; architecture terms from the `SKILL.md` vocabulary always.
 - Wins name the gain in those terms — not "easier to maintain" or "cleaner code."
 - No hedging, no throat-clearing. If a sentence could be a bullet, make it a bullet. If a bullet can die, kill it.
 

@@ -18,7 +18,8 @@ Defaults that apply across all projects unless overridden by a project-level `AG
 - Linting via `just lint` must pass on every commit/PR.
 - Prefer lists over tables in Markdown. Tables add visual weight, don't render in plain-text tools, and force row-by-row scanning. Use a table only when a true two-axis comparison is the point.
 - Markdown files must not need an index or table of contents. If a reader needs navigation, the sections aren't titled sharply enough or the file should be split.
-- Don't duplicate configuration paths or secret references in README files. Link to the source config or task instead.
+- In README files, name the mechanism behind configuration and secrets (env var, secret store, encrypted file, wrapper
+  task) and link the source config or task. Never copy values or restate full config paths.
 - No drive-by refactors, magic numbers, commented-out code, or unrelated changes in a diff.
 
 ## Writing style
@@ -47,8 +48,9 @@ new repo or to audit an existing one. The sections below keep only the rules tha
 ## Tasks
 
 - All task definitions live in a `justfile`. Run with `just <recipe>`.
-- Every repo has `install`, `update`, `lint`, `format`, `format-check`, `typecheck`, `test`, and `pre-push`. Use them
-  instead of raw tool commands.
+- Use the standard recipes (`just lint`, `just format`, `just typecheck`, `just test`, `just pre-push`, ...) instead of
+  raw tool commands. Bare `just` lists them; the required set is in the repo-standard skill. Recipe style is in the
+  just-commands skill.
 
 ## Skills
 
@@ -58,10 +60,9 @@ When creating new skills, follow the [Agent Skills spec](https://agentskills.io/
 
 ## Package manager & runtime
 
-- [Bun](https://bun.com/docs) is the package manager and bin runner: `bun install`, `bun x`, `bun check`.
-  `bun.lock` is the only lockfile.
-- The runtime is a per-project choice, Bun or Node. Keep code portable between both: no `bun:*` imports and no `Bun.*`
-  globals in shared code.
+- [Bun](https://bun.com/docs) is the package manager and bin runner (`bun install`, `bun x`). Don't add another
+  lockfile.
+- Keep code portable between Bun and Node: no `bun:*` imports and no `Bun.*` globals in shared code.
 - Lockfiles are committed and reviewed. Tool and dependency versions are pinned, with no floating `latest`.
 - Avoid Python when existing tools or runtimes can handle the task. Prefer shell for system automation and the project's
   existing runtime for scripts. Use Python only when it materially simplifies the work or no suitable alternative exists.
@@ -102,8 +103,8 @@ When creating new skills, follow the [Agent Skills spec](https://agentskills.io/
 
 ## Hosting & CI
 
-- Personal repos live on **tangled.org**, organization repos on the organization's **github.com**. CI is the host's
-  native system and calls the same `just` recipes as the local hooks.
+- Personal repos live on **tangled.org**, organization repos on the organization's **github.com**. CI layout is in the
+  repo-standard skill.
 - Never lower a lint category, skip a test, or drop a check to get a green run.
 
 ## Dependencies
@@ -165,10 +166,9 @@ Adapters expose `storage.raw` for provider-specific features without casts. Fork
 
 ### Tooling
 
-- `oxlint` — lint, configured in `.oxlintrc.json`. Run via `just lint`.
-- `oxfmt` — format, configured in `.oxfmtrc.json`. Run via `just format`. Not `bun fmt`: it is a separate
-  implementation and the editor formats with oxfmt.
-- `bun check` — typecheck. Run via `just typecheck`.
+- Lint with `oxlint`, format with `oxfmt`, typecheck with `bun check`, always through their `just` recipes. Config is
+  in the repo-standard skill.
+- Not `bun fmt`: it is a separate implementation and the editor formats with oxfmt.
 - No Biome, Prettier, or ESLint in new and migrated projects.
 
 ### Ease-of-use
@@ -248,11 +248,9 @@ Never reach for `process.env` directly to validate required env vars. Document n
 
 ## Testing
 
-- Universal tests that run in **Bun and Node**:
-  - [@cross/test](https://jsr.io/@cross/test) — test runner.
-  - [@std/assert](https://jsr.io/@std/assert) — assertions.
-  - `sinon` — stubs/spies when needed.
-- Avoid runtime-specific APIs (`bun:test` `mock.module`, Jest-style `expect`) in cross-runtime code.
+- Tests run in Bun and Node with [@cross/test](https://jsr.io/@cross/test), [@std/assert](https://jsr.io/@std/assert),
+  and `sinon` (setup in the repo-standard skill). No runtime-specific APIs (`bun:test` `mock.module`, Jest-style
+  `expect`).
 - Prefer dependency injection for HTTP/identity clients. Stub process I/O with sinon.
 - Bug fixes ship with a regression test.
 - No retries, wider timeouts, or `skip` to make a run green. Never delete or weaken auth, privacy, or security tests.
@@ -286,8 +284,8 @@ Never reach for `process.env` directly to validate required env vars. Document n
 
 ## Secrets (sops)
 
-- All secrets are encrypted with [sops](https://github.com/getsops/sops) and **age**, and stored in the repo as
-  `*.sops.*` files. File names, the `_env` recipe, and the key recipes are in the repo-standard skill.
+- Secrets are [sops](https://github.com/getsops/sops) + **age** encrypted `*.sops.*` files in the repo. The layout is
+  in the repo-standard skill.
 - Decrypt at runtime with `sops exec-env`, not at rest. Do not write plaintext secrets to disk.
 - Do not change `.sops.yaml` or rotate keys without an explicit request.
 - Do not paste real secret values into chat, issues, or PR descriptions.

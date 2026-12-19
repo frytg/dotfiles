@@ -12,9 +12,9 @@ metadata:
   author: frytg
   created-by-agent: claude-code
   category: engineering
-  inspirations:
-    - emilkowalski/skills apple-design (Apple WWDC fluid interface and typography talks, translated for the web)
-updated: 2026-12-16
+  inspirations: >-
+    emilkowalski/skills apple-design (Apple WWDC fluid interface and typography talks, translated for the web)
+  updated: '2026-12-19'
 ---
 
 # Design mode
@@ -95,36 +95,13 @@ Add a ban every time a pattern annoys the user once, with the reason next to it.
 - Line height goes down as size goes up: about `1.0` to `1.2` for display, `1.5` for body.
 - Spacing in `rem`, so the layout grows with the user's text size setting instead of clipping.
 
-## Motion numbers
+## Motion and gestures
 
-- Interface transitions take 140ms to 240ms with an ease-out curve such as easeOutQuint. Exits
-  are faster than entries. Never `ease-in`, never `transition: all`. Animate only `transform`, `opacity`, and
-  `clip-path`.
-- Press feedback starts on pointer-down, not on click: scale to `0.97` over 100ms ease-out.
-- No staggered entrance animations, no idle bobbing loops. Content is visible at rest, never left at `opacity: 0`
-  waiting for a script.
-- Anything the user can touch or interrupt uses a spring, not a CSS transition or keyframes. Default to no bounce
-  (Motion: `bounce: 0`, `duration: 0.3` to `0.4`). Allow `bounce: 0.2` only when a flick or throw came before it.
-- Enter and exit along the same path. A sheet that rises from the bottom drops back down.
-- Popovers and menus grow from their trigger: set `transform-origin` to the trigger, not the center.
-- Keyboard highlight moves instantly. Only the mouse gets a glide.
-
-## Gestures
-
-Only for drags, swipes, sheets, and carousels. The element should behave like an object in the hand: it follows the
-pointer without lag, carries its speed after release, and the user can catch it again before it settles.
-
-- Track 1:1 with `setPointerCapture` and keep the offset where the user grabbed. Never snap the element to the pointer.
-- Wait for about 10px of movement before committing to a direction.
-- Never block input during a transition. On interrupt, read the live transform and start the new spring from there.
-- On release, pass the pointer velocity into the spring. Pick the snap point nearest the projected end
-  (`current + (v / 1000) * d / (1 - d)` with `d = 0.998`), not nearest the release point.
-- At an edge, resist more the further the user pulls instead of stopping hard.
-- Prefer a proven library (Vaul, Embla, Motion) over hand-written physics.
+Load [references/motion.md](references/motion.md) before adding or changing a transition, animation, drag, swipe,
+sheet, or carousel. It sets durations, easing, springs, gesture physics, and the reduced-motion fallback.
 
 ## Accessibility settings
 
-- `prefers-reduced-motion: reduce`: replace slides and springs with an opacity cross-fade of 200ms or less.
 - `prefers-reduced-transparency: reduce`: make translucent surfaces solid and drop the blur.
 - `prefers-contrast: more`: solid backgrounds with a visible border.
 
@@ -133,5 +110,7 @@ pointer without lag, carries its speed after release, and the user can catch it 
 - [ ] No raw hex, no off-scale font size, weight, or letter spacing.
 - [ ] No banned pattern in the screenshots or the copy.
 - [ ] Light, dark, desktop below the fold, and phone width checked, with no horizontal overflow.
-- [ ] Moving parts can be interrupted mid-flight without a jump, and reduced motion swaps them for a fade.
+- [ ] Moving parts can be interrupted mid-flight without a jump.
+- [ ] With `prefers-reduced-motion: reduce` on, every moving part swaps to the fade from
+      [references/motion.md](references/motion.md).
 - [ ] Cutting pass done; say what was removed.

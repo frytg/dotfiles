@@ -1,16 +1,22 @@
 ---
 name: rfc
-description: "Create RFC documents anywhere on disk. Asks clarifying questions one at a time, then writes a YYYY-MM-DD-topic.md file in BLUF + bullet-point style. Resolves the output directory from the user's explicit path, the working directory's rfc/ or docs/rfc/ folder, or asks if neither exists."
+description: >-
+  Write an RFC, design doc, or decision record as a local Markdown file. Asks clarifying questions one at a time, then
+  writes a YYYY-MM-DD-topic.md file that opens with the bottom line. Resolves the output directory from the user's
+  explicit path, the working directory's rfc/ or docs/rfc/ folder, or asks if neither exists. Use when the user says
+  "write an RFC for", "create a design doc", "write up a proposal", "document the plan for", "decision doc", "ADR",
+  or "rfc", or when a decision deserves a written record before work starts. Not for GitHub or Tangled issues, specs,
+  or tickets (use create-issue) or docs that describe the current state (use repo-docs).
 license: MIT
 metadata:
-  author: Dan
+  author: frytg
   category: writing
-  inspirations:
-    - skills.sh/rfc-generator
-    - anthropics/skills/doc-coauthoring
-    - anthropics/skills/technical-writing
-    - ralpinhino-rfc-pipeline
-updated: 2026-10-23
+  inspirations: >-
+    skills.sh/rfc-generator;
+    anthropics/skills/doc-coauthoring;
+    anthropics/skills/technical-writing;
+    ralpinhino-rfc-pipeline
+  updated: '2026-12-19'
 ---
 
 # RFC Document Authoring
@@ -23,9 +29,12 @@ Trigger when the user says:
 
 - "Write an RFC for…" / "Create a design doc for…" / "Write up a proposal for…"
 - "I need an RFC on…" / "Document the plan for…"
-- "PRD", "spec", "decision doc"
+- "Decision doc", "ADR"
 
 Also use when you identify a decision that warrants a written record before execution.
+
+Not for issues, specs, or tickets that go to GitHub or Tangled (use `create-issue`), or for docs that describe how
+the code works today (use `repo-docs`).
 
 ## Output Location
 
@@ -49,7 +58,7 @@ Final file path: `<resolved-dir>/<YYYY-MM-DD>-<slug>.md`. Create the directory i
 title: '[RFC] Topic Title'
 status: Draft # Draft → In Review → Accepted → Rejected → Implemented
 date: YYYY-MM-DD
-author: Dan
+author: Jane Doe
 reviewers: # populated later (optional)
 tags: [rfc, topic-tag]
 target-date: # optional deadline
@@ -126,7 +135,7 @@ The doc-coauthoring pattern calls for a fresh-reader pass. Without a subagent, d
 
 1. Re-read the file as if you've never seen the topic. Verify the BLUF actually states the recommendation — not the topic.
 2. Scan for structural gaps: every decision has rationale; every action has a date or `TBD`; every open question has an answerer; sections match the structure above.
-3. Run the anti-AI pass: search for em dashes, "underscores," "tapestry," "let's break this down," "serves as a testament," "it is worth noting," "exciting," "game-changing," "unlock potential."
+3. Run the anti-AI pass: search the file for every banned phrase in [Style](#style).
 4. Apply the verification checklist before delivery.
 
 For substantive RFCs that will be circulated widely, recommend the user opens a fresh chat/session to cold-read it. Capture their feedback and apply targeted edits.
@@ -141,11 +150,15 @@ Reply with:
 - **Status line** — "RFC: [BLUF] → saved to `<path>`"
 - **1 sentence** offering to iterate
 
-## Style Rules (non-negotiable)
+## Style
+
+These rules are non-negotiable.
 
 - **BLUF first** — bottom line before anything
-- **Bullet points** over paragraphs — dense noun phrases, not flowing prose
-- **No AI-isms** — no "underscores," "serves as a testament," "it is worth noting," "let's dive in"
+- **Bullets for parallel facts, prose for causal chains** — when points connect with "because", "so", or "but", keep
+  them in one short paragraph
+- **No AI-isms** — no em dashes in generated prose, no "underscores," "tapestry," "serves as a testament," "it is
+  worth noting," "let's dive in," "let's break this down"
 - **No hedging** — "This is" not "It could be argued that this is"
 - **No cheerleading** — no "exciting," "game-changing," "unlock potential"
 - **Bold key terms**, not full sentences
@@ -161,10 +174,10 @@ Reply with:
 2. **Overwriting context.** If the user gave detail in chat, don't re-ask those questions.
 3. **Date format.** ISO 8601: `YYYY-MM-DD`. Not `MM/DD/YYYY`, not `DD.MM.YYYY`.
 4. **Slug hygiene.** Lowercase, hyphens only. No spaces, no capitals, no emojis.
-5. **Too verbose.** An RFC is 30-50 lines, not 200. Split into wikilinked sections if it needs more.
+5. **Too verbose.** An RFC is 30-50 lines, not 200. Split into linked sections if it needs more.
 6. **Skipping self-review.** For any RFC someone else will read, the anti-AI pass catches blind spots.
-7. **AI-isms sneaking in.** Do a final anti-AI pass before delivery — scan for em dashes, "tapestry," "underscores," "let's break this down."
-8. **Wrong target directory.** When the user is in a project repo, prefer `./rfc/` or `./docs/rfc/`. Don't drop files at cwd root unless asked.
+7. **Wrong target directory.** When the user is in a project repo, prefer `./rfc/` or `./docs/rfc/`. Don't drop
+   files at cwd root unless asked.
 
 ## One-Shot Recipes
 
@@ -186,8 +199,8 @@ If the RFC describes work too large for one pass, add a **Decomposition** sectio
 - [ ] File saved with correct date and slug
 - [ ] Frontmatter complete: title, status, date, author, tags
 - [ ] BLUF is the first content section and states the recommendation
-- [ ] No AI-isms, no hedging, no cheerleading
-- [ ] Bullet points, not dense paragraphs
+- [ ] [Style](#style) rules met: no banned phrase, no hedging, no cheerleading
+- [ ] Bullets for parallel facts, short prose for causal chains, no dense paragraphs
 - [ ] Mermaid diagram included if flow is non-trivial
 - [ ] Self-review done (substantive RFCs only)
 - [ ] Open questions section present if anything undecided

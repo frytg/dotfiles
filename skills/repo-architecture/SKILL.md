@@ -1,13 +1,18 @@
 ---
 name: repo-architecture
-description: Scan a codebase for module-deepening opportunities, write a visual Markdown architecture report, then peer-clarify the candidate you pick. Use when the user wants to improve architecture, find shallow modules, deepen seams, pressure-test structure for testability/AI-navigability, or asks for an architecture review / deepening pass.
+description: >-
+  Scan a codebase for module-deepening opportunities, write a visual Markdown architecture report, then peer-clarify
+  the candidate you pick. Use when the user asks to "improve architecture", "review the architecture", "deepen
+  modules", "find shallow modules", "find bad seams", "find hard-to-test structure", "make this codebase more
+  AI-navigable", wants to pressure-test the structure for testability, asks for a deepening pass, or names the
+  upstream skill improve-codebase-architecture.
 license: MIT
 metadata:
   author: frytg
   created-by-agent: pi
   category: engineering
   inspiration: mattpocock/skills improve-codebase-architecture
-updated: 2026-12-12
+  updated: '2026-12-19'
 ---
 
 # Improve codebase architecture
@@ -18,7 +23,8 @@ Present candidates as a **Markdown report** (Mermaid diagrams, not HTML). Work k
 
 ## Vocabulary
 
-Use these terms exactly in every suggestion. Don't drift into "component," "service," "API," or "boundary" when you mean the terms below.
+Use these terms exactly in every suggestion. Don't drift into "component," "service," "unit," "API," "signature," or
+"boundary" when you mean the terms below.
 
 | Term               | Meaning                                                                                |
 | ------------------ | -------------------------------------------------------------------------------------- |
@@ -75,7 +81,8 @@ REPORT="${TMPDIR:-/tmp}/architecture-review-$(date +%Y%m%d-%H%M%S).md"
 
 Use the file tool to write `$REPORT`. Tell me the absolute path. Optionally open it (`open` on macOS, `xdg-open` on Linux) only if that helps — print the path either way.
 
-Full card layout, Mermaid patterns, and tone rules: [MARKDOWN-REPORT.md](MARKDOWN-REPORT.md).
+Load [references/report-format.md](references/report-format.md) for the file scaffold, Mermaid patterns, and tone
+rules.
 
 For each candidate include:
 
@@ -85,6 +92,8 @@ For each candidate include:
 - **Wins** — locality / leverage / test-surface gains, short bullets
 - **Before / After** — side-by-side Mermaid (or structured ASCII when graph shape doesn't help)
 - **Strength** — `Strong` | `Worth exploring` | `Speculative`
+- **Seam kind** — in-process | local-substitutable | ports & adapters | mock
+- **ADR callout** — only when the candidate contradicts an ADR, with the reason to reopen it
 
 End with a **Top recommendation**: which candidate first, and why (one sentence).
 
@@ -108,12 +117,14 @@ Until shared understanding is confirmed:
 
 ### 4. Side effects only when they're load-bearing
 
-As decisions crystallize, keep project language honest — don't create process theater:
+Hand follow-up work to the skill that owns it instead of inventing process here:
 
-- **New domain term that earned its keep?** Offer to add it to `CONTEXT.md` (or the project's existing glossary). Create that file only if the project already uses one, or I asked for it.
-- **Sharpened a fuzzy term?** Update the glossary when we're clearly keeping the name.
-- **I reject a candidate with a durable reason?** Offer an ADR only when a future explorer would otherwise re-suggest the same deepening — skip "not now" and self-evident "no."
-- **Interface design forks?** Design it twice in short form (two alternative interfaces, one paragraph + sketch each), then peer-clarify which one wins. Don't spawn a previous ecosystem of sub-skills that aren't installed.
+- **Glossary** — offer to add a new or sharpened domain term to the project's existing glossary (`CONTEXT.md` or
+  similar). Don't create one unless the project already uses one or I ask.
+- **ADR** — when I reject a candidate for a durable reason that a future explorer would otherwise re-suggest, offer a
+  decision record with the `rfc` skill. Skip "not now" and self-evident "no."
+- **Interface design forks** — sketch two alternatives in a paragraph each, then settle the choice with
+  `peer-clarify`.
 
 ## Anti-patterns
 
@@ -124,10 +135,3 @@ As decisions crystallize, keep project language honest — don't create process 
 - Generic advice ("improve cohesion") without named files and a before/after.
 - Re-litigating every ADR.
 - Dropping the report into the repo unless I ask to keep it.
-
-## Triggers
-
-- improve architecture / architecture review / deepen modules
-- find shallow modules / bad seams / hard-to-test structure
-- "what would make this codebase more AI-navigable"
-- the upstream skill name: improve-codebase-architecture

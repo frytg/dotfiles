@@ -13,7 +13,7 @@ metadata:
   author: frytg
   created-by-agent: claude
   category: engineering
-updated: 2026-11-22
+  updated: '2026-12-19'
 ---
 
 # just
@@ -32,9 +32,8 @@ Full docs: [manual](https://just.systems/man/en/) and [GitHub README](https://gi
 
 ## Not for
 
-- Deciding which recipes a repo must have. The standard names (`install`, `update`, `lint`, `format`, `format-check`,
-  `typecheck`, `test`, `hooks-install`, `pre-push`) and their bodies live in `repo-standard`. This skill covers how to
-  write them.
+- Deciding which recipes a repo must have and what they run. See `repo-standard`. This skill covers how to write
+  them.
 
 ## House rules
 
@@ -49,9 +48,11 @@ Full docs: [manual](https://just.systems/man/en/) and [GitHub README](https://gi
 2. **One comment line directly above every recipe.** `just --list` shows only the comment line right above the recipe
    (attributes may sit between). Keep it a brief, lowercase one-liner that says what the recipe does. A blank line
    between comment and recipe drops the description. Put longer explanations in `docs/` and link them from that line.
-3. **Every public recipe has a group.** Use `[group('NAME')]` with upper-case names, for example `LOCAL`, `DEV`,
-   `K8S`, `LINT`, `TEST`, `BUILD`, `DB`. Ungrouped recipes float to the top of `--list`, which breaks the menu.
-   Private helpers (`_name` or `[private]`) are hidden from the list and need no group.
+3. **Every public recipe has a group.** Use `[group('NAME')]` with upper-case names. Ungrouped recipes float to the
+   top of `--list`, which breaks the menu. Private helpers (`_name` or `[private]`) are hidden from the list and need
+   no group. The standard recipes use the `repo-standard` groups: `DEV-SETUP` for `install`, `update`, and
+   `hooks-install`; `LOCAL` for lint, format, typecheck, test, and `pre-push`; `ENCRYPTION` for the sops key recipes.
+   Name other groups after their topic, for example `DEV`, `K8S`, `BUILD`, `DB`.
 4. **Split by topic into `just/*.just`.** Keep the root `justfile` short: imports, shared settings and variables, then
    `_default`. Add a trailing comment on each `import` line so the root file doubles as a table of contents.
 5. **Indent with tabs**, consistently within a recipe. just rejects mixed indentation.
@@ -61,17 +62,17 @@ Full docs: [manual](https://just.systems/man/en/) and [GitHub README](https://gi
 ```text
 justfile          # imports, settings, shared variables, _default
 just/
+  setup.just      # [group('DEV-SETUP')] recipes
   local.just      # [group('LOCAL')] recipes
   k8s.just        # [group('K8S')] recipes
-  lint.just       # [group('LINT')] recipes
 ```
 
 Root `justfile`:
 
 ```just
-import 'just/local.just' # run the app and its services on this machine
+import 'just/setup.just' # install and update tools, dependencies, and hooks
+import 'just/local.just' # lint, format, typecheck, and test on this machine
 import 'just/k8s.just' # deploy and inspect the cluster
-import 'just/lint.just' # lint and format checks
 
 set dotenv-load
 
@@ -101,7 +102,7 @@ Available recipes:
     k8s-apply context='staging' *flags # apply the manifests to a kube context (default: staging)
     k8s-logs context='staging'         # tail logs of the api deployment
 
-    [LINT]
+    [LOCAL]
     ...
 ```
 
@@ -135,7 +136,7 @@ build tag=git_sha:
 	container build -t acme/api:{{ tag }} .
 
 # run tests, then lint (dependencies run first, once each)
-[group('TEST')]
+[group('LOCAL')]
 check: test lint
 
 # pass any extra args through (* = zero or more, + = one or more)

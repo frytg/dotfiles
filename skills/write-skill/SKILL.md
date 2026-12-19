@@ -12,12 +12,14 @@ metadata:
   author: frytg
   created-by-agent: pi
   category: engineering
-updated: 2026-12-12
+  updated: '2026-12-19'
 ---
 
 # Write a skill
 
-A skill is a single `SKILL.md` with YAML frontmatter that activates when the user's request matches its description. The description decides whether the skill fires; the body decides whether the result is good. Spend most of the effort on the description.
+A skill is a folder with a `SKILL.md` (YAML frontmatter plus a Markdown body) and optional `references/`, `scripts/`,
+and `assets/` folders. It activates when the user's request matches its description. The description decides whether
+the skill fires; the body decides whether the result is good. Spend most of the effort on the description.
 
 ## Before writing
 
@@ -34,20 +36,25 @@ description: >- # ≤1024 chars, see formula below
 license: MIT
 metadata:
   author: frytg
-  created-by-agent: pi # pi | fx — the harness the skill was created in
+  created-by-agent: claude-code # the harness the skill was created in, see rules
   category: engineering # engineering | productivity | writing | media | social | ard
-  inspirations: [] # optional, list sources borrowed from
-updated: YYYY-MM-DD # date this file last changed
+  inspiration: 'acme/skills skill-name' # optional, sources borrowed from, joined into one string
+  updated: 'YYYY-MM-DD' # date this file last changed, quoted
 ---
 ```
 
 Rules:
 
-- `name` and `description` are required by the spec; everything else is optional.
+- `name` and `description` are required by the spec. The only other top-level fields the spec allows are `license`,
+  `compatibility`, `metadata`, and `allowed-tools`. Everything house-specific goes under `metadata`.
+- `metadata` is a map of string keys to string values. No lists or nested maps, so join several sources into one
+  string.
 - Directory, `name`, and the skill's self-reference must all match: `skills/<name>/SKILL.md`.
 - Create a new `category` value only when none of the six fit.
-- Set `updated` to the date this file changed, as `YYYY-MM-DD`.
-- Set `created-by-agent` to the harness that created the skill.
+- Set `metadata.updated` to the date this file changed, as a quoted `'YYYY-MM-DD'` string. Unquoted, YAML reads it as
+  a date, not a string.
+- Set `metadata.created-by-agent` to the harness that created the skill: `claude-code`, `pi`, `fx`, `droid`, or
+  `cursor`. Older skills use `claude` and `factory` for the same harnesses.
 
 ## Description formula
 
@@ -72,6 +79,19 @@ Follow the house shape, in this order:
 
 Style: terse, imperative, one idea per sentence. Numbered lists for sequences and for options, proposals, or items the user will comment on, approve, deny, or pick from (one continuous numbering across sections); plain bullets for parallel facts. No scaffolding phrases, no praise. Target 50–400 lines; if it grows past that, split reference detail into a `references/` subfolder instead of bloating the body.
 
+## Supporting files
+
+- `references/` holds detail the agent loads on demand: long templates, format specs, lookup tables. Link each file
+  from `SKILL.md` by relative path (`[report format](references/report-format.md)`) and say when to load it.
+- `scripts/` holds code the agent runs. `assets/` holds templates and static files the output uses.
+- Keep links one level deep: `SKILL.md` links to a reference file, and reference files do not chain to further files.
+- Keep `SKILL.md` under 500 lines.
+
 ## Portability
 
 Examples must be synthetic — placeholder names (`Acme`), generic roles, made-up IDs, abstract scenarios. No real names, employers, ticket numbers, internal hostnames, or real URLs, except public data the skill's job requires (lookup skills may cite real public URNs).
+
+## After writing
+
+1. Run `just link` so every harness picks up a new or moved skill. An edit to an existing skill needs no relink.
+2. Tell the user the skill's path and that `just link` ran, or remind them to run it if you could not.
