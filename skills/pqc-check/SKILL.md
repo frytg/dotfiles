@@ -12,7 +12,7 @@ metadata:
   author: frytg
   created-by-agent: droid
   category: engineering
-updated: 2026-12-12
+  updated: '2026-12-12'
 ---
 
 # Post-quantum readiness check

@@ -12,7 +12,7 @@ metadata:
   author: frytg
   created-by-agent: fx
   category: productivity
-updated: 2026-11-29
+  updated: '2026-11-29'
 ---
 
 # Be delusional

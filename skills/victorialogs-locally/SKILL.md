@@ -6,11 +6,11 @@ metadata:
   author: frytg
   created-by-agent: pi
   category: engineering
-  tags:
-    - observability
-    - homelab
-    - logs
-updated: 2026-11-05
+  tags: >-
+    observability;
+    homelab;
+    logs
+  updated: '2026-11-05'
 ---
 
 # VictoriaLogs on locally0

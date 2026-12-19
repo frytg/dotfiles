@@ -6,7 +6,7 @@ metadata:
   author: frytg
   created-by-agent: pi
   category: productivity
-updated: 2026-12-12
+  updated: '2026-12-12'
 ---
 
 # Self-improvement check

@@ -9,9 +9,9 @@ metadata:
   author: frytg
   created-by-agent: factory
   category: engineering
-  tags:
-    - home automation
-updated: 2026-11-09
+  tags: >-
+    home automation
+  updated: '2026-11-09'
 ---
 
 # Home Assistant

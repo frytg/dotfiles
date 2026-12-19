@@ -14,9 +14,9 @@ metadata:
   author: frytg
   created-by-agent: claude-code
   category: productivity
-  inspirations:
-    - cursor/plugins pstack principle-redesign-from-first-principles
-updated: 2026-11-17
+  inspirations: >-
+    cursor/plugins pstack principle-redesign-from-first-principles
+  updated: '2026-11-17'
 ---
 
 # First principles

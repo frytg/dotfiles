@@ -15,7 +15,7 @@ metadata:
   author: frytg
   created-by-agent: claude
   category: engineering
-updated: 2026-12-17
+  updated: '2026-12-17'
 ---
 
 # Tangled CI

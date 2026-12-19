@@ -15,7 +15,7 @@ metadata:
   author: frytg
   created-by-agent: claude
   category: engineering
-updated: 2026-12-12
+  updated: '2026-12-12'
 ---
 
 # Repo standard

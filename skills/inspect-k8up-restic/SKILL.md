@@ -13,12 +13,12 @@ metadata:
   author: frytg
   created-by-agent: claude
   category: engineering
-  tags:
-    - kubernetes
-    - backup
-    - restic
-    - homelab
-updated: 2026-11-15
+  tags: >-
+    kubernetes;
+    backup;
+    restic;
+    homelab
+  updated: '2026-11-15'
 ---
 
 # Inspect K8up / Restic backups

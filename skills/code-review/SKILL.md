@@ -14,9 +14,9 @@ metadata:
   author: frytg
   created-by-agent: claude-code
   category: engineering
-  inspirations:
-    - pullfrog/pullfrog review and incremental-review modes
-updated: 2026-12-12
+  inspirations: >-
+    pullfrog/pullfrog review and incremental-review modes
+  updated: '2026-12-12'
 ---
 
 # Code review

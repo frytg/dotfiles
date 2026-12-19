@@ -13,9 +13,9 @@ metadata:
   author: frytg
   created-by-agent: claude
   category: productivity
-  inspirations:
-    - https://hark.fyi/docs#cli
-updated: 2026-12-11
+  inspirations: >-
+    https://hark.fyi/docs#cli
+  updated: '2026-12-11'
 ---
 
 # Sidetone notify

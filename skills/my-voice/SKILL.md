@@ -5,7 +5,7 @@ metadata:
   author: frytg
   created-by-agent: pi
   category: writing
-updated: 2026-10-23
+  updated: '2026-10-23'
 ---
 
 # My Voice
