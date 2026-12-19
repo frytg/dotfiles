@@ -6,7 +6,7 @@ metadata:
   author: frytg
   created-by-agent: pi
   category: engineering
-updated: 2026-12-12
+  updated: '2026-12-19'
 ---
 
 # Check Dependencies
@@ -221,116 +221,51 @@ rg -n --hidden -i -g '!node_modules' -g '*[Dd]ockerfile*' -g '*[Cc]ontainerfile*
 - **Tag and digest** — in `node:24.1.0@sha256:...`, the tag is the version and the digest is the content. Compare the tag, then get the new digest with `crane digest <image>:<new-tag>`. Without `--platform`, this returns the index digest for a multi-arch image. If the current tag now has a different digest, report it as a rebuild. A digest with no tag has no version to compare, so list it under action items.
 - **Tools installed in the image** — read the `RUN` lines and version `ARG`s for pinned tools (`npm install -g <tool>@<version>`, release download URLs). Compare them like any other dependency, and check that the repo's own pin (`mise.toml`, `packageManager`) matches. Report unpinned downloads under action items.
 
-Use the `crane ls` rules from the Kubernetes section below. In Compose files (`compose*.y*ml`, `docker-compose*.y*ml`), dev containers, and CI files (`container:`, `services:`), check each `image:` by the same tag rules. A new major of a database image needs a data migration, so treat it like a managed engine below.
+Look up tags with `crane ls` as in the Kubernetes section below. In Compose files (`compose*.y*ml`,
+`docker-compose*.y*ml`), dev containers, and CI files (`container:`, `services:`), check each `image:` by the same tag
+rules. A new major of a database image needs a data migration, so treat it like a managed engine below.
 
-### Deployment and Infrastructure as Code files
+### Deployment and Infrastructure as Code runtimes
 
-Cloud runtimes are set in configuration, so no package manager lists them. Search by value and by key. Each search misses pins that the other finds:
+Always run this step, even in a repo with no package manager or lockfile. Cloud runtimes, managed engines, and cluster
+versions are set in configuration, so no package manager lists them. Read
+[references/runtimes-and-iac.md](references/runtimes-and-iac.md) for the searches, the typical pin locations, the
+provider version lookups, and the list of places that pin the same runtime. Then classify with the rules below.
 
-```bash
-# Runtime identifiers: nodejs22.x, python3.13, java21, provided.al2023, Runtime.NODEJS_22_X
-rg -n --hidden -g '!.git' -g '!node_modules' -g '!.terraform' \
-  -e '\b(nodejs|python|java|dotnet|ruby|go|php)[0-9]+(\.[0-9x]+)*(\.al20[0-9]+|\.al2)?\b' \
-  -e '\bprovided(\.al[0-9]+)?["'"'"']?\s*$' -e '\bRuntime\.[A-Z]+[A-Z0-9_]*\b' .
-# Version keys
-rg -n --hidden -i -g '!.git' -g '!node_modules' -g '!.terraform' \
-  -g '*.{tf,tofu,hcl,tfvars,yaml,yml,json,toml,ts,bicep}' \
-  -e '\b(runtime|compatible_?runtimes|[a-z]+_version|linux_?fx_?version|engine_?version|image(_uri)?)"?\s*[:=]' .
-```
+**Classify.** Every new runtime identifier, database engine version, or cluster version goes in the **major** bucket,
+including engine minors, because applying it can restart or migrate a live service. A version that is deprecated, or
+will be within 6 months, is also an action item with its dates. Check that the pinned Terraform provider or IaC library
+accepts the new value. If it does not, list that update as a prerequisite. AWS patches a managed runtime within its
+identifier, so only a new identifier is an update.
 
-The searches match more than pins. Read each hit and drop the rest. Typical pins:
+Collect every pin of the same runtime into one group (local, CI, build, deploy, and `@types/node`), because a bump in
+one place alone makes tests and production run different versions. Then:
 
-- **Terraform, OpenTofu, Terragrunt** — `runtime` and `compatible_runtimes` on Lambda functions and layers, `runtime` on Cloud Functions, `application_stack` on Azure apps, `image` and `image_uri`, `engine_version` on databases and caches, and Kubernetes cluster versions. Follow variables and locals to their defaults and to `*.tfvars`. Each environment can set its own value.
-- **CloudFormation, SAM, Serverless Framework** — `Runtime:` or `runtime:`, including `Globals` and `provider` defaults that functions inherit.
-- **CDK, Pulumi, SST** — runtime values in code, such as `Runtime.NODEJS_22_X`. A newer value can need a newer library version first.
-- **Platform files** — `app.yaml`, `fly.toml`, `netlify.toml`, `vercel.json`, `wrangler.toml` or `wrangler.jsonc` (`compatibility_date`), Bicep files, and deploy commands in recipes and CI (`--runtime`).
-- **Lambda layers** — a layer ARN ends in a version number. A lookup needs credentials for the account, so list it under action items and check that the layer supports the target runtime.
-
-If the value comes from a secret, remote state, or a variable with no default, report it as unresolved. Do not read state or call the cloud account to find it.
-
-**Find the supported versions.** The provider's documentation decides what can be deployed. For AWS Lambda:
-
-```bash
-# Supported runtimes, then deprecated ones
-curl -s https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.md | grep -E '^\|'
-curl -s https://docs.aws.amazon.com/lambda/latest/dg/runtime-support-policy.md | grep -E '^\|'
-```
-
-The last three columns are the deprecation date, the date AWS blocks function creation, and the date AWS blocks function updates. Report all three. AWS patches a managed runtime within its identifier, so only a new identifier is an update. A container-image function gets patches only when its image is rebuilt and deployed, so check its Dockerfile.
-
-For other products, use the provider's version page. [endoflife.date](https://endoflife.date) gives language and engine dates in one format:
-
-```bash
-curl -s https://endoflife.date/api/v1/products/          # find the product name: nodejs, amazon-rds-postgresql, ...
-curl -s "https://endoflife.date/api/v1/products/<product>/" \
-  | jq -c '.result.labels, (.result.releases[] | {name, isLts, eoasFrom, eolFrom, latest: .latest.name})'
-```
-
-It can lag behind the provider, so a version missing there can still be available. Read `labels` before you use a date, because the fields differ per product. For `aws-lambda`, `eoasFrom` is the deprecation date and `eolFrom` is the date AWS blocks updates. A deprecated runtime can therefore still show `isEol: false`.
-
-**Classify.** Every new runtime identifier, database engine version, or cluster version goes in the **major** bucket, including engine minors, because applying it can restart or migrate a live service. A version that is deprecated, or will be within 6 months, is also an action item with its dates. Check that the pinned Terraform provider or IaC library accepts the new value. If it does not, list that update as a prerequisite.
-
-### Group pins by runtime
-
-The same runtime is often pinned in many places, and a bump in one place alone makes tests and production run different versions. Collect every pin of a runtime into one group:
-
-- Local and CI: `mise.toml`, `.node-version`, `.nvmrc`, `.python-version`, `engines`, `devEngines`, `requires-python`, the `go` directive, and setup actions.
-- Build: Dockerfile base images, bundler targets (`node22` in esbuild), and tsconfig `target` and `lib`.
-- Deploy: every function, layer, and app found above.
-- Types: `@types/node` follows the Node major that is deployed. A higher major is not an update, so report it with the runtime group.
-
-Then:
-
-1. Report any mismatch, such as tests on Node 24 and a function on `nodejs22.x`, as an action item. A range like `>=22` is a minimum, not a mismatch.
-2. Propose one target for the group: the newest major that **every** deploy target supports. Use LTS releases only, where the language has them. Name the target that limits the choice.
-3. If targets run different majors on purpose (for example, separate services in a monorepo), keep one group per service.
+1. Report any mismatch, such as tests on Node 24 and a function on `nodejs22.x`, as an action item. A range like `>=22`
+   is a minimum, not a mismatch.
+2. Propose one target for the group: the newest major that **every** deploy target supports. Use LTS releases only,
+   where the language has them. Name the target that limits the choice.
+3. If targets run different majors on purpose (for example, separate services in a monorepo), keep one group per
+   service.
 
 ### Kubernetes manifests
 
-If the repo contains Kubernetes workload manifests (files with `kind: Deployment`, `StatefulSet`, `DaemonSet`, `Job`, `CronJob`, or `Pod`), every pinned `image:` tag is a dependency. Find them:
+Workload manifests (`kind: Deployment`, `StatefulSet`, `DaemonSet`, `Job`, `CronJob`, `Pod`) pin images too. The
+`k8s-images` skill owns that lookup: run its steps 1–4 for the report and stop before its confirmation step, because
+this skill never edits. Without `k8s-images`, do the read-only minimum:
 
-```bash
-rg -l --type yaml -e '^kind: (Deployment|StatefulSet|DaemonSet|Job|CronJob|Pod)\b' .
-```
+1. Find the manifests with `rg -l --type yaml -e '^kind: (Deployment|StatefulSet|DaemonSet|Job|CronJob|Pod)\b' .` and
+   read every `image:`.
+2. Skip templated (`{{`, `${`) and digest-pinned images. Report floating tags (`latest`, `main`, dated) as "pin".
+3. Run `crane ls <repo>` once per repo (bare names are `docker.io/library/<name>`) and pick the highest same-shape tag
+   within the pinned major. A failed call is a registry error in the report.
+4. Don't wrap `crane` in `timeout`: macOS has no `timeout` binary, so every call fails silently.
 
-**If the `k8s-images` skill is available, delegate to it** — it owns the full flow: extracting images (multi-doc safe, `yq`), classifying floating/templated/digest-pinned tags, `crane ls` lookups bounded by the pinned major, the per-image confirmation, and the YAML edits. Never duplicate that logic inline.
+## 6. Flag toolchain updates
 
-Without the skill, do the read-only minimum yourself:
-
-1. Extract images per manifest (containers + initContainers, CronJob via `.spec.jobTemplate...`), dedupe.
-2. Skip templated (`{{`, `${`), digest-pinned (`@sha256:`), and floating tags (`latest`, `main`, `stable`, dated).
-3. `crane ls <repo>` per image, pick the highest tag matching the pinned shape within the same major; different-major latest goes in the **major** bucket with a release-notes link.
-4. Report — don't edit. Same rule as lockfiles: the user approves every bump.
-
-Registry notes:
-
-- Bare names default to Docker Hub (`nginx` → `docker.io/library/nginx`).
-- Private registries need ambient credentials; a failed lookup is a registry error in the report, not a bug.
-- `crane ls` is slow; call it once per repo, not per file. Don't wrap it in `timeout` on macOS — the binary doesn't exist there and every call silently fails.
-
-## 6. Find the repo's checks
-
-`deps-auto` verifies every update with the repo's own checks, and a toolchain bump can change what those checks report. Read them from the `justfile`, including files it imports (`just/*.just`):
-
-```bash
-just --summary                 # recipe names
-just --show <recipe>           # the commands a recipe runs
-```
-
-Map the recipes by their usual names. Most repos run the oxc toolchain behind them, but the recipe name is the contract, not the tool:
-
-- `typecheck` — type check, usually `bun check` or `tsc --noEmit`.
-- `lint` — linter, usually `oxlint`.
-- `format-check` — formatter in check mode, usually `oxfmt --check`. `format` writes the fixes.
-- `test` — the test suite.
-- `pre-push` — runs what CI runs. Prefer it when it exists.
-
-Without a `justfile`, read the checks from the CI workflow, then `AGENTS.md` or `README.md`. Do not invent a command. Report a repo with no checks at all as an action item.
-
-Then compare the report with the recipe bodies:
-
-- An update to a tool that a check recipe calls (`oxlint`, `oxfmt`, `typescript`, a test runner) goes in the report as a **toolchain** update. It can add new lint findings, reformat files, or tighten types without any code change.
-- A config `$schema` that points into `node_modules` follows the installed version. A `$schema` URL with a version in it needs the same bump as the tool; list it next to the tool.
+Read the check recipes (`just --summary`, `just --show <recipe>`) and report an update to a tool they call (`oxlint`,
+`oxfmt`, `typescript`, a test runner) as **toolchain**, next to any versioned config `$schema` URL that needs the same
+bump.
 
 ## 7. Report
 

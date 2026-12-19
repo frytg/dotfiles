@@ -6,16 +6,16 @@ description: >-
   that keep the repo's `justfile` checks (typecheck, lint, format, test) green, inspect each major or breaking
   update against the repo's actual usage before applying it, and hold back anything that needs a human decision.
   Covers packages, Actions, Dockerfiles, and Terraform; reports cloud runtime bumps (AWS Lambda) but never applies
-  them. By default it creates a branch, commits, pushes, and opens a pull request with the update report. Safe to run from CI or a scheduled agent because
-  it never prompts. Use when the user or an automation asks to "update dependencies", "apply dependency updates",
-  "bump deps and open a PR", "auto-update deps", "deps auto", "run the weekly dependency update", or "do what
-  Renovate would do". Not for a read-only report (use deps-check).
+  them. By default it creates a branch, commits, pushes, and opens a pull request with the update report. Safe to run
+  from CI or a scheduled agent because it never prompts. Use when the user or an automation asks to "update
+  dependencies", "apply dependency updates", "bump deps and open a PR", "auto-update deps", "deps auto", "run the
+  weekly dependency update", or "do what Renovate would do". Not for a read-only report (use deps-check).
 license: MIT
 metadata:
   author: frytg
   created-by-agent: claude-code
   category: engineering
-updated: 2026-12-17
+  updated: '2026-12-19'
 ---
 
 # Automated dependency updates
@@ -69,7 +69,25 @@ Stop and report on the first failure. Do not work around it.
 
 ## 2. Baseline
 
-Find the repo's checks as described in `deps-check` step 6: `just pre-push` if it exists, else `just typecheck`, `just lint`, `just format-check`, and `just test`, each one only if the recipe exists. Without a `justfile`, use the CI workflow's commands. Do not invent a command.
+Find the repo's checks in the `justfile`, including files it imports (`just/*.just`):
+
+```bash
+just --summary                 # recipe names
+just --show <recipe>           # the commands a recipe runs
+```
+
+Map the recipes by their usual names. Most repos run the oxc toolchain behind them, but the recipe name is the
+contract, not the tool:
+
+- `pre-push` — runs what CI runs. Use it when it exists.
+- `typecheck` — type check, usually `bun check` or `tsc --noEmit`.
+- `lint` — linter, usually `oxlint`.
+- `format-check` — formatter in check mode, usually `oxfmt --check`. `format` writes the fixes.
+- `test` — the test suite.
+
+Without `pre-push`, run each of the other four that exists. Without a `justfile`, read the checks from the CI workflow,
+then `AGENTS.md` or `README.md`. Do not invent a command. A repo with no checks at all goes in the report under "Needs
+manual action".
 
 Run those checks on the untouched base, before any change. They are the checks for every later step.
 

@@ -6,22 +6,24 @@ metadata:
   author: frytg
   created-by-agent: pi
   category: engineering
-  tags:
-    - observability
-  source:
-    - https://betterstack.com/docs/uptime/webhooks
-    - https://betterstack.com/docs/uptime/api/list-all-incidents/
-    - https://betterstack.com/docs/uptime/api/list-all-comments/
-updated: 2026-11-27
+  tags: >-
+    observability
+  source: >-
+    https://betterstack.com/docs/uptime/webhooks;
+    https://betterstack.com/docs/uptime/api/list-all-incidents/;
+    https://betterstack.com/docs/uptime/api/list-all-comments/
+  updated: '2026-12-19'
 ---
 
 # Better Uptime incident triage
 
 A Better Stack outgoing incident webhook lands in the skill harness as raw JSON. The skill turns that into a structured assessment (severity, blast radius, suspected cause, confidence, summary), drafts a comment for the incident, and persists both the event and any open questions to `MEMORIES.md` and `INCIDENTS.md` so future runs (or a future you) can iterate the rubric from accumulated context and user feedback.
 
-**Posting the comment is delegated to the host's Betterstack MCP.** No env tokens are used; no REST API calls. The currently exposed `betterstack` MCP is read-only — it has tools for reading incidents, comments, timeline, monitor, availability, response times, heartbeats, on-call, status pages, dashboards, charts, metrics, errors, and ClickHouse SQL analytics, but no write tool for creating comments or changing incident state. The skill produces the comment draft either way; whether it actually lands on the incident depends on whether the host MCP grows a write tool. Don't fake the post.
-
-**Acknowledge, resolve, reopen, and escalate are out of scope regardless.** Even when a write tool exists, those change state on the incident and require explicit per-turn user instruction.
+**Posting the comment is delegated to the host's Betterstack MCP.** The currently exposed `betterstack` MCP is read-only
+— it has tools for reading incidents, comments, timeline, monitor, availability, response times, heartbeats, on-call,
+status pages, dashboards, charts, metrics, errors, and ClickHouse SQL analytics, but no write tool for creating comments
+or changing incident state. The skill produces the comment draft either way; whether it actually lands on the incident
+depends on whether the host MCP grows a write tool. Don't fake the post.
 
 ## Source of truth
 
@@ -44,41 +46,8 @@ The harness delivers the raw HTTP request body of a Better Stack outgoing webhoo
 
 If the payload's `event` field is missing or none of the above, stop and ask the user — don't guess.
 
-The `data` block for the acted-on events looks like:
-
-```json
-{
-	"data": {
-		"id": "23",
-		"type": "incident",
-		"attributes": {
-			"name": "uptime homepage",
-			"url": "https://example.com/",
-			"http_method": "get",
-			"cause": "Status 404",
-			"started_at": "2025-03-09T17:37:56.662Z",
-			"acknowledged_at": null,
-			"resolved_at": null,
-			"status": "Started",
-			"team_name": "Testing team",
-			"response_content": "404 Not Found\n...",
-			"regions": ["us", "eu", "as", "au"],
-			"escalation_policy_id": null,
-			"call": true,
-			"sms": true,
-			"email": true,
-			"push": true,
-			"metadata": {
-				"Request duration": [{ "type": "String", "value": "0.04" }],
-				"Response code": [{ "type": "String", "value": "404" }]
-			}
-		},
-		"relationships": {
-			"monitor": { "data": { "id": "2", "type": "monitor" } }
-		}
-	}
-}
-```
+A sample `data` block for the acted-on events is in [references/example.md](references/example.md). The fields the
+skill reads are listed under **Source of truth**.
 
 `status` is one of `Started`, `Acknowledged`, `Resolved`. The webhook fires on every state change; treat re-deliveries of the same `data.id` + `attributes.status` as duplicates and skip the comment unless the user says otherwise.
 
@@ -90,7 +59,7 @@ The `data` block for the acted-on events looks like:
 
 ### Better Stack MCP (read AND write, when available)
 
-The skill's only path to Better Stack is the host's Betterstack MCP. **No env tokens. No REST calls.** The skill never asks for or stores an API token.
+The host's Betterstack MCP is the skill's only path to Better Stack (see **Safety**).
 
 **Read tools (always present):**
 
@@ -107,19 +76,39 @@ The skill's only path to Better Stack is the host's Betterstack MCP. **No env to
 
 **Write tools (host-dependent, may not exist):**
 
-- The current `betterstack` MCP exposes no write tools. If a future MCP server adds a comment-create or incident-state-change tool, the skill will use it — but only for `create comment`, never for ack/resolve/reopen/escalate (those are out of scope).
+- The current `betterstack` MCP exposes no write tools. If a future MCP server adds a comment-create tool, the skill
+  uses it to create comments only (see **Safety** for state changes).
 - Discovery: list the betterstack server's tools at the start of a session; record the result in `MEMORIES.md` if a write tool exists, so the next run knows.
 
 ### Memory
 
-Two Markdown files, both resolved by the harness (typically the working directory). The skill maintains both, appending as new incidents arrive and updating `INCIDENTS.md` in place when an existing incident is re-triage'd.
+Two Markdown files, both resolved by the harness (typically the working directory). Together they are the agent's
+working memory across sessions.
 
-- **`MEMORIES.md`** — append-only log of short triage notes, one entry per triage, separated by `---`. Newest at the bottom. Read at session start to recover context: prior assessments, open questions, and a fast index of recent incidents.
-- **`INCIDENTS.md`** — per-incident record file. One Markdown section per incident, keyed by incident id, with the full assessment, enrichment evidence, timeline, postmortem, and any user feedback. The deep context for "what happened with incident X".
+- **`MEMORIES.md`** — append-only log of short triage notes, one entry per triage, separated by `---`. Newest at the
+  bottom. Also holds the open-question records. The fast index of recent incidents.
+- **`INCIDENTS.md`** — per-incident record file. One Markdown section per incident, keyed by incident id, with the
+  full
+  assessment, enrichment evidence, timeline, postmortem, and any user feedback. The deep context for "what happened
+  with incident X".
 
-If `MEMORIES.md` doesn't exist yet, create it with a top-level heading `# Memories` before appending the first entry. If `INCIDENTS.md` doesn't exist yet, create it with a top-level heading `# Incidents` and an empty file body; the first triage adds the first section.
+If `MEMORIES.md` doesn't exist yet, create it with a top-level heading `# Memories` before appending the first entry. If
+`INCIDENTS.md` doesn't exist yet, create it with a top-level heading `# Incidents` and an empty file body; the first
+triage adds the first section.
 
-The **Training loop** section at the end of this skill describes how the two files accumulate over time and how user feedback sharpens the rubric.
+**Before every triage, read both files.** Search `MEMORIES.md` for recent entries on the same monitor or the same cause
+category, and read the matching section in `INCIDENTS.md` for the full prior assessment and any feedback. A re-triage
+of an incident that was already triaged must respect the prior feedback.
+
+**After every triage, write both files.** Both writes are required:
+
+- **`MEMORIES.md`** — append the **Memory entry** to the end of the file, prefixed with a `---` separator (except for
+  the very first entry, which is preceded only by a blank line).
+- **`INCIDENTS.md`** — on a fresh incident, add a section at the end of the file. On a re-triage, find the existing
+  section and append a sub-entry with the latest timestamp and any change in assessment; never delete or overwrite
+  the prior content.
+
+The formats for both are in [references/templates.md](references/templates.md).
 
 ## Workflow
 
@@ -152,21 +141,18 @@ Use the rubric below. Every field is required; pick the lowest severity that the
 
 ### 4. Draft the comment (and post it if a write tool exists)
 
-Build the comment from the **Comment template** below. Always render it in the chat for the user to see.
+Build the comment from the comment template in [references/templates.md](references/templates.md). Always render it
+in the chat for the user to see.
 
 - If the host MCP exposes a `betterstack_*_comment_create` (or similarly named write) tool, call it with the rendered content. Show the user the tool name and the response.
-- If the host MCP has no comment write tool, **stop at the draft**. Tell the user the assessment is in chat and the comment text is ready to paste. Do not silently drop the comment; do not pretend to have posted it; do not fall back to REST or env tokens.
+- If the host MCP has no comment write tool, **stop at the draft**. Tell the user the assessment is in chat and the
+  comment text is ready to paste. Do not silently drop the comment; do not pretend to have posted it.
 
 The MCP also exposes `betterstack_incident_comments` for **reading** — don't confuse read with write. Reading is always safe; writing is conditional on the tool existing.
 
 ### 5. Persist to `MEMORIES.md` and `INCIDENTS.md`
 
-Two writes, both required:
-
-- **`MEMORIES.md`** — append the **Memory entry** below to the end of the file, prefixed with a `---` separator (except for the very first entry, which is preceded only by a blank line). The short triage note.
-- **`INCIDENTS.md`** — add or update a section for the current incident id. If a section already exists, append a new sub-entry with the latest timestamp and any change in assessment; never delete the prior content. The full per-incident record. See **INCIDENTS.md section** below for the format.
-
-The two files together are the agent's working memory across sessions.
+Write both files as described under **Memory**.
 
 ## Classification rubric
 
@@ -180,7 +166,9 @@ Pick one value per field. The values are stable — when you change one, change 
 | **P2** | Degraded service or single-region failure. Pages on-call. | Production monitor down in 1 region OR a heartbeat missing for > 2× interval OR a single monitor on a non-critical service down for > 5 min. |
 | **P3** | Internal / non-customer-facing / informational.           | Heartbeat-only monitor, staging monitor, or an incident on a monitor whose `kind` is not user-facing.                                        |
 
-Promote P3→P2 if the monitor's URL appears in any recent customer-facing incident group (`incident_group_id` set or recent related incidents). Demote P2→P1 if the same monitor triggered ≥ 3 incidents in the last hour (likely cascading).
+Promote P3→P2 if the monitor's URL appears in any recent customer-facing incident group (`incident_group_id` set or
+recent related incidents). Promote P2→P1 if the same monitor triggered ≥ 3 incidents in the last hour (likely
+cascading).
 
 ### Blast radius
 
@@ -216,43 +204,15 @@ Two to four sentences. Lead with the **observable fact** ("`GET /` returns 404 f
 
 ## Comment template
 
-Markdown rendered by Better Stack's comment view. Plain text is also fine; use markdown when structure helps.
-
-```markdown
-## Triage — {severity} ({confidence} confidence)
-
-**Started:** {started_at_iso} ({age_minutes}m ago)
-**Monitor:** {monitor_name} ({monitor_kind}, regions: {regions})
-**Cause (reported):** {cause_or_response_excerpt}
-**Suspected cause:** {category} — {one-line evidence}
-**Blast radius:** {regions} · {user_impact} · {scope}
-
-{summary_paragraph}
-
----
-
-_Suggested next step: {next_step} • Triage by pi skill `better-uptime-incident-triage` at {iso_timestamp}_
-```
-
-The footer line is the audit trail. Keep it. When the rubric changes, the footer is what makes old comments traceable.
+The template is in [references/templates.md](references/templates.md). Keep its footer line: it is the audit trail,
+and it makes old comments traceable when the rubric changes.
 
 ## Memory entry
 
-Append a plain-text record to `MEMORIES.md`, one per incident. Lead with a timestamp in ISO 8601, then short labelled lines. Add a second plain-text record per open question (see the **Open questions** section). No JSON, no structured envelope — a future you (or a future agent) should be able to read these without a parser.
-
-```text
-2025-03-09T17:38:00Z — incident 23, monitor 2
-Severity: P2
-Cause: app (medium confidence)
-Blast radius: US and EU customers hitting / see 404; isolated
-Summary: GET / returns 404 from us-east-1 for the last 4 minutes.
-  Stock 404 from the app, not the LB, so likely a recent deploy.
-  Suggested next step: check the homepage deploy in the last 30 minutes.
-Evidence: 1 prior incident in 7 days; 24h availability 99.98%;
-  p95 response time 412 ms
-Comment: drafted (no write tool available)
-Open questions: none
-```
+Append a plain-text record to `MEMORIES.md`, one per incident, in the format from
+[references/templates.md](references/templates.md). Lead with a timestamp in ISO 8601, then short labelled lines. Add a
+second plain-text record per open question (see the **Open questions** section). No JSON, no structured envelope — a
+future you (or a future agent) should be able to read these without a parser.
 
 Lines to keep on every entry:
 
@@ -280,31 +240,10 @@ Context: Incident 23 was a 12-minute heartbeat gap and I graded it
 
 When the user answers, update the rubric **here** in this skill, append a record to `MEMORIES.md` noting the change, and add a `## Feedback` subsection to the relevant section in `INCIDENTS.md`. The skill is the durable rule; the memories are the audit log.
 
-## Worked example (synthetic)
+## Worked example
 
-Payload arrives in the harness. The agent parses:
-
-- `data.id = 451`, `data.attributes.status = "Started"`, `started_at = 2026-05-12T08:14:22Z`.
-- `data.relationships.monitor.data.id = 88`.
-- `data.attributes.cause = "Status 500"`, `data.attributes.regions = ["eu"]`, `data.attributes.response_content = "Internal Server Error\n..."`.
-
-Enrichment:
-
-- `betterstack_monitor` → `name = "api.orders.write"`, `kind = "http"`, `url = "https://api.example.com/orders"`, `team = "Orders"`, `regions = ["us", "eu"]`.
-- `betterstack_monitor_availability` → 30d: 99.97%, 7d: 99.81%, 24h: 98.4% (degrading).
-- `betterstack_monitor_response_times` → p95 jumped from 220ms to 1.4s over the last 90 minutes.
-- `betterstack_incidents` (monitor 88, last 7d) → 4 prior incidents, all `infra` category, all resolved by LB rule change.
-- `betterstack_incident_comments` → none yet.
-
-Classification:
-
-- Severity: **P1** (degradation turning into errors in 1 of 2 regions, but p95 climb suggests the other region is on the way; promote because of the trend).
-- Blast radius: EU customers hitting `POST /orders`; orders placement degraded; "isolated" on this monitor but trending toward "widespread".
-- Cause: `capacity` — p95 climbing over 90 min and then 5xx is the classic saturation shape. Cite the 1.4s p95.
-- Confidence: `medium` — strong trend signal, no `response_content` hint about a specific component.
-- Summary: "`POST /orders` returns 500 from `eu-west-1` after a 90-minute latency climb (p95 220ms → 1.4s). Likely capacity saturation, not a deploy — no recent ship to `orders`. Suggested next step: check `orders` pool saturation and connection counts to the upstream auth service before the EU region also tips over."
-
-Comment drafted and rendered in chat. With the current read-only `betterstack` MCP, the draft is the deliverable — the user posts it. `MEMORIES.md` entry appended with `Comment: drafted (no write tool available)`. New section added to `INCIDENTS.md` for incident 451 with the assessment, evidence, and timeline. Two open questions logged in `MEMORIES.md`: "is `orders` on a shared pool with `auth` — should the rubric treat shared pools as `dependency` not `capacity`?" and "is the 24h availability drop expected given a known migration?".
+A synthetic end-to-end run (payload, enrichment, classification, and outputs) is in
+[references/example.md](references/example.md).
 
 ## Safety
 
@@ -322,9 +261,7 @@ Comment drafted and rendered in chat. With the current read-only `betterstack` M
 
 Over time, `MEMORIES.md` and `INCIDENTS.md` accumulate enough entries that the agent has working context for any future triage: what kinds of incidents this team sees, which monitors are noisy, which assessments the user has corrected, which open questions never got answered. User feedback is the input that makes the rubric drift toward the user's actual taste rather than the agent's first guess.
 
-**At the start of every triage, read both files.** Search `MEMORIES.md` for recent entries on the same monitor or the same cause category; check the matching section in `INCIDENTS.md` for the full prior assessment and any feedback. A re-triage of an incident that was already triaged must respect the prior feedback.
-
-**After every triage, write to both.** `MEMORIES.md` gets the short note (see **Memory entry**); `INCIDENTS.md` gets a section for the incident (see **INCIDENTS.md section**).
+The reads and writes for every triage are under **Memory**.
 
 **When the user gives feedback** — "this should have been P2, not P3", "we treat heartbeats as P1 here", "the cause category is `dependency`, not `capacity`" — do three things in this order:
 
@@ -333,41 +270,3 @@ Over time, `MEMORIES.md` and `INCIDENTS.md` accumulate enough entries that the a
 3. Add a `## Feedback` subsection to the matching `INCIDENTS.md` section with the same change, in the user's words.
 
 **What "good training" looks like.** After roughly thirty incidents, both files carry enough signal that the agent can answer "what kinds of incidents have we seen on this monitor, what did we get right, what did the user correct, which open questions keep recurring?" without re-fetching from Better Stack. The open-questions list should thin out as feedback resolves them; if it doesn't, the rubric itself is the problem — promote the recurring question into a rubric change.
-
-**INCIDENTS.md section**
-
-One Markdown section per incident, keyed by id. On a fresh incident, create the section at the end of the file. On a re-triage, find the existing section and append; never overwrite the prior content.
-
-```markdown
-## Incident 451 — api.orders.write (2026-05-12)
-
-Started: 2026-05-12T08:14:22Z
-Status at triage: Started
-Monitor: 88 (api.orders.write, http, regions us/eu)
-Severity: P1
-Cause: capacity (medium confidence)
-Blast radius: EU customers hitting POST /orders; orders placement
-degraded; isolated on this monitor, trending toward widespread
-Summary: POST /orders returns 500 from eu-west-1 after a 90-minute
-latency climb (p95 220ms -> 1.4s). Likely capacity saturation, not
-a deploy - no recent ship to orders. Suggested next step: check
-orders pool saturation and connection counts to the upstream auth
-service before the EU region also tips over.
-Evidence: 30d 99.97%, 7d 99.81%, 24h 98.4% (degrading);
-p95 220ms -> 1.4s over 90 minutes;
-4 prior incidents on monitor 88 in 7 days, all infra, all resolved
-by LB rule change.
-Comment: drafted (no write tool available)
-Open questions: see MEMORIES.md
-
-## Timeline
-
-- 2026-05-12T08:14:22Z incident created
-- 2026-05-12T08:38:00Z triage completed by pi
-
-## Feedback
-
-(none yet)
-```
-
-The `## Feedback` subsection is the part that grows over time. When the user comes back and corrects the assessment, append a dated bullet here. When a postmortem is added, add a `## Postmortem` subsection with the user's notes. The section is meant to be a long-lived record of one incident; `MEMORIES.md` is the index that points at it.

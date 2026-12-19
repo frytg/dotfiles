@@ -1,30 +1,38 @@
 ---
 name: changelog-release
-description: Promotes curated ## Unreleased changelog bullets into dated version sections and bumps package.json versions for every package a branch actually ships. Use in monorepos when the user asks to prepare all required changelogs for release, bump version numbers, or cut a multi-package release. Builds on the changelog-style skill for the shared rules. For a single-package repo, use changelog-style instead.
+description: >-
+  Cut a monorepo release: promote each shipped package's curated `## Unreleased` changelog bullets into a dated version
+  section, bump that package's package.json version, and date the infra changelog. Only packages the branch touches.
+  Use in monorepos when the user asks to prepare all required changelogs for release, bump version numbers across
+  packages, or cut a multi-package release. Builds on the changelog-style skill for the shared rules. Not for a
+  single-package repo (use changelog-style).
 license: MIT
 metadata:
   author: frytg
   created-by-agent: cursor
   category: engineering
-updated: 2026-12-02
+  updated: '2026-12-19'
 ---
 
 # Changelog release (monorepo)
 
 Cut a release from **already-written Unreleased notes**, not from a fresh git-log rewrite. Only packages the branch ships.
 
-Load the [`changelog-style`](../changelog-style/SKILL.md) skill first. It owns the shared rules, and this skill does not repeat them:
+Load the `changelog-style` skill first. It owns the shared rules, and this skill does not repeat them:
 
-- Context checks: clean tree, base branch, commits ahead (§1).
-- Commit classification and semver bump (§3–4).
-- The `package.json` version edit (§7) and the closing line of the report (§8).
+- Context checks: the working-tree rule (uncommitted changelog files are fine, anything else stops) and the base
+  branch (§1).
+- Commit classification and the strict semver bump (§3–4).
+- The version edit (§7) and the closing line of the report (§8).
 - Its Safety list.
 
 This skill replaces the single-package parts: it picks packages, promotes curated notes instead of writing bullets from commits, and handles the date-only infra changelog.
 
 ## 1. Context
 
-Run the `changelog-style` context checks, minus its `package.json` and tag checks, which happen per package here. Then list the files on the branch: `git diff --name-only <base>...HEAD`.
+Run the `changelog-style` context checks, minus its single-package, commit-range, version-source, and tag checks,
+which happen per package here. The range is the branch: `<base>..HEAD`. Then list the files on the branch:
+`git diff --name-only <base>...HEAD`.
 
 ## 2. Which packages to release
 
@@ -48,7 +56,8 @@ Bump each package on its own, from its `packages/<name>/package.json#version`. C
 
 ## 4. Write the changelog
 
-Promote the first Unreleased block **as written**. This replaces `changelog-style` §5–6: do not replace curated bullets with raw commit subjects, and do not invent bullets.
+Promote the first Unreleased block **as written**, as in `changelog-style` §5. Unlike there, never generate bullets
+from commits: a package with an empty Unreleased block is not in scope (step 2).
 
 Match **that file's** heading and list style:
 

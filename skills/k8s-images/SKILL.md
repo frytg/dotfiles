@@ -1,12 +1,17 @@
 ---
 name: k8s-images
-description: Walks Kubernetes manifests in a project, uses `crane ls` to find the latest tag for each pinned container image, presents proposed bumps with file path + current/new tag + bump type, asks the user to confirm each one, then updates the YAML on approval. Use when the user asks to check, bump, update, or upgrade container image versions in k8s/ArgoCD/Helm-rendered manifests. Nothing is applied to a cluster — the user reviews the diff and deploys manually.
+description: >-
+  Walks Kubernetes manifests in a project, uses `crane ls` to find the latest tag for each pinned container image that
+  is past the repo's release cooldown, presents proposed bumps with file path + current/new tag + bump type, asks the
+  user to confirm each one, then updates the YAML on approval. Use when the user asks to check, bump, update, or
+  upgrade container image versions in k8s/ArgoCD/Helm-rendered manifests. Nothing is applied to a cluster — the user
+  reviews the diff and deploys manually. Not for whole-repo dependency checks or updates (use deps-check / deps-auto).
 license: MIT
 metadata:
   author: frytg
   created-by-agent: pi
   category: engineering
-updated: 2026-12-12
+  updated: '2026-12-19'
 ---
 
 # K8s Images
@@ -17,7 +22,11 @@ Walk every Kubernetes manifest in the project, look up the latest upstream tag f
 
 ## Hard boundary: never deploy
 
-This skill edits YAML files. **It does not run `kubectl apply`, `argocd app sync`, Helm upgrades, `nixos-rebuild`, `terraform apply`, or any command that mutates live clusters or hosts.** The user deploys manually after reviewing the diff. If the workflow seems to need a deploy, stop and surface the exact command + blast radius for explicit confirmation. Some host repos encode this as a formal deploy policy (e.g. an `AGENTS.md` rule); respect any local wording when running there.
+This skill edits YAML files. **It does not run `kubectl apply`, `argocd app sync`, Helm upgrades, `nixos-rebuild`,
+`terraform apply`, a sops re-encrypt, or any command that mutates live clusters or hosts.** The user deploys manually
+after reviewing the diff. If the workflow seems to need a deploy, stop and surface the exact command + blast radius for
+explicit confirmation. Some host repos encode this as a formal deploy policy (e.g. an `AGENTS.md` rule); respect any
+local wording when running there.
 
 ## 1. Find manifests
 
@@ -130,7 +139,9 @@ For each hardcoded, non-floating, non-digest image, call `crane ls` on the **rep
 crane ls docker.io/example-org/api-service
 ```
 
-`crane ls` can be slow and verbose. Cap each call with a timeout (e.g. `timeout 30s crane ls …`) and treat failures as registry errors — surface them in the report, do not abort the run.
+`crane ls` can be slow and verbose, so call it once per repository, not once per file. Don't wrap it in `timeout`:
+macOS has no `timeout` binary, so every call fails silently. Treat a failed call as a registry error — surface it in
+the report, do not abort the run.
 
 ### Classify the pinned version
 
@@ -138,8 +149,8 @@ The bump you suggest depends on the **shape** of the pinned tag. Match by prefix
 
 | Pinned example                        | Prefix style                    | Default suggestion                                              |
 | ------------------------------------- | ------------------------------- | --------------------------------------------------------------- |
-| `v0.53.1`                             | `v` + semver                    | highest `vX.Y.Z` **within the same major** (skip `v1.0.0` etc.) |
-| `0.4.5009`                            | semver, no `v`                  | highest `X.Y.Z` within the same major                           |
+| `v0.53.1`                             | `v` + semver                    | highest `v0.53.Z` (a `0.x` minor counts as a major, see below)  |
+| `0.4.5009`                            | semver, no `v`                  | highest `0.4.Z` (a `0.x` minor counts as a major)               |
 | `1.2.3-alpine`                        | semver + suffix                 | highest `X.Y.Z-<same suffix>` within the same major             |
 | `4.2-alpine`                          | major.minor + suffix            | highest `X.Y-<same suffix>` within the same major               |
 | `4.2`                                 | major.minor                     | highest `X.Y` within the same major                             |
@@ -149,11 +160,15 @@ The bump you suggest depends on the **shape** of the pinned tag. Match by prefix
 
 Heuristic: if the tag is a dotted numeric string with an optional leading `v` and an optional trailing `-suffix`, parse it as semver; if it's a `YYYY.MM...` string, parse it as calver; otherwise treat it as opaque and look for tags that share the longest common prefix with the pinned one.
 
-For `0.x.y` projects the convention is to track the latest `0.x` series, not jump straight to `1.0.0`. If the highest `X` differs from the pinned one, list it as a **major** entry separately and let the user opt in.
+A minor bump of a `0.x` tag (`v0.53.1 → v0.55.0`) is breaking, because semver does not promise compatibility below
+`1.0`. Treat it like a major: list it under **Major version available** and let the user opt in. For `0.x` tags, "the
+pinned major" in the rest of this skill means the pinned minor, so only patches go under **Out of date**.
 
 ### Suggest the latest
 
-Implementation: pipe `crane ls <repo>` through `sort -V` and pick the highest entry that matches the prefix pattern and is `>=` the pinned one, **bounded by the pinned major**. Then optionally confirm with `crane manifest` to make sure the tag still exists and is pullable:
+Implementation: pipe `crane ls <repo>` through `sort -V` and pick the highest entry that matches the prefix pattern and
+is `>=` the pinned one, **bounded by the pinned major** (the pinned minor for `0.x`). Then optionally confirm with
+`crane manifest` to make sure the tag still exists and is pullable:
 
 ```bash
 crane manifest <repo>:<suggested-tag>
@@ -161,26 +176,43 @@ crane manifest <repo>:<suggested-tag>
 
 Skip the `crane manifest` call when you have a long list of images — `crane ls` is enough to know the tag is published, and a missing manifest in a published registry is rare.
 
+### Respect the release cooldown
+
+A tag newer than the repo's release cooldown is not an upgrade target yet, because fresh releases are the main
+supply-chain attack vector. The `deps-check` skill's step 3 defines how to resolve the cooldown; follow it when it is
+available. Without it, use the strictest value configured anywhere in the repo (`bunfig.toml` `minimumReleaseAge` in
+seconds, `.npmrc` `min-release-age` in days, mise `minimum_release_age`, Renovate `minimumReleaseAge`), or **3 days**
+when none is set. A cooldown in the user's request wins.
+
+Check the suggested tag's age with `crane config <repo>:<tag> | jq -r '.created'`. If it is too new, step down to the
+next lower matching tag. A zeroed or missing `created` counts as too new. Report a newer tag that is still in cooldown
+with the date it becomes eligible, and never propose it.
+
 ## 4. Report
 
 Produce a tight, scannable report. Group entries by category. Number every proposed bump and floating tag in **one continuous numbered list** across **Out of date**, **Major version available**, and **Floating tags** (`1.`, `2.`, `3.`, ... — never restart at `1.` per section) so the user can approve, deny, inspect, or comment on entries by number. Don't trigger edits yet — step 5 owns confirmation.
 
 ### Out of date (hardcoded tag, newer upstream available)
 
-One numbered item per image. Include the file path, container name, pinned tag, latest tag, and a one-line note (e.g. "patch only", "new minor in same 0.x series", "major available — see release notes").
+One numbered item per image. Include the file path, container name, pinned tag, latest tag, and a one-line note (e.g.
+"patch only", "new minor", "major available — see release notes").
 
 ```text
-1. clusters/cluster-a/apps/observability/deployment.yaml  [api-service]  v0.53.1 → v0.55.0  (new minor)
+1. clusters/cluster-a/apps/observability/deployment.yaml  [api-service]  v0.53.1 → v0.53.4  (patch)
 2. clusters/cluster-c/apps/indexer/deployment.yaml        [indexer]       0.4.5009 → 0.4.5100  (patch)
 ```
 
 ### Major version available
 
-Continue the numbering from above. Call out anything where the latest tag has a different major than the pinned one, and link to the upstream release notes. **Do not silently bump these** — breaking changes need review.
+Continue the numbering from above. Call out anything where the latest tag has a different major than the pinned one, or
+a different minor on a `0.x` tag, and link to the upstream release notes. **Do not silently bump these** — breaking
+changes need review.
 
 ```text
-3. clusters/cluster-a/apps/api-service/deployment.yaml  [api-service]  v1.4.2 → v2.0.0  (major)
+3. clusters/cluster-a/apps/api-service/deployment.yaml     [api-service]  v1.4.2 → v2.0.0   (major)
    Release notes: https://github.com/<owner>/<api-service>/releases/tag/v2.0.0
+4. clusters/cluster-b/apps/exporter/deployment.yaml       [exporter]     v0.18.2 → v0.20.0  (0.x minor, breaking)
+   Release notes: https://github.com/<owner>/<exporter>/releases/tag/v0.20.0
 ```
 
 ### Floating tags (should be pinned)
@@ -188,8 +220,16 @@ Continue the numbering from above. Call out anything where the latest tag has a 
 Continue the numbering from above.
 
 ```text
-4. shared/services/collector/deployment.yaml    [collector]   tag: latest            (pin to a version)
-5. clusters/cluster-b/apps/notify/cronjobs.yaml [notify-cron] tag: nixery.dev/shell/curl  (rolling — pin a digest or specific build)
+5. shared/services/collector/deployment.yaml    [collector]   tag: latest            (pin to a version)
+6. clusters/cluster-b/apps/notify/cronjobs.yaml [notify-cron] tag: nixery.dev/shell/curl  (rolling — pin a digest or specific build)
+```
+
+### In cooldown
+
+Plain bullets, not numbered: the newer tag and the date it becomes eligible.
+
+```text
+- clusters/cluster-c/apps/indexer/deployment.yaml  [indexer]  0.4.5200 eligible 2026-05-15
 ```
 
 ### Templated or digest-pinned (skipped)
@@ -215,6 +255,7 @@ If `crane ls` failed (auth, network, rate limit, missing repo), report the image
 Checked: 28 images across 22 files
 Out of date: 11 (10 patch/minor, 1 major)
 Floating: 2
+In cooldown: 1
 Templated / digest-pinned: 15
 Registry errors: 0
 ```
@@ -226,7 +267,7 @@ After printing the numbered report in step 4, wait for the user's explicit decis
 When prompting for an individual entry, reference its report number (`#1`, `#2`, ...) and name the file, the line, the pinned tag, the proposed tag, and the bump type. Keep the action choices as explicit words rather than numbers so they never collide with report item numbers:
 
 ```text
-#1 Bump clusters/cluster-a/apps/observability/deployment.yaml  api-service: v0.53.1 → v0.55.0  (new minor, same 0.x)
+#1 Bump clusters/cluster-a/apps/observability/deployment.yaml  api-service: v0.53.1 → v0.53.4  (patch)
 - `approve` — apply this bump in step 6
 - `deny` — leave it untouched
 - `inspect` — show the full `crane ls` output for this repo before deciding
@@ -253,7 +294,7 @@ Implementation rules:
          # Repo: https://github.com/<owner>/api-service
          # Registry: https://ghcr.io/<owner>/api-service
 -        image: ghcr.io/<owner>/api-service:v0.53.1
-+        image: ghcr.io/<owner>/api-service:v0.55.0
++        image: ghcr.io/<owner>/api-service:v0.53.4
 ```
 
 That's the only line that should change.
@@ -269,7 +310,7 @@ After all edits, show:
 
 ```text
 Applied 7 bumps across 6 files:
-  clusters/cluster-a/apps/observability/deployment.yaml  api-service v0.53.1 → v0.55.0
+  clusters/cluster-a/apps/observability/deployment.yaml  api-service v0.53.1 → v0.53.4
   clusters/cluster-b/apps/metrics/deployment.yaml       metrics     12.3.1   → 12.5.4
   …
 
@@ -286,36 +327,10 @@ Nothing was applied to any cluster. You decide when to deploy.
 
 ## Safety
 
-- **Never deploy.** Edits stay in the working tree. No `kubectl apply`, `argocd app sync`, Helm upgrade, NixOS rebuild, Terraform apply, or sops re-encrypt. The deploy gate is a hard rule, not a default.
-- **Confirm before editing.** Every numbered image/file needs explicit approval. Never apply a bump the user didn't explicitly approve.
-- **Never bump across a major without a separate `yes` and acknowledgement of release notes.** Majors are surfaced, never silently applied.
+The steps above already cover the deploy gate, per-item confirmation, majors, and the parse check. These rules apply
+on top:
+
 - **Never propose `latest` as an upgrade target.** If the user is on a pinned tag and `latest` exists, mention that `latest` is ahead, but never recommend switching to it as a strategy — pinning is the goal.
 - **Refuse to edit non-unique lines.** If two `image:` lines in a file have the same value, ask the user to disambiguate before editing — silently picking one is a corruption risk.
-- **Re-parse after every edit.** A bad edit that breaks YAML is the worst-case outcome; `yq -e '.' "$file"` after each change catches it before the user sees a broken diff.
 - **Don't bake credentials.** `crane` reuses the host's Docker config or ambient credentials. A failed lookup is a registry error, not a bug.
 - **Don't fetch release notes in bulk.** Link them in the report; let the user check.
-
-## Quick reference
-
-```bash
-# 1. Find manifests
-rg -l --type yaml -e '^kind: (Deployment|StatefulSet|DaemonSet|Job|CronJob|Pod)\b' .
-
-# 2. Extract images for a single file (Deployment)
-yq -N eval-all '
-  select(.kind == "Deployment" or .kind == "StatefulSet" or .kind == "DaemonSet" or .kind == "Job" or .kind == "Pod")
-  | .spec.template.spec.containers[]?.image
-' path/to/deployment.yaml
-
-# 3. List tags for a repo
-crane ls docker.io/example-org/api-service
-
-# 4. Highest semver tag matching a prefix, ≥ pinned, within major
-crane ls <repo> | grep -E '^v?[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1
-
-# 5. Confirm a tag exists
-crane manifest <repo>:<tag>
-
-# 6. Verify the YAML still parses after edits
-yq -e '.' path/to/deployment.yaml >/dev/null && echo OK
-```

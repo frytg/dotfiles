@@ -14,7 +14,7 @@ metadata:
   author: frytg
   created-by-agent: pi
   category: engineering
-updated: 2026-11-27
+  updated: '2026-12-19'
 ---
 
 # Droid Model Updates
@@ -132,7 +132,7 @@ Example:
 	"provider": "generic-chat-completion-api",
 	"apiKeyHelper": "op read 'op://A-Team/Falcon Proxy/credential'",
 	"maxOutputTokens": 8192,
-	"maxContextLimit": 24000,
+	"maxContextLimit": 256000,
 	"noImageSupport": true
 }
 ```
@@ -174,7 +174,6 @@ git workflow. Use `factory/settings.json` and sync it to the session.
 Commit with a conventional message:
 
 ```text
-feat(settings): add provider/acme-model-xl to customModels
 feat(settings): add provider/acme-model-xl to customModels
 ```
 

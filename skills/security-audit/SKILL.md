@@ -4,13 +4,14 @@ description: >-
   Audit codebases, APIs, services, CLI tools, libraries, and daemons for trust-boundary vulnerabilities and produce
   evidence-backed remediation guidance. Defaults to focused Q&A and targeted review; runs a multi-phase audit workflow
   only when asked for a full audit. Use when the user asks for a "security audit", "security review", "pen test",
-  "vulnerability research", "threat model", or wants focused security triage on a codebase or component.
+  "vulnerability research", "threat model", or wants focused security triage on a codebase or component. Not for
+  post-quantum readiness (use pqc-check).
 license: MIT
 metadata:
   author: cloudflare
   category: engineering
   inspiration: https://github.com/cloudflare/security-audit-skill/tree/main/skills/security-audit
-updated: 2026-11-21
+  updated: '2026-12-19'
 ---
 
 # Security audit
