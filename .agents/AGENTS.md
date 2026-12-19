@@ -294,6 +294,7 @@ Never reach for `process.env` directly to validate required env vars. Document n
 
 - **Never create commits or push on your own.** Wait for the user to ask explicitly. If they do, follow their stated message style and never run destructive git operations (amend shared history, force-push, rewrite branches) without explicit request.
 - Conventional Commits: `<type>(<scope>): <description>`. Types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `chore`, `build`, `ci`, `revert`. Write `refactor`, not `refact`.
+- Commit subjects and pull request titles follow the fixed style in the create-pr skill's "Title and commit style". Don't copy the style of past commits or pull requests.
 - One logical change per PR. PR description: what changed, why, how to test, follow-ups.
 - No amending or force-pushing shared history without coordination.
 

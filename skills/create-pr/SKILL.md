@@ -83,9 +83,29 @@ The title and the opening line are plain language. A reviewer who has not seen t
 from those two lines alone.
 
 1. If the request already contains a title or a line, use those words. Do not rewrite them.
-2. Otherwise write one title in the style of recent titles on this repo (`git log` and merged pull request titles),
-   and one sentence about what the change is. It is not a list of files.
+2. Otherwise write the title in the [title and commit style](#title-and-commit-style), and one sentence about what
+   the change is. It is not a list of files.
 3. Do not ask the user for this wording. Do not offer alternatives. Do not comment on typos or title style.
+
+### Title and commit style
+
+This one style applies to every pull request title and every commit subject that an agent writes. It is fixed on
+purpose. Do not read `git log` or past pull request titles to pick a style, because copying history copies its
+mistakes. Other skills and commands point here.
+
+- Format: `<type>(<scope>): <description>`. Add `!` before the colon for a breaking change:
+  `feat(api)!: drop the v1 routes`.
+- Type: one of `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `chore`, `build`, `ci`, `revert`.
+- Scope: one lowercase word for the area that changes, such as a top-level folder, package, or module (`skills`,
+  `api`, `auth`). Leave out the scope and its parentheses when the change spans the whole repo.
+- Description: English, imperative mood, lowercase first word, no trailing period. Say what changes for a reader in
+  plain words, not which files changed.
+- Length: 72 characters at most for the whole subject.
+- A pull request title follows the same format. With one commit, the title is that commit's subject. With several, it
+  covers all of them.
+- A commit body is optional. Add one only when the reason is not clear from the diff.
+- The only exception is a rule the repo writes down, such as a commitlint config or a commit section in
+  `CONTRIBUTING.md` or `AGENTS.md`. Follow that rule instead.
 
 ## 4. Draft the change bullets
 

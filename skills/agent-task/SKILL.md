@@ -139,7 +139,8 @@ that proves it. Keep it to what the issue asks. No drive-by refactors, renames, 
 
 ## 7. Commit
 
-- Conventional Commits: `<type>(<scope>): <description>`, in the style of recent `git log` subjects.
+- Write each subject in the `create-pr` skill's "Title and commit style": `<type>(<scope>): <description>`,
+  imperative, lowercase, 72 characters at most. Do not copy the style of past commits.
 - One logical change per commit. A single commit is fine for a small issue.
 - Reference the issue in the body of the last commit: `Refs <issue url>`.
 - Do not add `Co-Authored-By:` trailers or other agent attribution unless the issue explicitly asks for them.
