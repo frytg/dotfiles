@@ -58,11 +58,12 @@ Stop with one line that names the failure when a check does not pass. Do not tur
    missing, do not stop: treat Tangled as a host without a pull request CLI, and name installing the `tangled` CLI
    ([Homebrew tap](https://tangled.org/tangled.org/homebrew-tap)) or `tangled auth login <handle>` in the reply.
 5. Check for a pull request on this branch: `gh pr view --json number,url,title,body,state` on GitHub,
-   `glab mr view --output json` (its `state`) on GitLab, `tangled pull view --repo <repo> --no-patch` on Tangled (it
-   finds only the open pull request of the current branch). When Tangled finds none, also run
-   `tangled pull list --repo <repo> --state closed --template json` (closed includes merged) and look for one whose
-   source branch is this branch. If it is open, switch to [update mode](#update-mode). If it is merged or closed, stop
-   with one line, because new commits there would reuse a finished branch. Hosts without a CLI skip this check.
+   `glab mr view --output json` (its `state`) on GitLab, and `tangled pull view --no-patch` on Tangled. That one call
+   takes no `--repo`, because with `--repo` the CLI ignores the checked-out branch and asks for an ID. It finds only
+   an open pull request, and Tangled's JSON has no source branch to find a closed one. So on Tangled, treat the branch
+   as merged when `origin/<branch>` exists and `git merge-base --is-ancestor origin/<branch> origin/<base>` succeeds.
+   If it is open, switch to [update mode](#update-mode). If it is merged or closed, stop with one line, because new
+   commits there would reuse a finished branch. Hosts without a CLI skip this check.
 6. When the diff changes something a person sees, run every capture and upload probe in
    [references/attachments.md](references/attachments.md#probe-every-path-first). On GitHub, also check whether
    [pull request artifacts](#artifacts) are available: `gh extension list` shows `github/gh-pr-artifact`, or the
