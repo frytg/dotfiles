@@ -6,7 +6,7 @@ metadata:
   author: frytg
   created-by-agent: cursor
   category: ard
-updated: 2026-11-27
+  updated: '2026-11-27'
 ---
 
 # Eventhub active publishers
@@ -125,7 +125,6 @@ Use:
 - Prefer counting via `analyze_datadog_logs` with the institution-prefix filter. Do not `GROUP BY` full `@data.data.message.id` — the ULID suffix makes every event unique.
 - Quote / escape URN colons in filters.
 - Never filter on `env:` or bare `source:` tags for this service; they are empty.
-- Related: [eventhub-id-lookup](../eventhub-id-lookup/SKILL.md) for topic/CRID station lookups — not needed for this table refresh.
 
 ## Table template
 
