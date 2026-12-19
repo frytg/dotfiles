@@ -224,6 +224,7 @@
 																"/bump-version",
 																"/changelog-release",
 																"/close-worktree",
+																"/code-review",
 																"/main-switch",
 																"/mk-branch"
 															]
