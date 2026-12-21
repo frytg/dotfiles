@@ -180,6 +180,16 @@
 													"size": {
 														"px": 136
 													}
+												},
+												{
+													"id": "performance",
+													"type": "block",
+													"content": {
+														"mod": "performance"
+													},
+													"size": {
+														"px": 124
+													}
 												}
 											],
 											"size": {

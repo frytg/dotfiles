@@ -57,7 +57,7 @@ ln -sfn "$(PWD)/.zed/themes" ~/.config/zed/themes
 mkdir -p ~/.config/herdr-app/themes ~/.config/herdr-app/layouts ~/.config/herdr-app/mods/git-changes ~/.config/herdr-app/mods/usage \
 	~/.config/herdr-app/mods/my-spaces ~/.config/herdr-app/mods/my-agents ~/.config/herdr-app/mods/my-tabs \
 	~/.config/herdr-app/mods/my-status ~/.config/herdr-app/mods/presets ~/.config/herdr-app/mods/agent-launch \
-	~/.config/herdr-app/mods/issues
+	~/.config/herdr-app/mods/issues ~/.config/herdr-app/mods/performance
 ln -sf "$(PWD)/herdr-app/keys.json" ~/.config/herdr-app/keys.json
 ln -sf "$(PWD)/herdr-app/settings.json" ~/.config/herdr-app/settings.json
 ln -sf "$(PWD)/herdr-app/programs.json" ~/.config/herdr-app/programs.json
@@ -98,6 +98,12 @@ for f in main.js mod.json factory-usage.js baseten-usage.js fx-usage.js; do
 	# Replace links from earlier installs without copying through to the source.
 	if [[ -L "$target" ]]; then rm "$target"; fi
 	cp "$(PWD)/herdr-app/mods/usage/$f" "$target"
+done
+# Copy the performance mod so imports and reloads use files inside Herdr's home.
+for f in main.js mod.json pr-counts.js tangled.svg; do
+	target="$HOME/.config/herdr-app/mods/performance/$f"
+	if [[ -L "$target" ]]; then rm "$target"; fi
+	cp "$(PWD)/herdr-app/mods/performance/$f" "$target"
 done
 
 # rex config: key bindings, modes, actions, and settings (see rex/README.md)

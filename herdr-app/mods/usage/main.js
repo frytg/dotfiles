@@ -25,8 +25,8 @@ const WARN_PCT = 80
 const BLOCK_ID = 'usage'
 const BORDER = 1
 const FOLDED_KEY = 'usage.folded'
-// Room under the last meter, so it clears the window edge like the footer beside it.
-const LIST_BOTTOM = 20
+// Room under the last meter before the performance box below.
+const LIST_BOTTOM = 12
 
 function find(node, id) {
 	if (node?.id === id) return node
@@ -196,6 +196,7 @@ export default class Usage extends View {
 		this.claude = null
 		this.cursor = null
 		this.fx = null
+		this.pending = { claude: false, cursor: false, fx: false }
 		// Per keyed provider: last reading, its time, a pending flag, and a status note.
 		this.keyed = Object.fromEntries(
 			Object.keys(KEYED).map((name) => [name, { value: null, updatedAt: null, pending: false, status: 'loading' }])
@@ -205,10 +206,7 @@ export default class Usage extends View {
 		} catch {
 			this.folded = false
 		}
-		this.poll(cx, 'claude', readClaude)
-		this.poll(cx, 'cursor', readCursor)
-		this.poll(cx, 'fx', readFx)
-		for (const name of Object.keys(KEYED)) this.pollKeyed(cx, name)
+		this.refreshAll(cx)
 		cx.timer.every(CLAUDE_POLL_MS, (tickCx) => this.poll(tickCx, 'claude', readClaude))
 		cx.timer.every(CURSOR_POLL_MS, (tickCx) => this.poll(tickCx, 'cursor', readCursor))
 		cx.timer.every(FX_POLL_MS, (tickCx) => this.poll(tickCx, 'fx', readFx))
@@ -229,6 +227,7 @@ export default class Usage extends View {
 			return
 		}
 		state.pending = true
+		context.notify()
 		context.spawn(async (cx) => {
 			try {
 				const key = await p.readKey(exec)
@@ -250,6 +249,18 @@ export default class Usage extends View {
 	}
 
 	/**
+	 * Refresh every usage provider without overlapping in-flight requests.
+	 * @param {object} context Current Herdr view context.
+	 * @returns {void}
+	 */
+	refreshAll(context) {
+		this.poll(context, 'claude', readClaude)
+		this.poll(context, 'cursor', readCursor)
+		this.poll(context, 'fx', readFx)
+		for (const name of Object.keys(KEYED)) this.pollKeyed(context, name)
+	}
+
+	/**
 	 * Whether a keyed provider's reading is older than two refreshes or its last refresh failed.
 	 * @param {string} name The provider's key in `KEYED`.
 	 * @returns {boolean} True when the reading is stale.
@@ -263,14 +274,19 @@ export default class Usage extends View {
 
 	// Keeps the last good reading when a read fails (offline, Cursor signed out).
 	poll(context, field, read) {
+		if (this.pending[field]) return
+		this.pending[field] = true
+		context.notify()
 		context.spawn(async (cx) => {
 			try {
 				const value = await read()
 				if (value) this[field] = value
 			} catch (e) {
 				console.log(`usage: ${field}: ${e}`)
+			} finally {
+				this.pending[field] = false
+				cx.notify()
 			}
-			cx.notify()
 		})
 	}
 
@@ -409,6 +425,40 @@ export default class Usage extends View {
 				)
 			)
 		}
+		const anyPending =
+			Object.values(this.pending).some(Boolean) || Object.values(this.keyed).some((state) => state.pending)
+		const fold = h_flex()
+			.id('usage-fold')
+			.flex_1()
+			.min_w(0)
+			.h_full()
+			.items_center()
+			.gap(6)
+			.hover((s) => s.text_color(t.foreground))
+			.on_click((_e, cx) => {
+				this.toggle()
+				cx.notify()
+			})
+			.child(svg(`mods/workspace-chrome/${this.folded ? 'chevron-right' : 'chevron-down'}.svg`).size(12))
+			.child(div().text_size(11.5).font_medium().child('Usage'))
+		const refresh = div()
+			.id('usage-refresh')
+			.size(20)
+			.flex_none()
+			.flex()
+			.items_center()
+			.justify_center()
+			.rounded(4)
+			.text_size(12)
+			.text_color(t.dim)
+			.hover((s) => s.bg(t.hover).text_color(t.foreground))
+			.tooltip('Refresh usage')
+			.on_click((_e, cx) => {
+				this.refreshAll(cx)
+			})
+			.child(
+				anyPending ? svg('mods/workspace-chrome/spinner.svg').size(11).text_color(t.dim).spin(900) : div().child('↻')
+			)
 		const header = h_flex()
 			.id('usage-header')
 			.px(16)
@@ -419,16 +469,11 @@ export default class Usage extends View {
 			.items_center()
 			.gap(6)
 			.text_color(t.dim)
-			.hover((s) => s.text_color(t.foreground))
-			.on_click((_e, cx) => {
-				this.toggle()
-				cx.notify()
-			})
-			.child(svg(`mods/workspace-chrome/${this.folded ? 'chevron-right' : 'chevron-down'}.svg`).size(12))
-			.child(div().flex_1().text_size(11.5).font_medium().child('Usage'))
+			.child(fold)
 			.when(this.folded && meters.length > 0, (el) =>
 				el.child(div().truncate().text_size(11).child(meters.map(short).join(' · ')))
 			)
+			.when(!this.folded, (el) => el.child(refresh))
 		return root.child(
 			content
 				.child(header)

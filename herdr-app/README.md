@@ -34,8 +34,8 @@ The [settings](settings.json) lock `appearance` to `dark` (`auto_switch = false`
 The sidebar is a rounded card on the black window, like the panes: an 8 px black margin surrounds it, and its bottom
 lines up with the panes. The macOS window buttons sit in its top row.
 
-The [layout](layouts/dan.json) splits the sidebar into two columns under the brand bar: spaces and usage on the left,
-agents, the agent launcher and presets on the right. Drag the line between them to change the split. The
+The [layout](layouts/dan.json) splits the sidebar into two columns under the brand bar: spaces, usage and performance
+on the left, agents, the agent launcher and presets on the right. Drag the line between them to change the split. The
 outer node keeps the id `sidebar`, because the shipped mods read its width to decide on the compact rail. On the rail,
 the spaces column takes the full width and the agents column shrinks to nothing.
 
@@ -173,6 +173,24 @@ the mod doesn't copy them to Keychain or disk, inspect Droid's login or browser 
 API errors or bodies. The next refresh picks up changes to the 1Password items.
 
 Use `herdr-app check herdr-app/mods/usage` from the repo root for the native mod check.
+
+## Performance box
+
+The [performance mod](mods/performance/main.js) sits under the usage box in the sidebar's first column. It shows the
+number of pull requests opened today and this week (Monday through today, in local time) for GitHub and Tangled,
+matching `../dashy`'s pull-request counts. On the compact rail it shows only the icons and `today/week` counts. Like
+the usage box, it resizes its `performance` layout block to fit and folds from its header to a single summary line.
+
+It polls every five minutes while the window is visible (and has a manual refresh button in the header), running the
+logged-in CLIs directly so it stores no tokens ([pr-counts.js](mods/performance/pr-counts.js)):
+
+- GitHub: runs `gh api graphql` with the `author:@me is:pr` search query, avoiding the REST search rate limit.
+- Tangled: reads the active account from `tangled auth status`, lists its repositories with
+  `tangled util api org.tangled.repo.listRepos`, and reads recent pull requests with
+  `tangled util api org.tangled.repo.listPulls`.
+
+Failed refreshes keep the last reading marked `stale`, and partial Tangled reads are marked `partial`. `just link`
+copies the mod into Herdr's home. Use `herdr-app check ~/.config/herdr-app/mods/performance` for the native mod check.
 
 ## Not a setting anymore
 
