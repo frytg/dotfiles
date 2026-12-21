@@ -50,8 +50,9 @@ rougher personal/social design:
   unread dot. No yellow fills and no large yellow type on web or dashboards. In social posts, yellow is limited to
   small hand-made marks (tape, a solid loop on dark, or a highlighter on white); logos may use yellow as a ground.
 - Buttons on the site are underlined text links.
-- Instrument Serif is allowed for one job: what is said out loud, such as a pull quote on the site or sentences and
-  asides in posts. Never set a serif sentence in bold, and never use serif for UI chrome.
+- Instrument Serif is used sparingly in addition (a pull quote on the site, or subtitles, captions, and short asides
+  in posts). Prefer Geist for Stories and primary lines. Never set a serif sentence in bold, and never use serif for UI
+  chrome.
 - Letter spacing never goes below `−2%` in social posts and logos (`−3%` floor in existing web/app stylesheets).
 - iOS keeps its HIG structure; its section below still describes yellow fills for touch interaction.
 
@@ -157,8 +158,9 @@ Three families, one job each:
 
 - **Sans** — `Geist` (Variable) for dashboards, personal design, logos, and social posts (`Geist Bold` for loud
   headlines, logos, and one-liners). `Inter` remains on `frytg.digital` and Obsidian until migrated. iOS uses `SF Pro`.
-- **Instrument Serif** — what is said out loud: a pull quote on the site, or sentences and asides in posts (italic).
-  Never set a sentence in bold; never use serif for body text, UI, or headings in tools.
+- **Instrument Serif** — used sparingly in addition: a pull quote on the site, or subtitles, short captions, and asides
+  in posts (italic). Prefer `Geist` for Stories and primary lines. Never set a sentence in bold; never use serif for
+  body text, UI, or headings in tools.
 - **Geist Mono** — lowercase handles, paths, addresses, counts, timestamps, real code, and markdown-typed posts (`#`,
   `-`, `>`, `+` are part of the text). Never small-caps `SOURCE · DATE` eyebrows or footers in posts.
 
@@ -226,8 +228,9 @@ Do not import grain, tape, rotated prints, or pure-white grounds into dashboards
 
 ### Formats & moves
 
-- Formats: Story `1080 × 1920` (nothing to read in the top `250 px` or bottom `340 px`), Square `1080 × 1080`
-  (Mastodon and Bluesky), Carousel `1080 × 1440` (every slide works alone). Outer frame stays square-cornered (`0px`).
+- Formats: Story `1080 × 1920` (prefer `Geist`; nothing to read in the top `250 px` or bottom `340 px`), Square `1080 × 1080`
+  (Mastodon and Bluesky), Carousel `1080 × 1440` (one visual style per carousel; group photos from the same shoot
+  together), Slide `1920 × 1080` (code demos and widescreen posts). Outer frame stays square-cornered (`0px`).
 - **Loud divider:** one or two caps words (`Geist Bold`) over a photo, optionally touching or cropped by the edge, never
   unreadable. Never crop numbers.
 - **Running line:** one short line on top and one photo (raw or bordered, a few degrees off; tape is optional, not a
@@ -235,6 +238,13 @@ Do not import grain, tape, rotated prints, or pure-white grounds into dashboards
 - **Evidence stack:** real prints and real screenshots piled up and taped down.
 - **Receipt:** one real unedited screenshot (CLI, PR diff, live demo, race split) placed straight on `#0C110B` (no paper
   border, no tape) with one `Instrument Serif` line and, only when useful, a real lowercase path or handle.
+- **Cross-post:** straight (`0°`) real post print with real profile avatar, one key word highlighted on white, optional
+  `Instrument Serif` `*aside.` and lowercase profile path.
+- **Quiet / split:** full-bleed `0°` photos, `10 px` `#0C110B` straight splits (50/50 or 3-photo) or flush right-edge
+  insets, zero tape or borders, and one uniform small `Instrument Serif` Italic caption style (bottom-left over a subtle
+  bottom fade, or centered whisper overlay).
+- **Code demo:** recessed `8 px` Void (`#080B08`) well on `#0C110B`, one yellow-edged highlighted line anchored to a
+  right-hand `Instrument Serif` Italic marginalia aside — no macOS traffic lights or `ray.so` crosshair clones.
 - **Text-only:** `Markdown` (typed with `#`, `-`, `>`, `+`), `Diff` (planned vs happened; use `greeny` `#394336` for `-`
   lines on white so contrast stays AAA, never low-contrast `sage`), and `Subtitled still`.
 - **The map:** packed photo scraps with the current topic looped by hand — reserved for quarterly or half-year covers,
@@ -245,6 +255,8 @@ Do not import grain, tape, rotated prints, or pure-white grounds into dashboards
 ### Never (social posts)
 
 - Off-white backgrounds, bold sentence subtitles, or two colours in one line of text.
+- Mixing multiple slide styles inside one carousel, or splitting one shoot across non-adjacent slides.
+- Corporate outro slides (`THE END`), fake fitness/metric template widgets, or macOS traffic lights on code slides.
 - Props that pretend: postcards, tickets, or fake redrawn receipts.
 - Words split across slides, cropped numbers, or unreadable cut-off words.
 - Eyebrow labels, `ALL CAPS · DATE` metadata footers, slide counters, decorative chips, invented numbers, or fake
