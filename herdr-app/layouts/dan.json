@@ -338,6 +338,16 @@
 															"bare": true
 														}
 													}
+												},
+												{
+													"id": "issues",
+													"type": "block",
+													"content": {
+														"mod": "issues",
+														"props": {
+															"bare": true
+														}
+													}
 												}
 											],
 											"active": "files"

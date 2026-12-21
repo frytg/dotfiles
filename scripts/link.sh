@@ -56,7 +56,8 @@ ln -sfn "$(PWD)/.zed/themes" ~/.config/zed/themes
 # herdr-app config (the app rewrites everything else in this folder)
 mkdir -p ~/.config/herdr-app/themes ~/.config/herdr-app/layouts ~/.config/herdr-app/mods/git-changes ~/.config/herdr-app/mods/usage \
 	~/.config/herdr-app/mods/my-spaces ~/.config/herdr-app/mods/my-agents ~/.config/herdr-app/mods/my-tabs \
-	~/.config/herdr-app/mods/my-status ~/.config/herdr-app/mods/presets ~/.config/herdr-app/mods/agent-launch
+	~/.config/herdr-app/mods/my-status ~/.config/herdr-app/mods/presets ~/.config/herdr-app/mods/agent-launch \
+	~/.config/herdr-app/mods/issues
 ln -sf "$(PWD)/herdr-app/keys.json" ~/.config/herdr-app/keys.json
 ln -sf "$(PWD)/herdr-app/settings.json" ~/.config/herdr-app/settings.json
 ln -sf "$(PWD)/herdr-app/programs.json" ~/.config/herdr-app/programs.json
@@ -66,7 +67,7 @@ for f in main.js mod.json changes.svg; do
 	ln -sf "$(PWD)/herdr-app/mods/git-changes/$f" ~/.config/herdr-app/mods/git-changes/$f
 done
 # Copy the cloned list mods and presets too: Herdr doesn't hot-reload a mod through a symlink.
-for m in my-spaces my-agents my-tabs my-status presets; do
+for m in my-spaces my-agents my-tabs presets; do
 	for f in main.js mod.json; do
 		target="$HOME/.config/herdr-app/mods/$m/$f"
 		if [[ -L "$target" ]]; then rm "$target"; fi
@@ -78,6 +79,18 @@ for f in main.js mod.json droid.png fx.png; do
 	target="$HOME/.config/herdr-app/mods/agent-launch/$f"
 	if [[ -L "$target" ]]; then rm "$target"; fi
 	cp "$(PWD)/herdr-app/mods/agent-launch/$f" "$target"
+done
+# The Issues panel, with its task module and icon.
+for f in main.js mod.json task.js remote.js issue.svg; do
+	target="$HOME/.config/herdr-app/mods/issues/$f"
+	if [[ -L "$target" ]]; then rm "$target"; fi
+	cp "$(PWD)/herdr-app/mods/issues/$f" "$target"
+done
+# The status row. Its remote.js is a link to the Issues panel's, and cp copies the file behind it.
+for f in main.js mod.json remote.js external.svg; do
+	target="$HOME/.config/herdr-app/mods/my-status/$f"
+	if [[ -L "$target" ]]; then rm "$target"; fi
+	cp "$(PWD)/herdr-app/mods/my-status/$f" "$target"
 done
 # Copy the whole usage mod so imports and reloads use files inside Herdr's home.
 for f in main.js mod.json factory-usage.js baseten-usage.js fx-usage.js; do

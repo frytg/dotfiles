@@ -1,6 +1,7 @@
 import { h_flex } from 'gpui-base'
 import { View, div, svg } from 'gpui-kit'
-import { spaces, agents, theme, run, window, keys, updates } from 'herdr'
+import { spaces, agents, theme, run, window, keys, updates, exec, focused, panes } from 'herdr'
+import { repoPage } from './remote.js'
 
 function formatShortcut(keys, mac) {
 	const labels = mac
@@ -69,6 +70,36 @@ function formatShortcut(keys, mac) {
 }
 
 export default class WorkspaceStatus extends View {
+	init() {
+		this.folder = null // the folder and machine `page` belongs to
+		this.page = null
+	}
+
+	/**
+	 * Look up the web page of the focused pane's repo when its folder changed. Reads only the local git config.
+	 * @param {object | undefined} space the shown space
+	 * @param {object} cx the view context
+	 * @returns {void}
+	 */
+	followRepo(space, cx) {
+		const focus = focused()
+		const cwd = panes().find((p) => p.pane === focus?.pane)?.cwd || focus?.cwd || space?.folder
+		const on = space?.machine ?? null
+		const folder = JSON.stringify([on, cwd])
+		if (folder === this.folder) return
+		this.folder = folder
+		cx.spawn(async (cx) => {
+			let page = null
+			try {
+				const origin = cwd ? await exec('git', ['remote', 'get-url', 'origin'], { cwd, on }) : null
+				if (origin?.code === 0) page = repoPage(origin.stdout)
+			} catch {} // an unreachable machine or a deleted folder has no page
+			if (this.folder !== folder) return
+			this.page = page
+			cx.notify()
+		})
+	}
+
 	// The palette key as actually bound, not a hardcoded one; without a
 	// binding the hint stays useful ("commands") instead of lying.
 	hint(t) {
@@ -81,7 +112,7 @@ export default class WorkspaceStatus extends View {
 	 * A button from the old sidebar footer: icon, label and an optional dot.
 	 * @param {object} t the theme
 	 * @param {string} id element id
-	 * @param {string} icon a `workspace-chrome` icon name
+	 * @param {string} icon the icon's path in Herdr's home
 	 * @param {string} text the label
 	 * @param {() => void} action what a click runs
 	 * @param {boolean} dot show the accent dot (an update is ready)
@@ -98,14 +129,16 @@ export default class WorkspaceStatus extends View {
 			.cursor_pointer()
 			.hover((s) => s.bg(t.selected).text_color(t.foreground))
 			.on_click(action)
-			.child(svg(`mods/workspace-chrome/${icon}.svg`).size(13))
+			.child(svg(icon).size(13))
 			.child(text)
 			.when(dot, (el) => el.child(div().size(6).rounded(3).bg(t.accent)))
 	}
 
-	render() {
+	render(cx) {
 		const t = theme()
 		const space = spaces().find((s) => s.active)
+		this.followRepo(space, cx)
+		const page = this.page
 		const list = agents()
 		const needs = list.filter((a) => a.status === 'blocked').length
 		const label = (icon, text) =>
@@ -130,19 +163,28 @@ export default class WorkspaceStatus extends View {
 						this.action(
 							t,
 							'status-settings',
-							'settings',
+							'mods/workspace-chrome/settings.svg',
 							'Settings',
 							() => run('app.settings'),
 							Boolean(updates().app.ready)
 						)
 					)
 					.child(
-						this.action(t, 'status-add-machine', 'plus', 'Add machine', () => run('mod.open', { name: 'machine-add' }))
+						this.action(t, 'status-add-machine', 'mods/workspace-chrome/plus.svg', 'Add machine', () =>
+							run('mod.open', { name: 'machine-add' })
+						)
 					)
 			)
 			.child(div().w(1).h(12).bg(t.border))
 			.child(label(space?.machine ? 'server' : 'monitor', space?.machine ?? 'This computer'))
 			.when(Boolean(space?.branch), (el) => el.child(label('branch', space.branch)))
+			.when(Boolean(page), (el) =>
+				el.child(
+					this.action(t, 'status-repo', 'mods/my-status/external.svg', `Open on ${page.site}`, () => {
+						exec('open', [page.url])
+					})
+				)
+			)
 			.child(
 				h_flex()
 					.gap(6)

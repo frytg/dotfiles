@@ -208,7 +208,8 @@ export default class Tabs extends View {
 				: 10
 		const panel = find(root, 'panel'),
 			body = find(root, 'panel-body')
-		const enabled = shared('workspace.panels') ?? ['files', 'changes']
+		// Issues is this layout's own panel, so Herdr's saved panel choice never lists it.
+		const enabled = [...(shared('workspace.panels') ?? ['files', 'changes']), 'issues']
 		this.syncPanel(space, panel, body, enabled)
 		const panelButton = (id, label, icon) => {
 			const on = panel && !panel.hidden && body?.active === id
@@ -272,6 +273,7 @@ export default class Tabs extends View {
 			.when(enabled.includes('changes'), (el) =>
 				el.child(panelButton('changes', 'Changes', 'mods/changes/changes.svg'))
 			)
+			.child(panelButton('issues', 'Issues', 'mods/issues/issue.svg'))
 			.when(w?.buttons, (el) =>
 				el
 					.child(

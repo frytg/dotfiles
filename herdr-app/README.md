@@ -66,8 +66,9 @@ the shipped `tabs` mod after an app update. `just link` copies it into Herdr's h
 
 The [my-status mod](mods/my-status/main.js) is a clone of the shipped `workspace-status` mod. It spans the whole
 window under the sidebar and the panes, has no line above it, and starts with the Settings and Add machine buttons
-that used to sit in the sidebar footer. Like the other clones, compare it with the shipped mod after an app update.
-`just link` copies it into Herdr's home.
+that used to sit in the sidebar footer. Next to the branch, Open on GitHub (or Tangled, or the remote's host) opens the
+focused pane's repo in the browser; it hides when the folder has no `origin` with a web host. Like the other clones,
+compare it with the shipped mod after an app update. `just link` copies it into Herdr's home.
 
 ## Git panel
 
@@ -78,6 +79,24 @@ Clones never get Herdr's updates, so compare against the shipped `changes` mod a
 It was rebased on `changes` 0.1.20, so it shares the Files panel's git scan, slows down on slow repos and pauses while
 the window is inactive. The layout sets the panels `bare` and draws their card on the `panel` column.
 The app writes `gpui-kit.d.ts` and `jsconfig.json` next to the mod for editor types, so they stay out of the repo.
+
+## Issues panel
+
+The Issues button next to Files and Changes opens the [issues mod](mods/issues/main.js): the open issues of the focused
+pane's repo, the ones assigned to you first. Click an issue to read it. It lists the newest 100, refreshes every two
+minutes while you look at it, and works for GitHub and Tangled repos in spaces on this computer. The repo comes from the
+`origin` remote. New issue in the header opens the repo's new-issue page in the browser. The mod runs `gh` and
+`tangled`, so it uses their logins and stores no token.
+
+Start makes a worktree on a new `agent/<number>-<slug>` branch from the remote's default branch and opens it as a
+space in the background, where the agent runs the [agent-task](../skills/agent-task/SKILL.md) skill on the issue. The
+arrow next to it picks another agent. The `agents` prop on the `issues` block in the [layout](layouts/dan.json) replaces
+the list, in the format of the agent launcher; Start uses the first one. Worktrees go to `worktrees.directory` in
+[settings.json](settings.json). An issue that has a worktree shows Open with the agent's status until
+`/close-worktree` removes it.
+
+The mod itself never writes to GitHub or Tangled. The start steps are in [task.js](mods/issues/task.js), ported from the
+board app. `just link` copies the mod into Herdr's home.
 
 ## Panes
 
