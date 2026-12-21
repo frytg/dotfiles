@@ -14,7 +14,10 @@ tap "namespacelabs/namespace", trusted: true
 tap "nats-io/nats-tools", trusted: true
 tap "probe-rs/probe-rs", trusted: true
 tap "skyhook-io/tap", trusted: true
-tap "tangled/tap", "https://tangled.org/tangled.org/homebrew-tap", trusted: true
+# Tangled 307-redirects https://tangled.org/tangled.org/homebrew-tap to its knot URL.
+# Homebrew rewrites origin on redirect and invalidates the pre-redirect trust entry, so pin
+# the resolved knot URL (keep the trailing slash: Homebrew only normalizes github/gitlab/codeberg).
+tap "tangled/tap", "https://knot1.tangled.sh/did:plc:oakhh4jw7o2dan4bjp26j7mg/", trusted: true
 tap "hashicorp/tap", trusted: true
 
 # --- Formulas ---
