@@ -3,42 +3,57 @@
 How my interfaces should look. Use this when building UI for me — site, desktop apps, dashboards, tools, social posts,
 and native iOS.
 
-The palette and the feel are shared. Geometry scales to the surface: web stays flush and editorial with subtle chamfer
-corners (`4px` / `6px` / `8px`), desktop apps sit on `void` chrome with `deep-greeny` reading wells and whisper alpha
-hairlines, social posts stay square-framed, and iOS follows Apple's Human Interface Guidelines (system chrome, grouped
-lists, continuous corners, 44pt targets). Do not flatten an iPhone screen into a site.
+The palette and the principles are shared; treatment and geometry scale to the surface. Keep the boundary strict so
+rules for one surface do not leak into another:
+
+- **Dashboards, desktop apps, and web tools** (`board-app`, `dashy`, Zed, Herdr, Ghostty, Tangled): calm Deep Sage dark
+  UI. `void` chrome, `deep-greeny` reading wells, Precision Chamfer corners (`4px` / `6px` / `8px`), and Whisper Alpha
+  Hairlines. No grain, no tape, no pure-white page grounds.
+- **Editorial web** (`frytg.digital`): flush, calm Deep Sage dark ground with subtle chamfer corners, underlined text
+  links, and one Instrument Serif pull quote.
+- **Personal design, logos, and social posts** (Rough Deep Sage): a rougher, zine-like treatment on the same palette —
+  `deep-greeny` or pure `white` ground, subtle grain, lowercase Geist Variable logos, real screenshots, and three
+  explicit voices (Geist Bold, Instrument Serif italic, Geist Mono markdown).
+- **Native iOS**: Apple Human Interface Guidelines (system chrome, grouped lists, continuous corners, 44pt targets) on
+  the Deep Sage palette. Do not flatten an iPhone screen into a site.
 
 Canonical implementations: [frytg.digital](https://github.com/frytg/frytg), [board-app](../board-app),
 [dashy](https://github.com/frytg/dashy). Editor, terminal, and browser themes in this repo share the same Deep Sage
 palette (Zed, Herdr, Ghostty, Vivaldi).
 
-Design source: the Figma file "FRYTG Posts", page "Design Language 2027". The board `design system · combined`,
-`frytg.digital · homepage · decided`, and `logos · square · deep sage` are current. Superseded explorations live on
-`Design Language 2027 history v1` and `Design Language 2027 history v2`.
+Design source (Figma file `"FRYTG Posts"`):
+
+- **Apps, dashboards, and `frytg.digital`:** page `"Design Language 2027"` (`design system · combined`,
+  `frytg.digital · homepage · decided`).
+- **Personal design, social posts, and logos:** page `"Design Language 2027 q1 v2"` (`design system · q1 v2`,
+  `logos · q1 v2`, `posts · q1 v2`).
+- **History / explorations:** `"Design Language 2027 explo"` and `"Design Language 2027 history v1/v2/v3"`.
 
 ## Direction (December 2026 — Deep Sage)
 
-The system evolved in December 2026 to **Deep Sage** (A+B hybrid palette, Precision Chamfer corners, and Whisper Alpha
-Hairlines):
+The shared system evolved in December 2026 to **Deep Sage**, splitting surface rules cleanly between calm tools and
+rougher personal/social design:
 
-- `deep-greeny` (`#0C110B`) is the shared anchor: page ground on `frytg.digital` and primary reading well in Zed, Herdr,
-  Ghostty, and Tangled.
+- `deep-greeny` (`#0C110B`) is the shared anchor across every surface: page ground on `frytg.digital`, primary reading
+  well in Zed, Herdr, Ghostty, and Tangled, and the dark ground for social posts and logos.
 - `void` (`#080B08`) replaces pure `#000000` for app chrome, sidebars, titlebars, and rails. Pure black is retired.
-- Raised surfaces step quietly (`#131713` `surface`, `#1B201A` `raised`) instead of murky mid-greens (`#181D16`,
-  `#293126`). Quiet alpha hairlines (`rgba(215, 226, 204, 0.12)` / `0.06` / `0.14`, solid fallback `#262D25`) define
-  boundaries without shadows or loud outlines.
+- Raised surfaces in apps and dashboards step quietly (`#131713` `surface`, `#1B201A` `raised`) instead of murky
+  mid-greens (`#181D16`, `#293126`). Quiet alpha hairlines (`rgba(215, 226, 204, 0.12)` / `0.06` / `0.14`, solid
+  fallback `#262D25`) define boundaries without shadows or loud outlines.
 - UI secondary text drops from `fake-gray` (`#D7E2CC`) to `muted` (`#9FA99B`, 7.83:1 AAA on `#0C110B`) so titles and
   metadata separate cleanly in dense lists; `dim` (`#727F6E`, 4.52:1 AA) handles timestamps and gutters. `fake-gray`
   stays for long-form prose on `frytg.digital`.
-- Subtle corner radii replace zero-radius slabs: `4px` for chips/keycaps/inline code/photos, `6px` for controls and
-  rows, `8px` for cards, panels, code blocks, and the freelance banner, `12px` for Figma board tiles, `rounded-full` for
-  avatars, status dots, and count badges.
-- Yellow and orange stay small accents: a word, a link, a label, a 1px focus line, an unread dot. No yellow fills and no
-  large yellow type on web, dashboards, or posts.
+- Subtle corner radii replace zero-radius slabs in apps and web: `4px` for chips/keycaps/inline code/photos, `6px` for
+  controls and rows, `8px` for cards, panels, code blocks, and the freelance banner, `12px` for Figma board tiles,
+  `rounded-full` for avatars, status dots, and count badges.
+- Yellow and orange stay small accents in apps, dashboards, and web: a word, a link, a label, a 1px focus line, an
+  unread dot. No yellow fills and no large yellow type on web or dashboards. In social posts, yellow is limited to
+  small hand-made marks (tape, a solid loop on dark, or a highlighter on white); logos may use yellow as a ground.
 - Buttons on the site are underlined text links.
-- Instrument Serif is allowed for one job: what is said out loud, such as a pull quote or a post title on a photo.
-- Letter spacing never goes below −3%.
-- iOS is unchanged for now; its section still describes yellow fills and has not been reviewed against this direction.
+- Instrument Serif is allowed for one job: what is said out loud, such as a pull quote on the site or sentences and
+  asides in posts. Never set a serif sentence in bold, and never use serif for UI chrome.
+- Letter spacing never goes below `−2%` in social posts and logos (`−3%` floor in existing web/app stylesheets).
+- iOS keeps its HIG structure; its section below still describes yellow fills for touch interaction.
 
 Principles that hold across everything:
 
@@ -76,23 +91,23 @@ product chrome, and not a clone of their report templates.
 
 ## Colors (Deep Sage)
 
-| Name                         | Hex       | Role                                                                                                 |
-| ---------------------------- | --------- | ---------------------------------------------------------------------------------------------------- |
-| `void`                       | `#080B08` | App chrome, sidebars, titlebars, rails. Replaces pure `#000000`                                      |
-| `deep-greeny`                | `#0C110B` | Shared anchor: `frytg.digital` page ground and primary reading well (editor, terminal, canvas)       |
-| `surface` (`dark-greeny`)    | `#131713` | Raised cards, panels, freelance banner, code blocks                                                  |
-| `raised` (`mid-dark-greeny`) | `#1B201A` | Controls, buttons, active rows, popovers                                                             |
-| `edge`                       | `#262D25` | Solid hairline fallback when alpha is unsupported; selected rows in Board                            |
-| `greeny`                     | `#394336` | Hover/focus edge, selection fill, text on light grounds                                              |
-| `dim`                        | `#727F6E` | Timestamps, line-number gutters, tertiary meta (4.52:1 AA on `#0C110B`)                              |
-| `sage`                       | `#8A9C81` | Data marks, keyboard cursor, and the pull quote. Not for body text                                   |
-| `muted`                      | `#9FA99B` | UI secondary text in dense apps (7.83:1 AAA on `#0C110B`)                                            |
-| `fake-gray`                  | `#D7E2CC` | Long-form prose on `frytg.digital` (14.21:1 AAA on `#0C110B`)                                        |
-| `off-off-white`              | `#DDD9C0` | Warm reading ink                                                                                     |
-| `off-white`                  | `#ECEBE3` | Headings, primary text, bold lead-ins, link text (15.95:1 AAA on `#0C110B`). Daytime ground in posts |
-| `yellow`                     | `#FFFF11` | Accent 1 — small signal only (active nav, focus, unread dots, 2px active rail)                       |
-| `orange`                     | `#F09139` | Accent 2 — rarer signal (warnings, freelance availability marker)                                    |
-| `white`                      | `#FFFFFF` | Hard contrast only, use sparsely                                                                     |
+| Name                         | Hex       | Role                                                                                                                              |
+| ---------------------------- | --------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `void`                       | `#080B08` | App chrome, sidebars, titlebars, rails. Replaces pure `#000000`                                                                   |
+| `deep-greeny`                | `#0C110B` | Shared anchor: `frytg.digital` page ground and primary reading well (editor, terminal, canvas)                                    |
+| `surface` (`dark-greeny`)    | `#131713` | Raised cards, panels, freelance banner, code blocks                                                                               |
+| `raised` (`mid-dark-greeny`) | `#1B201A` | Controls, buttons, active rows, popovers                                                                                          |
+| `edge`                       | `#262D25` | Solid hairline fallback when alpha is unsupported; selected rows in Board                                                         |
+| `greeny`                     | `#394336` | Hover/focus edge, selection fill, text on light grounds                                                                           |
+| `dim`                        | `#727F6E` | Timestamps, line-number gutters, tertiary meta (4.52:1 AA on `#0C110B`)                                                           |
+| `sage`                       | `#8A9C81` | Data marks, keyboard cursor, and the pull quote. Not for body text                                                                |
+| `muted`                      | `#9FA99B` | UI secondary text in dense apps (7.83:1 AAA on `#0C110B`)                                                                         |
+| `fake-gray`                  | `#D7E2CC` | Long-form prose on `frytg.digital` (14.21:1 AAA on `#0C110B`)                                                                     |
+| `off-off-white`              | `#DDD9C0` | Warm reading ink                                                                                                                  |
+| `off-white`                  | `#ECEBE3` | Headings, primary text, bold lead-ins, link text (15.95:1 AAA on `#0C110B`). Type on dark only in posts (never a post background) |
+| `yellow`                     | `#FFFF11` | Accent 1 — small signal in apps/web; tape, loops, white-ground highlighter in posts; allowed as logo ground                       |
+| `orange`                     | `#F09139` | Accent 2 — rarer signal (warnings, freelance availability marker, small marks)                                                    |
+| `white`                      | `#FFFFFF` | Hard contrast in UI; daytime ground in personal/social posts and logos                                                            |
 
 Pure black (`#000000`) is retired as a background. Use `void` (`#080B08`) for app chrome and `deep-greeny` (`#0C110B`)
 for pages and reading wells.
@@ -106,12 +121,14 @@ Accent rules:
   dot, or a single word/label.
 - Orange is for a second, rarer signal, such as an availability marker or a warning. Never next to yellow in the same
   block.
-- Neither is used as a fill or for type larger than a label on web or posts. A thin outline or underline is fine.
+- On web and dashboards, neither is used as a fill or for type larger than a label. A thin outline or underline is fine.
+- In social posts, yellow stays small (tape, a solid loop on dark, or a highlighter over one key number on `#FFFFFF`
+  white — never translucent yellow over dark green). Logos may use `#FFFF11` as a ground.
 
 In Tailwind themes, `surface` and `raised` keep their CSS variable aliases `--color-dark-greeny` (`#131713`) and
 `--color-mid-dark-greeny` (`#1B201A`) alongside `--color-void`, `--color-edge`, `--color-dim`, `--color-muted`, and
 `--color-hairline*`. In Figma the variables are named `Void`, `DeepGreeny`, `DarkGreeny`, `MidDarkGreeny`, `Edge`,
-`Greeny`, `Dim`, `Sage`, `Muted`, `FakeGrey`, `OffOffWhite`, `OffWhite`, `Yellow`, `Orangey`, `Hairline`,
+`Greeny`, `Dim`, `Sage`, `Muted`, `FakeGrey`, `OffOffWhite`, `OffWhite`, `White`, `Yellow`, `Orangey`, `Hairline`,
 `HairlineSubtle`, and `HairlineControl`.
 
 ## Shapes (Precision Chamfer)
@@ -138,15 +155,17 @@ No box shadows. Depth comes from calm surface steps plus tinted alpha hairlines 
 
 Three families, one job each:
 
-- Inter — everything by default. Semibold for headings and bold lead-ins, regular for body. Dashboard: Geist Sans in the
-  same roles. iOS: SF Pro.
-- Instrument Serif — what is said out loud: a pull quote on the site, a title on a photo, or an aside in a post. Never
-  for body text, UI, or headings in tools.
-- Geist Mono — handles, paths, addresses, counts, timestamps, real code. In posts also small capital labels.
+- **Sans** — `Geist` (Variable) for dashboards, personal design, logos, and social posts (`Geist Bold` for loud
+  headlines, logos, and one-liners). `Inter` remains on `frytg.digital` and Obsidian until migrated. iOS uses `SF Pro`.
+- **Instrument Serif** — what is said out loud: a pull quote on the site, or sentences and asides in posts (italic).
+  Never set a sentence in bold; never use serif for body text, UI, or headings in tools.
+- **Geist Mono** — lowercase handles, paths, addresses, counts, timestamps, real code, and markdown-typed posts (`#`,
+  `-`, `>`, `+` are part of the text). Never small-caps `SOURCE · DATE` eyebrows or footers in posts.
 
 Rules:
 
-- Letter spacing never goes below −3%.
+- One line of text, one colour.
+- Letter spacing never goes below `−2%` in social posts and logos (`−3%` floor in existing web/app stylesheets).
 - Prefer weight and size for hierarchy. Lowercase headings stay.
 - Dates read `dec 4th`: month first, the day as you would say it.
 - Break lines by hand where it matters. No word or emoji alone on a line.
@@ -181,32 +200,72 @@ The decided homepage keeps the existing structure and copy and applies Deep Sage
   banner's mono marker stays in `orange`.
 - Fonts are self-hosted. No third-party requests are added.
 
-## Social posts
+## Personal design, logos & social posts (Rough Deep Sage)
 
-- Formats: story 1080 × 1920, post 1080 × 1440, square 1080 × 1080. In a story nothing to read sits in the top 250 px or
-  the bottom 340 px.
-- Margin 56 px on every side. Distances come from one scale: 16, 24, 40, 64, 96.
-- One ground per post: a photo if there is one, `deep-greeny` if not, `off-white` for a daytime slide.
-- One line: a sentence at 48 px, or one to three loud words at 144 px or fit to the width. Nothing smaller than 32 px.
-- One extra or none: a real chart, a screenshot, a second photo, or a paper note.
-- A screenshot keeps its own look and is cropped, not redrawn. A chart is redrawn only from real data, with square marks
-  in the green scale.
-- A shared post shows avatar, name, handle, the words, and a source line such as `posted on mastodon · dec 4th`.
-- Lowercase, ending with a plain period.
+This profile applies only to personal visual design, logos, and social posts (Figma page `"Design Language 2027 q1 v2"`).
+Do not import grain, tape, rotated prints, or pure-white grounds into dashboards, apps, or `frytg.digital`.
+
+### Feel & ground
+
+- Rougher and made by hand: cut, taped, photocopied, never over-polished. Quirky beats tidy; if a layout starts looking
+  like a template, rough it up or drop it.
+- Ground is strictly `deep-greeny` (`#0C110B`) or pure `white` (`#FFFFFF`), nothing in between. `off-white` (`#ECEBE3`)
+  is for type on dark only and never a post background.
+- Grain stays subtle: a light paper tooth (in Figma, monotone noise around `0.045`–`0.055` opacity, `0.45` density,
+  `1.0` size), never dusty grey.
+- Yellow stays small in posts: tape (used as an occasional accent, not stamped on every photo), a solid hand-drawn loop
+  on dark, or a highlighter over one key number on `#FFFFFF` white. Never put translucent yellow highlighter over dark
+  green.
+
+### Logos
+
+- Lowercase `Geist` (Variable, Bold, `−2%` tracking, `96%` line-height on two-line marks) for `frytg digital`,
+  `be original.`, and `dashy`.
+- Three square grounds per mark: `white` (`#FFFFFF` + `#0C110B` type), `deep` (`#0C110B` + `#ECEBE3` type), and
+  `yellow` (`#FFFF11` + `#0C110B` type). Older italic/caps variants are retired.
+
+### Formats & moves
+
+- Formats: Story `1080 × 1920` (nothing to read in the top `250 px` or bottom `340 px`), Square `1080 × 1080`
+  (Mastodon and Bluesky), Carousel `1080 × 1440` (every slide works alone). Outer frame stays square-cornered (`0px`).
+- **Loud divider:** one or two caps words (`Geist Bold`) over a photo, optionally touching or cropped by the edge, never
+  unreadable. Never crop numbers.
+- **Running line:** one short line on top and one photo (raw or bordered, a few degrees off; tape is optional, not a
+  default).
+- **Evidence stack:** real prints and real screenshots piled up and taped down.
+- **Receipt:** one real unedited screenshot (CLI, PR diff, live demo, race split) placed straight on `#0C110B` (no paper
+  border, no tape) with one `Instrument Serif` line and, only when useful, a real lowercase path or handle.
+- **Text-only:** `Markdown` (typed with `#`, `-`, `>`, `+`), `Diff` (planned vs happened; use `greeny` `#394336` for `-`
+  lines on white so contrast stays AAA, never low-contrast `sage`), and `Subtitled still`.
+- **The map:** packed photo scraps with the current topic looped by hand — reserved for quarterly or half-year covers,
+  not weekly posts.
+- A screenshot keeps its own look and is cropped, not redrawn. Footnotes and context use a lowercase `Instrument Serif`
+  `*aside.` or a real lowercase handle/path, never an `ALL CAPS · DATE` tag.
+
+### Never (social posts)
+
+- Off-white backgrounds, bold sentence subtitles, or two colours in one line of text.
+- Props that pretend: postcards, tickets, or fake redrawn receipts.
+- Words split across slides, cropped numbers, or unreadable cut-off words.
+- Eyebrow labels, `ALL CAPS · DATE` metadata footers, slide counters, decorative chips, invented numbers, or fake
+  screenshots.
+- Low-contrast `sage` on white, or translucent yellow highlighter on dark.
 
 ## Do / don't
 
-Do: keep the Deep Sage green canvas (`void` chrome, `deep-greeny` reading well); separate titles (`off-white`) from UI
-meta (`muted`) and timestamps (`dim`); use `4px`/`6px`/`8px` Precision Chamfer corners and whisper alpha hairlines; keep
-yellow and orange small; stay editorial and flush on the web; use underlined text links; use pure `white` sparingly.
+Do: respect the surface boundary (calm Deep Sage UI for apps, dashboards, and web; Rough Deep Sage for social posts and
+logos; HIG for iOS). In apps and web, keep `void` chrome and `deep-greeny` reading wells, separate titles (`off-white`)
+from UI meta (`muted`) and timestamps (`dim`), use `4px`/`6px`/`8px` Precision Chamfer corners and whisper alpha
+hairlines, keep yellow and orange small, and use underlined text links.
 
-Don't: pure black (`#000000`) backgrounds, murky mid-grey slabs, purple-on-white themes, cream brochure looks, serif
-body text, pure-white page backgrounds, pill CTAs, filled yellow buttons on web, drop shadows, decorative gradients,
-extra accent colors, or generic SaaS card grids when a flat list would do.
+Don't (apps, dashboards, and web): pure black (`#000000`) backgrounds, murky mid-grey slabs, purple-on-white themes,
+cream brochure looks, serif body text, pure-white page backgrounds, grain or tape effects, pill CTAs, filled yellow
+buttons on web, drop shadows, decorative gradients, extra accent colors, or generic SaaS card grids when a flat list
+would do.
 
 Also don't, because they read as generated design: numbered sections, small labels above every heading, a centred hero
 with two pills, arrows after links, status dots and badges for decoration, icon tiles, stat widgets copied from another
-product, or rounded frames on posts.
+product, or rounded outer frames on posts.
 
 On iOS, also don't: radius-0 settings rows, custom tab bars, or `systemBackground` black leaking next to the canvas.
 
