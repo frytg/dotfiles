@@ -81,6 +81,7 @@ export default class Tabs extends View {
 
 	render() {
 		const t = theme()
+		const mono = settings().font_family ?? 'JetBrains Mono'
 		const space = spaces().find((p) => p.active)
 		const shown = space?.tabs ?? []
 		const active = shown.findIndex((tab) => tab.active)
@@ -156,6 +157,14 @@ export default class Tabs extends View {
 							props: { tab: 'tab', target: { id: c.id, space: space.id } },
 						})
 					})
+					.child(
+						div()
+							.flex_none()
+							.font_family(mono)
+							.text_size(11)
+							.text_color(c.active ? t.muted : t.dim)
+							.child(String(i + 1))
+					)
 					.when(Boolean(program?.icon), (el) =>
 						el.child(program.tint ? svg(program.icon).size(14).text_color(t.muted) : image(program.icon).size(14))
 					)

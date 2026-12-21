@@ -56,10 +56,11 @@ every edit.
 
 ## Tab bar
 
-The [my-tabs mod](mods/my-tabs/main.js) is a clone of the shipped `tabs` mod. A tab nobody named shows its agent's
-terminal title instead of the program name, cut to `MAX_TITLE` characters. Tabs you rename keep their name. Titles
-that are only a folder, a `user@host` or the program name fall back to the program name. Like the list mods, it is
-a clone, so compare it with the shipped `tabs` mod after an app update. `just link` copies it into Herdr's home.
+The [my-tabs mod](mods/my-tabs/main.js) is a clone of the shipped `tabs` mod. Each tab shows its 1-based number on the
+left for keyboard navigation (`cmd-1`-`9` / `ctrl-1`-`9`). A tab nobody named shows its agent's terminal title instead
+of the program name, cut to `MAX_TITLE` characters. Tabs you rename keep their name. Titles that are only a folder, a
+`user@host` or the program name fall back to the program name. Like the list mods, it is a clone, so compare it with
+the shipped `tabs` mod after an app update. `just link` copies it into Herdr's home.
 
 ## Status row
 
