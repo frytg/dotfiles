@@ -1,26 +1,21 @@
 // Claude Code, Cursor and Factory plan usage plus Baseten spend and Vercel credits (via fx), between the agents list and the footer.
 
-import { Buffer } from 'buffer'
 import { v_flex, h_flex } from 'gpui-base'
 import { View, div, image, svg } from 'gpui-kit'
 import { theme, layout, run, exec, home, readTextFile } from 'herdr'
 import { readBasetenKey, readBaseten } from './baseten-usage.js'
+import { readClaude as readClaudeCache } from './claude-usage.js'
+import { readCursor as readCursorApi } from './cursor-usage.js'
 import { readFactoryKey, readFactory } from './factory-usage.js'
+import { WARN_PCT, money, pct, until } from './format.js'
 import { readFxCredits } from './fx-usage.js'
 
-// Written by claude/statusline.sh on every Claude Code status line refresh.
-const CLAUDE_CACHE = '.cache/claude-usage.json'
-const CURSOR_DB = 'Library/Application Support/Cursor/User/globalStorage/state.vscdb'
-const CURSOR_CLI_AUTH = '.cursor/auth.json'
-const CURSOR_ORIGIN = 'https://cursor.com'
 const CLAUDE_POLL_MS = 60 * 1000
 const CURSOR_POLL_MS = 12 * 60 * 1000
 const FACTORY_POLL_MS = 12 * 60 * 1000
 const FX_POLL_MS = 12 * 60 * 1000
 // Baseten updates usage hourly.
 const BASETEN_POLL_MS = 15 * 60 * 1000
-// From here the bar turns the blocked color.
-const WARN_PCT = 80
 // The layout block this box sizes to fit, and the top border it draws outside its content.
 const BLOCK_ID = 'usage'
 const BORDER = 1
@@ -28,7 +23,7 @@ const FOLDED_KEY = 'usage.folded'
 // Room under the last meter before the performance box below.
 const LIST_BOTTOM = 12
 
-function find(node, id) {
+const find = (node, id) => {
 	if (node?.id === id) return node
 	for (const child of node?.children ?? []) {
 		const found = find(child, id)
@@ -38,16 +33,7 @@ function find(node, id) {
 }
 
 // The sidebar's rail goes by its width, as in the shipped agents mod.
-const narrow = () => (find(layout(), 'sidebar')?.size?.px ?? Infinity) < 160
-
-const pct = (n) => (n == null ? '–' : `${Math.floor(n)}%`)
-
-/**
- * Format dollars short enough for the rail: "$4.20", "$420", "$4.2k".
- * @param {number} n Dollars.
- * @returns {string} The formatted amount.
- */
-const money = (n) => (n < 100 ? `$${n.toFixed(2)}` : n < 1000 ? `$${Math.round(n)}` : `$${(n / 1000).toFixed(1)}k`)
+const narrow = () => (find(layout(), 'sidebar')?.size?.px ?? Number.POSITIVE_INFINITY) < 160
 
 /**
  * A meter's compact reading for the folded header and the rail, with `*` when stale.
@@ -63,6 +49,8 @@ const short = (m) => `${m.amount ?? pct(m.w.used)}${m.stale ? '*' : ''}`
  */
 const iconPath = (icon) => (icon.includes('/') ? icon : `icons/${icon}.svg`)
 
+const readClaude = () => readClaudeCache(readTextFile, home())
+const readCursor = () => readCursorApi({ exec, readTextFile, homeDir: home(), request: fetch })
 const readFx = () => readFxCredits(exec)
 
 // Providers read with a 1Password API key. `denied` names a key that authenticates but lacks access.
@@ -76,119 +64,6 @@ const KEYED = {
 		pollMs: BASETEN_POLL_MS,
 		denied: 'no billing access',
 	},
-}
-
-// "2h13m" or "4d" until an epoch-seconds reset, "" without one.
-function until(resetsAt) {
-	if (resetsAt == null) return ''
-	const m = Math.max(0, Math.ceil((resetsAt - Date.now() / 1000) / 60))
-	if (m >= 48 * 60) return `${Math.floor(m / 1440)}d`
-	return m >= 60 ? `${Math.floor(m / 60)}h${m % 60}m` : `${m}m`
-}
-
-// Claude drops expired windows from status-line snapshots. Keep both meters after a reset.
-function claudeWindow(w) {
-	if (!w || (w.resets_at != null && w.resets_at * 1000 <= Date.now())) return { used: 0, resets_at: null }
-	return { used: w.used_percentage, resets_at: w.resets_at }
-}
-
-async function readClaude() {
-	const text = await readTextFile(`${home()}/${CLAUDE_CACHE}`)
-	if (!text) return null
-	const r = JSON.parse(text)
-	if (!r.five_hour && !r.seven_day) return null
-	return { five: claudeWindow(r.five_hour), week: claudeWindow(r.seven_day) }
-}
-
-// The JWT's subject and expiry, or null for a token that isn't one.
-function claims(token) {
-	try {
-		const part = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')
-		const c = JSON.parse(Buffer.from(part + '='.repeat((4 - (part.length % 4)) % 4), 'base64').toString('utf8'))
-		return typeof c.sub === 'string' && c.sub ? { sub: c.sub, exp: c.exp } : null
-	} catch {
-		return null
-	}
-}
-
-// Cursor's access tokens, in the order Orca tries them: cursor-agent's Keychain login,
-// the CLI auth file, then the desktop app's state database.
-const CURSOR_TOKENS = [
-	async () =>
-		(await exec('security', ['find-generic-password', '-s', 'cursor-access-token', '-a', 'cursor-user', '-w'])).stdout,
-	async () => JSON.parse((await readTextFile(`${home()}/${CURSOR_CLI_AUTH}`)) ?? '{}').accessToken,
-	async () =>
-		(
-			await exec('sqlite3', [
-				'-readonly',
-				`${home()}/${CURSOR_DB}`,
-				"select value from ItemTable where key = 'cursorAuth/accessToken'",
-			])
-		).stdout,
-]
-
-// The first unexpired token with a subject.
-async function cursorSession() {
-	for (const read of CURSOR_TOKENS) {
-		const token = String((await read().catch(() => '')) ?? '').trim()
-		const c = token && claims(token)
-		if (c && !(c.exp && c.exp * 1000 <= Date.now())) return { token, sub: c.sub }
-	}
-	return null
-}
-
-// Cursor's web session cookie is "<JWT subject>::<access token>".
-async function cursorGet(session, url, method = 'GET') {
-	const res = await fetch(url, {
-		method,
-		headers: {
-			Cookie: `WorkosCursorSessionToken=${encodeURIComponent(session.sub)}%3A%3A${session.token}`,
-			Accept: 'application/json',
-			Origin: CURSOR_ORIGIN,
-			Referer: `${CURSOR_ORIGIN}/dashboard`,
-			...(method === 'POST' ? { 'Content-Type': 'application/json' } : {}),
-		},
-		...(method === 'POST' ? { body: '{}' } : {}),
-	})
-	if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`)
-	return res.json()
-}
-
-const seconds = (v) => {
-	const n = typeof v === 'string' && /^\d+$/.test(v) ? Number(v) : v
-	const ms = typeof n === 'number' ? (n > 1e12 ? n : n * 1000) : Date.parse(n)
-	return Number.isFinite(ms) ? ms / 1000 : null
-}
-
-// The plan's used percentage, or null when it reports none.
-function planUsed(plan) {
-	if (!plan || plan.enabled === false) return null
-	if (plan.totalPercentUsed != null) return Number(plan.totalPercentUsed)
-	return plan.limit > 0 ? (plan.used / plan.limit) * 100 : null
-}
-
-async function readCursor() {
-	const session = await cursorSession()
-	if (!session) return null
-	const r = await cursorGet(session, `${CURSOR_ORIGIN}/api/usage-summary`)
-	if (r.isUnlimited === true) return null
-	const plan = r.individualUsage?.plan
-	let used = planUsed(plan),
-		end = seconds(r.billingCycleEnd)
-	// Unified plans, and summaries that read all zero, carry the real numbers in the dashboard's period usage.
-	const buckets = [plan?.autoPercentUsed, plan?.apiPercentUsed].filter((p) => p != null)
-	const zero = buckets.length > 0 && buckets.every((p) => Number(p) === 0)
-	if (String(r.membershipType ?? '').startsWith('unified_') || zero) {
-		const p = await cursorGet(session, `${CURSOR_ORIGIN}/api/dashboard/get-current-period-usage`, 'POST').catch(
-			() => null
-		)
-		const periodUsed = planUsed(p?.planUsage)
-		if (periodUsed != null) {
-			used = periodUsed
-			end = seconds(p.billingCycleEnd) ?? end
-		}
-	}
-	return used == null ? null : { used: Math.min(100, Math.max(0, used)), resets_at: end }
 }
 
 export default class Usage extends View {
