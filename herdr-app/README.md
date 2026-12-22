@@ -50,8 +50,8 @@ every edit.
   matching prefix wins; other spaces keep their picked color. With Space marks set to Color under Settings › Look,
   spaces without an entry show a color dot instead of their letter.
   A "Search or run" field above the list opens the command palette, like the shipped sidebar's.
-- [my-agents](mods/my-agents/main.js) draws each agent on two lines: the name, plus the machine for a remote agent,
-  then the detail (tab or agent title). Helpers under Settings › Look sets whether an agent's helpers start folded;
+- [my-agents](mods/my-agents/main.js) draws each agent on two lines (name, then detail), plus a third line with the
+  machine name for remote agents. Helpers under Settings › Look sets whether an agent's helpers start folded;
   your own folds are kept across restarts, and a helper that needs you always shows.
 
 ## Tab bar

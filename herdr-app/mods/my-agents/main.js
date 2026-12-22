@@ -119,12 +119,10 @@ const matchesMachine = (address, filter) =>
 const SECTION = { 4: 'Needs you', 3: 'Done', 2: 'Working', 1: 'Idle' }
 const SECTION_STATUS = { 4: 'blocked', 3: 'done', 2: 'working' }
 
-// Agent rows have two lines: name, then detail and machine, set tight so they read as one entry.
+// Agent rows have two lines (name, then detail), plus a third line for a remote machine, set tight so they read as one entry.
 const ROW_HEIGHT = 40
 const NAME_LINE = '16px'
 const SUB_LINE = '14px'
-// How wide a remote machine's name after the agent's name may get.
-const MACHINE_MAX = 150
 
 function duration(ms) {
 	const m = Math.floor(ms / 60000)
@@ -169,12 +167,8 @@ export default class Agents extends View {
 	init(_props, cx) {
 		if (props()?.sortMenu) return
 		this.list = []
-		this.folded = new Set()
 		// Each agent's last state and when it changed (ms), kept across restarts.
 		this.changed = JSON.parse(localStorage.getItem('changed') ?? '{}')
-		this.pendingPins = JSON.parse(localStorage.getItem('pins') ?? '[]')
-		if (!this.pendingPins.length) localStorage.removeItem('pins')
-		this.migratingPins = new Set()
 		cx.timer.every(30000, (cx) => cx.notify())
 		if (!checking()) {
 			cx.spawn(async (cx) => {
@@ -216,26 +210,6 @@ export default class Agents extends View {
 		for (const [k, c] of Object.entries(this.changed))
 			if (!listed.has(k) && now - c.at > 30 * 86400000) delete this.changed[k]
 		localStorage.setItem('changed', JSON.stringify(this.changed))
-	}
-
-	// Keep offline pins until their terminal returns, and keep each pending until
-	// core echoes the label so a failed write doesn't erase the old pin.
-	migratePins(all) {
-		const listed = new Map(all.filter((t) => t.state === 'live').map((t) => [t.address, t]))
-		const pending = this.pendingPins.filter((address) => {
-			const terminal = listed.get(address)
-			if (!terminal) return true
-			if (terminal.labels?.['herdr.pinned']) return false
-			if (!this.migratingPins.has(address)) {
-				this.migratingPins.add(address)
-				run('terminal.pin', { terminal: address, pinned: true })
-			}
-			return true
-		})
-		if (pending.length === this.pendingPins.length) return
-		this.pendingPins = pending
-		if (pending.length) localStorage.setItem('pins', JSON.stringify(pending))
-		else localStorage.removeItem('pins')
 	}
 
 	since(a) {
@@ -400,18 +374,16 @@ export default class Agents extends View {
 		const filter = filterOf()
 		let list = agents()
 		this.listed = new Map(list.map((a) => [a.address, a.status]))
-		const everyTerminal = terminals()
-		this.migratePins(everyTerminal)
-		const all = everyTerminal.filter((a) => matchesMachine(a.address, filter.id))
+		const all = terminals().filter((a) => matchesMachine(a.address, filter.id))
 		const shown = focused()?.agent
 		const now = Date.now()
 		this.track(list, now)
 		this.hold(list)
 		list = list.filter((a) => matchesMachine(a.address, filter.id))
 		// A kept sub-agent (one with a pane) is in agents() too: where a tree shows
-		// it, it gets no row of its own, unless it's pinned.
+		// it, it gets no row of its own.
 		const nested = new Set(collapsed ? [] : list.flatMap((a) => this.tree(all, a.address).map((s) => s.t.address)))
-		list = list.filter((a) => a.pinned || !nested.has(a.address))
+		list = list.filter((a) => !nested.has(a.address))
 		const tabCounts = new Map()
 		for (const a of list) tabCounts.set(a.tab, (tabCounts.get(a.tab) ?? 0) + 1)
 		const byPriority = sort.id === 'priority'
@@ -424,9 +396,6 @@ export default class Agents extends View {
 		const rankOf = (a) => urgency.get(a.address)
 		if (byPriority)
 			list = [...list].sort((x, y) => rankOf(y) - rankOf(x) || this.since(y) - this.since(x) || y.seq - x.seq)
-		const pinned = list.filter((a) => a.pinned)
-		const rest = list.filter((a) => !a.pinned)
-		list = [...pinned, ...rest]
 		this.list = list
 		setAgentOrder(list.map((a) => a.address))
 
@@ -535,27 +504,9 @@ export default class Agents extends View {
 			}
 			const when = this.since(a)
 			const idle = a.status === 'idle' && !a.focused
-			const isPinned = a.pinned
-			const pin = div()
-				.id(`pin-${a.address}`)
-				.flex_none()
-				.p(2)
-				.rounded(4)
-				.text_color(t.dim)
-				.cursor_pointer()
-				.hover((s) => s.bg(t.hover).text_color(t.foreground))
-				.tooltip(isPinned ? 'Unpin' : 'Pin to the top')
-				.on_click((_e, cx) => {
-					cx.stop_propagation()
-					run('terminal.pin', { terminal: a.address, pinned: !isPinned })
-					// The row moves away from under the pointer, and no hover-out comes.
-					this.hovered = null
-					cx.notify()
-				})
-				.child(svg(`mods/workspace-chrome/${isPinned ? 'pin-off' : 'pin'}.svg`).size(13))
 			// Under a space header the space goes without saying; an automatic tab number says nothing.
-			// Without a space header above (priority, pinned) the row names its space.
-			const full = byPriority || isPinned
+			// Without a space header above (priority) the row names its space.
+			const full = byPriority
 			const name = full
 				? a.space_name || label(a)
 				: (more ?? (/^\d+$/.test(label(a)) ? a.program?.name || label(a) : label(a)))
@@ -564,11 +515,9 @@ export default class Agents extends View {
 			// The second line says what the first leaves out: the detail under a space name, else the program.
 			const below = full ? clean(more) || clean(a.title) : clean(a.title) !== clean(name) ? clean(a.title) : ''
 			const sub = below || a.program?.name || ''
-			// A remote agent names its machine, with the icon the spaces list uses for machines.
+			// A remote agent names its machine on its own line, with the icon the spaces list uses for machines.
 			const where = h_flex()
-				.flex_shrink(1)
 				.min_w(0)
-				.max_w(MACHINE_MAX)
 				.gap(4)
 				.items_center()
 				.text_size(11)
@@ -578,12 +527,14 @@ export default class Agents extends View {
 					div()
 						.min_w(0)
 						.truncate()
+						.line_height(SUB_LINE)
 						.child(machine ?? '')
 				)
 			return h_flex()
 				.id(`ag-${a.address}`)
 				.px(8)
-				.h(ROW_HEIGHT)
+				.py(5)
+				.min_h(ROW_HEIGHT)
 				.flex_none()
 				.rounded(8)
 				.items_center()
@@ -591,11 +542,6 @@ export default class Agents extends View {
 				.when(a.focused, (el) => el.bg(t.selected))
 				.cursor_pointer()
 				.hover((s) => s.bg(t.hover))
-				.on_hover((on, cx) => {
-					if (on) this.hovered = a.address
-					else if (this.hovered === a.address) this.hovered = null
-					cx.notify()
-				})
 				.on_click(() => run('pane.focus', { pane: a.pane }))
 				.when(Boolean(pic), (el) =>
 					el.child(
@@ -616,29 +562,21 @@ export default class Agents extends View {
 						.flex_1()
 						.min_w(0)
 						.child(
-							h_flex()
+							div()
 								.min_w(0)
-								.gap(8)
-								.items_center()
-								.child(
-									div()
-										.flex_shrink(1)
-										.min_w(0)
-										.truncate()
-										.line_height(NAME_LINE)
-										.when(spaceName, (el) => el.font_family(mono))
-										.text_color(idle ? t.muted : t.foreground)
-										.child(name)
-								)
-								.when(Boolean(machine), (el) => el.child(where))
+								.truncate()
+								.line_height(NAME_LINE)
+								.when(spaceName, (el) => el.font_family(mono))
+								.text_color(idle ? t.muted : t.foreground)
+								.child(name)
 						)
 						.when(Boolean(sub), (el) =>
 							el.child(div().min_w(0).truncate().line_height(SUB_LINE).text_size(11.5).text_color(t.dim).child(sub))
 						)
+						.when(Boolean(machine), (el) => el.child(where))
 				)
 				.when(subs.length > 0, (el) => el.child(fold(a, subs)))
-				.when(this.hovered === a.address, (el) => el.child(pin))
-				.when(this.hovered !== a.address && Boolean(when), (el) =>
+				.when(Boolean(when), (el) =>
 					el.child(
 						div()
 							.flex_none()
@@ -647,13 +585,13 @@ export default class Agents extends View {
 							.child(duration(now - when))
 					)
 				)
-				.child(this.status(t, a, byPriority && !isPinned))
+				.child(this.status(t, a, byPriority))
 		}
 
 		// Groups in list order: spaces (grouped) or priority sections. Agents of a
 		// space are next to each other in agents(), so neighbours make a group.
-		const groups = pinned.length ? [{ id: 'pinned', label: 'Pinned', status: null, members: pinned }] : []
-		for (const a of rest) {
+		const groups = []
+		for (const a of list) {
 			const r = rankOf(a) || RANK.idle
 			const id = byPriority ? `sec-${r}` : `sp-${a.space}`
 			if (groups.at(-1)?.id === id) groups.at(-1).members.push(a)
@@ -667,11 +605,8 @@ export default class Agents extends View {
 				})
 		}
 
-		// A group's header; it folds the group. Folded, it says how many and the most urgent state.
-		const header = (g) => {
-			const open = !this.folded.has(g.id)
-			const top = g.members.reduce((m, a) => ((RANK[a.status] ?? 0) > (RANK[m] ?? 0) ? a.status : m), null)
-			return h_flex()
+		const header = (g) =>
+			h_flex()
 				.id(g.id)
 				.px(8)
 				.pt(8)
@@ -681,12 +616,6 @@ export default class Agents extends View {
 				.items_center()
 				.text_size(11)
 				.font_medium()
-				.cursor_pointer()
-				.hover((s) => s.text_color(t.foreground))
-				.on_click((_e, cx) => {
-					open ? this.folded.add(g.id) : this.folded.delete(g.id)
-					cx.notify()
-				})
 				.child(
 					div()
 						.truncate()
@@ -694,17 +623,8 @@ export default class Agents extends View {
 						.text_color(t[g.status] ?? t.dim)
 						.child(g.label)
 				)
-				.when(byPriority || !open, (el) => el.child(div().text_color(t.dim).child(String(g.members.length))))
-				.child(div().flex_1())
-				.when(!open, (el) =>
-					el
-						.when(!byPriority && top && top !== 'idle', (el) => el.child(this.status(t, { status: top }, true)))
-						.child(svg('mods/workspace-chrome/chevron-right.svg').size(11).flex_none().text_color(t.dim))
-				)
-		}
-		const rows = collapsed
-			? list.flatMap(withKids)
-			: groups.flatMap((g) => [header(g), ...(this.folded.has(g.id) ? [] : g.members.flatMap(withKids))])
+				.when(byPriority, (el) => el.child(div().text_color(t.dim).child(String(g.members.length))))
+		const rows = collapsed ? list.flatMap(withKids) : groups.flatMap((g) => [header(g), ...g.members.flatMap(withKids)])
 
 		return v_flex()
 			.size_full()
