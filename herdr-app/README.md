@@ -192,6 +192,20 @@ logged-in CLIs directly so it stores no tokens ([pr-counts.js](mods/performance/
 Failed refreshes keep the last reading marked `stale`, and partial Tangled reads are marked `partial`. `just link`
 copies the mod into Herdr's home. Use `herdr-app check ~/.config/herdr-app/mods/performance` for the native mod check.
 
+## CLI (`just herdr-stats`)
+
+[cli.mjs](cli.mjs) prints the same Usage and Performance data directly in a terminal for remote SSH sessions where
+Herdr's sidebar panels are unavailable. It imports the same provider modules as the mods (`mods/usage/*.js` and
+`mods/performance/pr-counts.js`) so readings and reset math stay identical. Run it via the recipes in
+[`just/herdr.just`](../just/herdr.just) (from any directory, pass `-f ~/.dotfiles/justfile`):
+
+- `just herdr-stats` prints both Usage and Performance.
+- `just herdr-usage` or `just herdr-performance` (`just herdr-perf`) prints one section.
+- `--compact` (`-c`) prints one-line summaries per section, matching the folded headers.
+- `--json` (`-j`) prints structured JSON for scripting.
+- `--no-color` disables ANSI styling (also off when piped or when `NO_COLOR` is set).
+- `--timeout <ms>` overrides the default 30-second per-command and HTTP timeout.
+
 ## Not a setting anymore
 
 - Sidebar collapse is already a compact rail.

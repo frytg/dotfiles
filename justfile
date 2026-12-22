@@ -4,6 +4,7 @@ import 'just/mac.just' # macos-specific tweaks (defaults, reload, pmset)
 import 'just/ollama.just'
 import 'just/uzu.just' # uzu local inference: build from source, chat, serve (see docs/UZU.md)
 import 'just/fx.just' # apply shared fx preferences (see fx/README.md)
+import 'just/herdr.just' # herdr usage and performance stats CLI (see herdr-app/README.md)
 import 'just/firecrawl.just' # firecrawl-local: install, serve, scrape, crawl, map (see docs/FIRECRAWL.md)
 import 'just/beszel.just' # beszel monitoring agent, opt-in per machine (see docs/BESZEL.md)
 import 'just/mise.just' # mise tooling
@@ -151,11 +152,6 @@ lint:
 [group('LINT')]
 format:
 	oxfmt
-
-# login to UpCloud using a token
-[group('UPCLOUD')]
-upcloud-login token:
-	echo {{ token }} | upctl account login --with-token
 
 alias sshhosts := ssh-hosts
 
