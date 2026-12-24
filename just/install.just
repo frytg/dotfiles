@@ -59,6 +59,18 @@ install-devin:
 install-claude:
 	curl -fsSL https://claude.ai/install.sh | bash
 
+# install or update the Perplexity CLI into ~/.local/bin without editing shell startup files (see docs/PERPLEXITY.md)
+[group('INSTALL')]
+install-perplexity:
+	#!/usr/bin/env zsh
+	set -e
+	if command -v perplexity >/dev/null 2>&1; then
+		perplexity update
+	else
+		curl -fsSL https://releases.perplexity.ai/install.sh | sh -s -- --no-modify-path
+	fi
+alias update-perplexity := install-perplexity
+
 # install herdr core
 [group('INSTALL')]
 install-herdr:

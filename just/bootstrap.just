@@ -32,6 +32,7 @@ run:
 	-agent update
 	-claude upgrade
 	-droid update
+	-perplexity update
 	mise install
 	just hooks-install
 	just mise-update

@@ -42,7 +42,7 @@ For more information on how these skills are managed and linked across the envir
 
 The repository root includes [`plugin.json`](../plugin.json) conforming to the [Agent Plugins 1.0 specification](https://agent-plugins.org), and every skill lives directly under `skills/<name>/SKILL.md` (with `metadata.category` in YAML frontmatter).
 
-- **Perplexity Computer**: open **Plugins** → **Add custom** → **Import plugin from GitHub**, and paste `https://github.com/frytg/dotfiles` (the public [Tangled → GitHub mirror](../.tangled/workflows/github-mirror.yml)). All skills under `skills/` are discovered automatically (Perplexity's per-plugin limits are 32 skills, 1,000 files, and 20 MB uncompressed).
+- **Perplexity Computer**: open **Plugins** → **Add custom** → **Import plugin from GitHub**, and paste `https://github.com/frytg/dotfiles` (the public [Tangled → GitHub mirror](../.tangled/workflows/github-mirror.yml)). All skills under `skills/` are discovered automatically (up to 100 skills, 5,000 files, and 20 MiB per package; see [`docs/PERPLEXITY.md`](../docs/PERPLEXITY.md) for CLI skill discovery and `perplexity computer import`).
 
 ## Install as a Cursor plugin
 
