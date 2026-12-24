@@ -1,0 +1,43 @@
+# Spindle docs: https://tangled.org/docs/spindles/
+# Run just lint and just format-check on pushes to main and on pull requests to main.
+# No secrets needed. Assign a spindle under repo Settings → Pipelines.
+# oxlint and oxfmt come from npm at the versions below; keep them in step with mise.toml.
+
+when:
+  - event: ['push', 'manual']
+    branch: ['main']
+  - event: ['pull_request']
+    branch: ['main']
+
+engine: microvm
+image: nixos
+
+clone:
+  depth: 1
+
+dependencies:
+  - just
+  - nodejs
+
+registry:
+  nixpkgs: github:nixos/nixpkgs/nixos-unstable
+
+environment:
+  OXLINT_VERSION: '1.98.0'
+  OXFMT_VERSION: '0.83.0'
+
+steps:
+  - name: 'Install tools'
+    command: |
+      set -eo pipefail
+      npm install --global --prefix "$HOME/.npm-global" "oxlint@${OXLINT_VERSION}" "oxfmt@${OXFMT_VERSION}"
+  - name: 'Lint'
+    command: |
+      set -eo pipefail
+      export PATH="$HOME/.npm-global/bin:$PATH"
+      just lint
+  - name: 'Format check'
+    command: |
+      set -eo pipefail
+      export PATH="$HOME/.npm-global/bin:$PATH"
+      just format-check

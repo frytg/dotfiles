@@ -153,6 +153,11 @@ lint:
 format:
 	oxfmt
 
+# check formatting without writing files
+[group('LINT')]
+format-check:
+	oxfmt --check
+
 alias sshhosts := ssh-hosts
 
 # edit local ssh known host config
