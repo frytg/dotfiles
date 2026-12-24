@@ -293,15 +293,6 @@
 									"content": {
 										"tab": "active",
 										"pane": {
-											"header": {
-												"content": {
-													"mod": "sheet-pane"
-												},
-												"program_background": true,
-												"reveal": "always",
-												"height": 32,
-												"position": "top"
-											},
 											"background": "background",
 											"border": {
 												"width": 1,
