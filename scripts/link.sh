@@ -109,6 +109,12 @@ done
 # rex config: key bindings, modes, actions, and settings (see rex/README.md)
 mkdir -p ~/.config/rex
 ln -sf "$(PWD)/rex/init.lua" ~/.config/rex/init.lua
+# rex cli: Rex only adds it to PATH in its own terminals. Versions/Current follows app updates.
+rex_bin="$HOME/Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS/rex"
+if [[ -x "$rex_bin" ]]; then
+	mkdir -p ~/.local/bin
+	ln -sf "$rex_bin" ~/.local/bin/rex
+fi
 
 # 1password ssh agent: which vaults the desktop agent offers
 mkdir -p ~/.config/1Password/ssh
