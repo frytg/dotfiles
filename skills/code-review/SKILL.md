@@ -16,7 +16,7 @@ metadata:
   category: engineering
   inspirations: >-
     pullfrog/pullfrog review and incremental-review modes
-  updated: '2026-12-12'
+  updated: '2026-12-24'
 ---
 
 # Code review
@@ -35,7 +35,7 @@ The review is read-only. It never edits, commits, or posts. It runs in the harne
 
 - Lint, formatting, or naming passes. Linters do that work.
 - Whole-repo audits or architecture critique. Use `repo-architecture` for that.
-- Applying fixes. Offer that after the report and do it only if the user says yes.
+- Applying fixes, or checking findings that another review wrote. Use `fix-findings` for that.
 
 ## Inputs
 
@@ -191,7 +191,7 @@ Print the report in chat and save the same text to `<state_dir>/review.md`. Then
 
 ### 11. Stop
 
-Don't edit code. The only write outside the state dir is the script's one-time `.gitignore` line. End with one line that offers the next step: fix the findings, or post them to the PR with `gh`. Post only when the user explicitly asks.
+Don't edit code. The only write outside the state dir is the script's one-time `.gitignore` line. End with one line that offers the next step: fix the findings with `/fix-findings`, or post them to the PR with `gh`. Post only when the user explicitly asks.
 
 ## Report format
 
