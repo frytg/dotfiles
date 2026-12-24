@@ -6,6 +6,8 @@ import { checking, exec, layout, run, settings, theme, window } from 'herdr'
 import { readGithubPulls, readTangledPulls, summarizePullDates } from './pr-counts.js'
 
 const POLL_MS = 5 * 60 * 1000
+// A run older than this is treated as lost, so a dropped spawn can't pin the spinner.
+const PENDING_LIMIT_MS = 90 * 1000
 // The layout block this box sizes to fit, and the top border it draws outside its content.
 const BLOCK_ID = 'performance'
 const BORDER = 1
@@ -78,7 +80,7 @@ export default class Performance extends View {
 		this.sources = Object.fromEntries(
 			SOURCES.map((source) => [
 				source.key,
-				{ dates: null, isPartial: false, updatedAt: null, pending: false, status: 'loading' },
+				{ dates: null, isPartial: false, updatedAt: null, pending: false, pendingSince: null, status: 'loading' },
 			])
 		)
 		this.folded = readFolded()
@@ -111,21 +113,26 @@ export default class Performance extends View {
 	 */
 	pollSource(context, source) {
 		const state = this.sources[source.key]
-		if (state.pending) return
+		if (state.pending && Date.now() - state.pendingSince < PENDING_LIMIT_MS) return
+		const runId = Symbol(source.key)
+		state.runId = runId
 		state.pending = true
+		state.pendingSince = Date.now()
 		context.notify()
 		context.spawn(async (spawnCx) => {
 			try {
 				const result = await source.read(exec, new Date())
+				if (state.runId !== runId) return
 				state.dates = result.dates
 				state.isPartial = Boolean(result.isPartial)
 				state.updatedAt = Date.now()
 				state.status = null
 			} catch (error) {
+				if (state.runId !== runId) return
 				console.log(`performance: ${source.key}: ${error}`)
 				state.status = state.dates ? 'stale' : 'unavailable'
 			} finally {
-				state.pending = false
+				if (state.runId === runId) state.pending = false
 				spawnCx.notify()
 			}
 		})

@@ -96,7 +96,7 @@ const tangledSinceMs = (now = new Date()) => {
  * @returns {Promise<unknown>} Parsed JSON response.
  */
 const runJson = async (exec, command, args) => {
-	const result = await exec(command, args)
+	const result = await exec(command, args, { timeout: 20_000 })
 	if (result.code !== 0) {
 		const message = (result.stderr || result.stdout || '').trim().split('\n')[0] || `exit ${result.code}`
 		throw new Error(`${command}: ${message}`)
