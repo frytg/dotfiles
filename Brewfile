@@ -71,6 +71,8 @@ brew "tangled/tap/tangled" # https://cli.tangled.org
 brew "terraform" # hashicorp/tap
 brew "valkey"
 brew "yq"
+brew "zsh-autosuggestions" # history suggestions while typing, loaded in .zshrc
+brew "zsh-syntax-highlighting" # colors commands while typing, loaded in .zshrc
 
 # --- Casks ---
 cask "1password-cli"
