@@ -100,19 +100,20 @@ board app. `just link` copies the mod into Herdr's home.
 
 ## Panes
 
-Pane headers run the shipped `sheet-pane` mod (name, folder · branch, split, zoom and close) with
-`program_background`, so a full-screen program's color reaches the header. Panes round with `corners`, not `radius`,
-because the header color only paints on square or `corners` frames. Panes you're not in fade by `veil`, and Pane gaps
-under Settings › Look sets the space between split panes.
+Panes omit `pane.header` to keep the full terminal height (the tab bar and bottom status row cover the program name,
+machine, and Git branch; split, zoom, and close remain in shortcuts, the command palette, and the terminal context
+menu). Panes round with `corners` (not `radius`), unfocused panes fade by `veil`, and Pane gaps under Settings › Look
+sets the space between split panes.
 
 ## Agent launcher box
 
 The [agent-launch mod](mods/agent-launch/main.js) sits above the presets box. Its buttons open a new tab in the shown
 space that runs fx, pi, claude or droid (`tab.new` with the agent as `argv`). The `agents` prop on the `launch` block
 in the [layout](layouts/dan.json) replaces the list; each entry has a `name`, an `argv` and an `icon` path in Herdr's
-home. Claude and pi use Herdr's shipped icons. Herdr has none for fx or droid, so the mod ships `fx.png` (the fx.sh
-favicon) and `droid.png` (the Factory app icon). [`programs.json`](programs.json) gives Herdr's `droid`
-and `fx` programs the same icons, so their tabs, pane headers and agent rows show them too. Like the presets box, it
+home. Claude and pi use Herdr's shipped icons. Herdr has none for fx, droid, or perplexity, so the mod folder ships `fx.png` (the fx.sh
+favicon), `droid.png` (the Factory app icon), and `perplexity.png` (the Perplexity app icon).
+[`programs.json`](programs.json) gives Herdr's `droid`, `fx`, and `perplexity` (matching `pplx`) programs the same
+icons, so their tabs, pane headers, and agent rows show them too. Like the presets box, it
 resizes its block to fit and folds from its header. `just link` copies it into Herdr's home and links `programs.json`.
 
 ## Presets box
@@ -213,3 +214,10 @@ Herdr's sidebar panels are unavailable. It imports the same provider modules as 
 - Pane headers already show the agent name.
 - Toasts are in-app. Sounds stay on. There is no outer-terminal notification delivery.
 - Sidebar row layouts are the shipped mods, not a config table.
+
+## Third-party logos
+
+Third-party brand logos and icons in this directory (`mods/agent-launch/droid.png`, `mods/agent-launch/fx.png`,
+`mods/agent-launch/perplexity.png`, and `mods/performance/tangled.svg`) are excluded from the repository's
+[MIT license](../LICENSE). They remain trademarks and property of their respective owners and are included only for
+local desktop display.

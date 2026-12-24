@@ -71,4 +71,4 @@ Created by [frytg.digital](https://www.frytg.digital)
 
 ## License
 
-[MIT](./LICENSE)
+[MIT](./LICENSE). Third-party logos and icons under [`herdr-app/`](./herdr-app/README.md#third-party-logos) are excluded from the MIT license and remain the property of their respective owners.

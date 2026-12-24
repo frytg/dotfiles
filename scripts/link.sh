@@ -75,7 +75,7 @@ for m in my-spaces my-agents my-tabs presets; do
 	done
 done
 # The agent launcher ships its own icons for agents Herdr has none for.
-for f in main.js mod.json droid.png fx.png; do
+for f in main.js mod.json droid.png fx.png perplexity.png; do
 	target="$HOME/.config/herdr-app/mods/agent-launch/$f"
 	if [[ -L "$target" ]]; then rm "$target"; fi
 	cp "$(PWD)/herdr-app/mods/agent-launch/$f" "$target"

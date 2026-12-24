@@ -9,6 +9,13 @@
 			"name": "fx",
 			"icon": "mods/agent-launch/fx.png",
 			"tint": false
+		},
+		"perplexity": {
+			"name": "Perplexity",
+			"icon": "mods/agent-launch/perplexity.png",
+			"tint": false,
+			"match": ["pplx"],
+			"run": ["perplexity"]
 		}
 	}
 }
