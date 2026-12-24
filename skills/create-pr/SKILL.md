@@ -15,7 +15,7 @@ metadata:
   author: frytg
   created-by-agent: claude-code
   category: engineering
-  updated: '2026-12-19'
+  updated: '2026-12-24'
 ---
 
 # Create PR
@@ -238,7 +238,8 @@ The request to open the pull request covers pushing this branch and opening it. 
 ## 9. Reply
 
 - **Called by another command or skill** (such as `auto-pr` or `agent-task`): do not send a standalone reply here;
-  hand control back so the caller finishes its remaining steps and prints its own report.
+  hand control back so the caller finishes its remaining steps and prints its own report. A caller that follows the
+  pull request afterwards runs [scripts/watch-pr.sh](scripts/watch-pr.sh) in the background. This skill does not.
 - **Description-only request**: print the title and full body, then stop. If the user later sends an edit, apply it
   without asking them to review the wording first.
 - **Host without a pull request CLI**: print the branch, the body file path, the URL to open the pull request, and the
