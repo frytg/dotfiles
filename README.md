@@ -59,6 +59,7 @@ Guides in [`docs/`](./docs):
 - [`docs/PERPLEXITY.md`](./docs/PERPLEXITY.md) — Perplexity CLI install, updates, skills discovery, and `AGENTS.md` loading
 - [`docs/1PASSWORD_SSH.md`](./docs/1PASSWORD_SSH.md) — service-account SSH agent and Git commit signing
 - [`docs/SSH.md`](./docs/SSH.md) — YubiKey PIV SSH setup
+- [`docs/REMOTE_MAC.md`](./docs/REMOTE_MAC.md) — unlock and log in to a FileVault Mac remotely after a restart
 - [`docs/BACKUPS.md`](./docs/BACKUPS.md) — age key creation and sops secret management
 - [`docs/BESZEL.md`](./docs/BESZEL.md) — Beszel agent installation and Homebrew tap gotcha
 - [`docs/UZU.md`](./docs/UZU.md) — building, running, and publishing uzu over Tailscale
